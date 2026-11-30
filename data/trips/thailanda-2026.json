@@ -855,8 +855,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "historic",
-      "lat": 7.86664,
-      "lng": 98.33732
+      "lat": 7.8849,
+      "lng": 98.389
     },
     {
       "id": "i_wn0q2jx",
@@ -881,19 +881,6 @@
       "kind": "island",
       "lat": 7.50489,
       "lng": 98.32493
-    },
-    {
-      "id": "i_pwnq00y",
-      "type": "place",
-      "name": "Phuket Old Town",
-      "lat": 7.8849,
-      "lng": 98.389,
-      "address": "Talat Yai, Mueang Phuket, Phuket",
-      "notes": "Explore historic architecture, street art, boutiques and local cafés. (Approximate location)",
-      "duration": 240,
-      "cost": 0,
-      "category": "activities",
-      "kind": "historic"
     },
     {
       "id": "i_kpp0zgp",
