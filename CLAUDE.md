@@ -43,7 +43,8 @@ Item (`days[].items[]` and `places[]`):
   "address": "", "time": "09:00", "duration": 90,       // minutes
   "travelMode": "walk|drive|bike|transit|flight|boat",  // how you get here from the previous place; omit = auto
   "cost": 200, "category": "food|transport|lodging|activities|shopping|other",
-  "notes": "", "url": "", "gmapsUrl": "" }
+  "notes": "", "url": "", "gmapsUrl": "",
+  "checkIn": "2026-11-14", "checkOut": "2026-11-21", "platform": "Booking.com" }  // lodging items (category "lodging") use these instead of time/duration/url
 { "id": "n_x", "type": "note", "text": "free text between places" }
 ```
 

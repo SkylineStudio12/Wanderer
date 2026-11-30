@@ -182,8 +182,9 @@
           "lat": 13.78446,
           "lng": 100.54705,
           "address": "Bangkok, Thailanda",
-          "notes": "Hotel 3-7 nov",
-          "category": "lodging"
+          "category": "lodging",
+          "checkIn": "2026-11-03",
+          "checkOut": "2026-11-07"
         },
         {
           "id": "p_or_tor_kor_market",
@@ -380,10 +381,12 @@
           "lat": 18.80069,
           "lng": 99.0257,
           "address": "137 Moo.5, T. Nong Pa Klang,A.Muang, Nong Pa Khrang, 50000 Chiang Mai, Thailand",
-          "notes": "Hotel 7-14 nov; scump pentru ce oferă",
+          "notes": "scump pentru ce oferă",
           "category": "lodging",
           "time": "13:00",
-          "cost": 34338.92
+          "cost": 34338.92,
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-14"
         },
         {
           "id": "p_khaosudsoi",
@@ -591,9 +594,11 @@
           "lat": 18.80205,
           "lng": 98.97079,
           "address": "54 huay Kaew Road, T. Chang Puak, Muang Chiang Mai Thailand 50300",
-          "notes": "Hotel 14-21 nov; lângă Maya",
+          "notes": "lângă Maya",
           "category": "lodging",
-          "cost": 8149.29
+          "cost": 8149.29,
+          "checkIn": "2026-11-14",
+          "checkOut": "2026-11-21"
         },
         {
           "id": "p_wat_suan_dok",
@@ -786,8 +791,9 @@
           "lat": 19.89902,
           "lng": 99.83266,
           "address": "Chiang Rai, Thailanda",
-          "notes": "Hotel 21-28 nov",
-          "category": "lodging"
+          "category": "lodging",
+          "checkIn": "2026-11-21",
+          "checkOut": "2026-11-28"
         }
       ]
     },
@@ -890,8 +896,10 @@
           "lat": 18.8957,
           "lng": 99.0493,
           "address": "Ban Mae Cho, Pa Phai, San Sai, Chiang Mai",
-          "notes": "Căsuță 28 nov-5 dec; poziție aproximativă (centrul comunei Pa Phai)",
-          "category": "lodging"
+          "notes": "Căsuță; poziție aproximativă (centrul comunei Pa Phai)",
+          "category": "lodging",
+          "checkIn": "2026-11-28",
+          "checkOut": "2026-12-05"
         },
         {
           "id": "p_daen_niyom",

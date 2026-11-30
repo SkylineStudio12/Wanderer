@@ -33,6 +33,7 @@ function checkItem(it, where, ids) {
   if (it.cost != null && typeof it.cost !== 'number') e('cost trebuie să fie număr');
   if (it.travelMode && !MODES.includes(it.travelMode)) e(`travelMode invalid "${it.travelMode}"`);
   if (it.category && !CATS.includes(it.category)) e(`category invalid "${it.category}"`);
+  for (const k of ['checkIn', 'checkOut']) if (it[k] && !DATE.test(it[k])) e(`${k} trebuie YYYY-MM-DD`);
 }
 
 const files = readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json');

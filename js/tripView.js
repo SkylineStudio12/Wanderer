@@ -9,6 +9,9 @@ import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, plac
 import { openMenu, openDialog, placeSearch, reverseGeocode } from './ui.js';
 import { CompareView, parsePayload } from './compare.js';
 
+const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct la hotel'];
+const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
+
 const STATUS = {
   saved: { label: 'Salvat', cls: 'ok' },
   dirty: { label: 'Modificări nesalvate', cls: 'warn' },
@@ -498,8 +501,15 @@ export class TripView {
 
     const isOpen = this.open.has(it.id);
     const meta = [];
-    if (it.time) meta.push(it.time);
-    if (it.duration) meta.push(fmtDuration(it.duration * 60));
+    if (it.category === 'lodging') {
+      if (it.checkIn || it.checkOut) meta.push([it.checkIn && fmtDM(it.checkIn), it.checkOut && fmtDM(it.checkOut)].filter(Boolean).join(' – '));
+      const n = nightsOf(it);
+      if (n) meta.push(`${n} ${n === 1 ? 'noapte' : 'nopți'}`);
+      if (it.platform) meta.push(it.platform);
+    } else {
+      if (it.time) meta.push(it.time);
+      if (it.duration) meta.push(fmtDuration(it.duration * 60));
+    }
     if (it.cost) meta.push(fmtMoney(it.cost, this.cur));
     const titleEl = h('div', { class: 'card-title' }, it.name || 'Fără nume');
     const toggle = () => { isOpen ? this.open.delete(it.id) : this.open.add(it.id); this.renderContent(); };
@@ -550,23 +560,37 @@ export class TripView {
         this.edit(it.id, { [key]: v }, key);
       },
     });
+    const lodging = it.category === 'lodging';
+    // Date fields: keep only complete, plausible dates (typing the year fires partial values).
+    const dateInp = (key) => h('input', {
+      type: 'date', value: it[key] || '',
+      onchange: (e) => {
+        const v = e.target.value;
+        if (v && !(/^\d{4}-\d{2}-\d{2}$/.test(v) && v >= '1950-01-01' && v <= '2150-12-31')) return;
+        this.edit(it.id, { [key]: v || null }, key);
+      },
+    });
+    const category = f('Categorie cost', h('select', { onchange: (e) => this.edit(it.id, { category: e.target.value }, 'category', false) },
+      h('option', { value: '' }, '—'),
+      Object.entries(CATEGORIES).map(([k, v]) => h('option', { value: k, selected: it.category === k }, v))));
+    const cost = f(`Cost (${this.cur})`, inp('cost', 'number', { min: 0, step: 'any' }));
+    const platforms = h('datalist', { id: `pl-${it.id}` }, PLATFORMS.map((p) => h('option', { value: p })));
     return h('div', { class: 'editor', onclick: (e) => e.stopPropagation() },
       f('Nume', inp('name')),
-      h('div', { class: 'row3' },
-        f('Ora', inp('time', 'time')),
-        f('Durată (min)', inp('duration', 'number', { min: 0, step: 15 })),
-        f(`Cost (${this.cur})`, inp('cost', 'number', { min: 0, step: 'any' }))),
-      h('div', { class: 'row2' },
-        f('Categorie cost', h('select', { onchange: (e) => this.edit(it.id, { category: e.target.value }, 'category', false) },
-          h('option', { value: '' }, '—'),
-          Object.entries(CATEGORIES).map(([k, v]) => h('option', { value: k, selected: it.category === k }, v)))),
-        f('Link', inp('url', 'url', { placeholder: 'https://' }))),
-      f('Notițe', h('textarea', { rows: 2, value: it.notes || '', placeholder: 'Program, bilete, sfaturi…', oninput: (e) => { autosize(e.target); this.edit(it.id, { notes: e.target.value }, 'notes'); } })),
-      f('Adresă', inp('address')),
+      lodging
+        ? [h('div', { class: 'row2' }, f('Check-in', dateInp('checkIn')), f('Check-out', dateInp('checkOut'))),
+          h('div', { class: 'row2' }, f('Platformă', inp('platform', 'text', { list: `pl-${it.id}`, placeholder: 'Booking, Agoda…' })), cost), category, platforms]
+        : [h('div', { class: 'row3' },
+          f('Ora', inp('time', 'time')),
+          f('Durată (min)', inp('duration', 'number', { min: 0, step: 15 })),
+          cost),
+        h('div', { class: 'row2' }, category, f('Link', inp('url', 'url', { placeholder: 'https://' })))],
+      f('Notițe', h('textarea', { rows: 2, value: it.notes || '', placeholder: lodging ? 'Cameră, cod de acces, contact gazdă…' : 'Program, bilete, sfaturi…', oninput: (e) => { autosize(e.target); this.edit(it.id, { notes: e.target.value }, 'notes'); } })),
+      f('Adresă', h('textarea', { rows: 2, value: it.address || '', oninput: (e) => { autosize(e.target); this.edit(it.id, { address: e.target.value }, 'address'); } })),
       h('div', { class: 'editor-foot' },
         h('div', { class: 'gap' },
           h('a', { href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 14), 'Google Maps'),
-          it.url && h('a', { href: it.url, target: '_blank', rel: 'noopener' }, icon('link', 14), 'Link')),
+          !lodging && it.url && h('a', { href: it.url, target: '_blank', rel: 'noopener' }, icon('link', 14), 'Link')),
         h('button', { class: 'btn small primary', onclick: () => { this.open.delete(it.id); this.renderContent(); } }, 'Gata')));
   }
 
