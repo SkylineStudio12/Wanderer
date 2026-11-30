@@ -5,6 +5,7 @@ import {
 } from './utils.js';
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
+import { findAreas } from './areas.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
@@ -243,6 +244,7 @@ export class TripView {
     this.collapsed = new Set();
     this.resFilter = 'all';
     this.placeFilter = 'all';
+    try { this.placesView = localStorage.getItem('wanderer:placesView') === 'areas' ? 'areas' : 'list'; } catch { this.placesView = 'list'; }
     this.tab = 'itinerary';
     this.compare = new CompareView(this);
     this.build();
@@ -501,15 +503,17 @@ export class TripView {
     } else if (this.tab === 'places') {
       const places = t.places.filter(hasLL).filter((x) => this.placeFilter === 'all' || kindOf(x) === this.placeFilter)
         .map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, emoji: KINDS[kindOf(x)].emoji }));
-      spec = { key: `places:${this.placeFilter}:${places.map((x) => x.id)}`, places };
+      const areas = this.placesView === 'areas' ? this.placeAreas().map((a, i) => ({ name: a.name, lat: a.lat, lng: a.lng, radiusKm: a.radiusKm, color: DAY_COLORS[i % DAY_COLORS.length] })) : [];
+      spec = { key: `places:${this.placeFilter}:${this.placesView}:${places.map((x) => x.id)}`, places, areas };
     } else if (this.tab === 'compare') {
       const g = this.compare.group;
       this.locateCompared(g);
-      const stays = (t.compare || []).filter((x) => hasLL(x) && (!g || x.group === g)).map((x) => ({
+      const near = this.compare.near;
+      const stays = (t.compare || []).filter((x) => hasLL(x) && (!g || x.group === g) && this.compare.isNear(x)).map((x) => ({
         id: x.id, name: x.name, lat: x.lat, lng: x.lng, label: x.name, compare: true, favorite: x.favorite,
         sub: x.pricePerNight != null ? `${fmtMoney(x.pricePerNight, x.currency || t.currency)}/night` : '',
       }));
-      spec = { key: `compare:${g}:${stays.map((x) => x.id)}`, stays };
+      spec = { key: `compare:${g}:${near?.name || ''}:${stays.map((x) => x.id)}`, stays, areas: near ? [{ ...near, color: '#2f66f2' }] : [] };
     } else if (this.tab === 'budget') {
       const budget = this.spendingByCity();
       spec = { key: `budget:${budget.map((c) => c.city)}`, budget };
@@ -965,13 +969,55 @@ export class TripView {
       'aria-pressed': String(this.placeFilter === k),
       onclick: () => { this.placeFilter = k; this.renderContent(); },
     }, h('span', { class: 'kind-emoji', 'aria-hidden': 'true' }, emoji), h('span', { class: 'kind-label' }, label));
+    const seg = (k, label) => h('button', { type: 'button', class: `seg-btn${this.placesView === k ? ' on' : ''}`, 'aria-pressed': String(this.placesView === k),
+      onclick: () => { this.placesView = k; try { localStorage.setItem('wanderer:placesView', k); } catch { /* private mode */ } this.renderContent(); } }, label);
+    const areasMode = this.placesView === 'areas';
     return h('div', null,
-      h('p', { class: 'hint' }, 'Ideas not scheduled yet. Drag them onto a day of the itinerary.'),
+      h('div', { class: 'places-head' },
+        h('p', { class: 'hint' }, areasMode ? 'Places grouped by where they are. Use the areas to choose where to stay.' : 'Ideas not scheduled yet. Drag them onto a day of the itinerary.'),
+        places.length > 1 && h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, seg('list', 'List'), seg('areas', 'Areas'))),
       places.length > 1 && h('div', { class: 'kind-tabs', role: 'toolbar', 'aria-label': 'Filter by type of place' },
         tab('all', '🗺️', 'All', places.length),
         present.map((k) => tab(k, KINDS[k].emoji, KINDS[k].label, places.filter((x) => kindOf(x) === k).length))),
-      this.renderList('places', shown, IDEA_COLOR, false),
+      areasMode ? this.renderAreas() : this.renderList('places', shown, IDEA_COLOR, false),
       this.addRow('places'));
+  }
+
+  // "To visit" places (with the current type filter) grouped into areas, see areas.js.
+  placeAreas() {
+    const pts = this.trip.places.filter((x) => x.type !== 'note' && hasLL(x) && (this.placeFilter === 'all' || kindOf(x) === this.placeFilter));
+    return findAreas(pts);
+  }
+
+  renderAreas() {
+    const areas = this.placeAreas();
+    const noLoc = this.trip.places.filter((x) => x.type !== 'note' && !hasLL(x)).length;
+    if (!areas.length) return h('p', { class: 'hint' }, 'No places with a location yet.');
+    const hours = (n) => (n >= 1 ? `${Math.round(n * 2) / 2} h` : `${Math.round(n * 60)} min`);
+    return h('div', { class: 'areas' }, areas.map((a, i) => {
+      const color = DAY_COLORS[i % DAY_COLORS.length];
+      const key = `area:${a.name}`;
+      const isOpen = this.open.has(key);
+      const toggle = () => { isOpen ? this.open.delete(key) : this.open.add(key); this.renderContent(); };
+      const kinds = [...new Set(a.places.map((p) => kindOf(p)))].slice(0, 8);
+      return h('div', { class: `area-card${isOpen ? ' open' : ''}`, style: `--c:${color}` },
+        h('div', { class: 'area-head', onclick: toggle },
+          h('span', { class: 'area-dot' }),
+          h('div', { class: 'area-main' },
+            h('div', { class: 'area-name' }, a.name),
+            h('div', { class: 'area-meta' }, [`${a.places.length} ${a.places.length === 1 ? 'place' : 'places'}`, a.hours > 0 && `⏱ ${hours(a.hours)} of visits`, a.places.length > 1 && `within ${Math.ceil(a.radiusKm)} km`].filter(Boolean).join(' · ')),
+            h('div', { class: 'area-kinds', 'aria-hidden': 'true' }, kinds.map((k) => KINDS[k].emoji).join(' '))),
+          chevBtn(isOpen, toggle)),
+        isOpen && h('div', { class: 'area-body', onclick: (e) => e.stopPropagation() },
+          h('ul', { class: 'area-places' }, [...a.places].sort((x, y) => (y.duration || 0) - (x.duration || 0)).map((p) => h('li', null,
+            h('button', { type: 'button', class: 'link-btn area-place', onclick: () => { if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); this.map.reveal(p.id); } },
+              h('span', { 'aria-hidden': 'true' }, KINDS[kindOf(p)].emoji), p.name),
+            p.duration ? h('span', { class: 'muted' }, ` ⏱ ${fmtDuration(p.duration * 60)}`) : null))),
+          h('button', { type: 'button', class: 'btn small primary', onclick: () => {
+            this.compare.near = { name: a.name, lat: a.lat, lng: a.lng, radiusKm: a.radiusKm, places: a.places.map((p) => ({ lat: p.lat, lng: p.lng })) };
+            this.setTab('compare');
+          } }, icon('bed', 15), 'Find stays here')));
+    }), noLoc > 0 && h('p', { class: 'hint' }, `${noLoc} ${noLoc === 1 ? 'place has' : 'places have'} no location and ${noLoc === 1 ? 'is' : 'are'} not in any area.`));
   }
 
   // ---------------- Reservations ----------------

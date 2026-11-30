@@ -196,6 +196,19 @@ export class TripMap {
       add(p.id, m);
     }
 
+    // Areas of "To visit": a dashed circle per area, with its name on top
+    for (const a of spec.areas || []) {
+      const dLat = a.radiusKm / 111, dLng = a.radiusKm / (111 * Math.cos((a.lat * Math.PI) / 180));
+      pts.push([a.lat - dLat, a.lng - dLng], [a.lat + dLat, a.lng + dLng]);
+      L.circle([a.lat, a.lng], {
+        radius: a.radiusKm * 1000, color: a.color, weight: 2, opacity: 0.85, fillColor: a.color, fillOpacity: 0.08, dashArray: '6 6', interactive: false,
+      }).addTo(g);
+      L.marker([a.lat + dLat, a.lng], {
+        icon: L.divIcon({ className: 'area-label', html: `<span style="--c:${a.color}">${esc(a.name)}</span>`, iconSize: [0, 0] }),
+        interactive: false, keyboard: false, zIndexOffset: -500,
+      }).addTo(g);
+    }
+
     // Budget: one bubble per city, sized by what was spent there
     const max = Math.max(1, ...(spec.budget || []).map((c) => c.total));
     for (const c of spec.budget || []) {

@@ -2,6 +2,7 @@
 // side-by-side table shown in the trip view.
 import { h, icon, uid, toast, fmtMoney, fmtDayMonthYear, autosize } from './utils.js';
 import { openDialog, openMenu, modeTabs } from './ui.js';
+import { findAreas, nearby, distKm, NEAR_KM } from './areas.js';
 
 export const HOTEL_COLOR = '#7b4dff';
 
@@ -198,6 +199,13 @@ export class CompareView {
     this.v = view;
     this.group = null;
     this.sort = 'manual';
+    this.near = null; // { name, lat, lng, radiusKm }: only stays in this area ("Find stays here")
+  }
+
+  isNear(x) {
+    if (!this.near) return true;
+    // Same rule as the "Near you" row: a stay is in the area when one of its places is within NEAR_KM.
+    return Number.isFinite(x.lat) && Number.isFinite(x.lng) && this.near.places.some((p) => distKm(x, p) <= NEAR_KM);
   }
 
   get trip() { return this.v.trip; }
@@ -210,7 +218,10 @@ export class CompareView {
     const all = this.trip.compare || [];
     const groups = [...new Set(all.map((x) => x.group).filter(Boolean))];
     if (this.group && !groups.includes(this.group)) this.group = null;
-    let list = all.filter((x) => !this.group || x.group === this.group);
+    let list = all.filter((x) => (!this.group || x.group === this.group) && this.isNear(x));
+    // "To visit" places, for the "Near you" row.
+    const ideas = (this.trip.places || []).filter((x) => x.type !== 'note' && Number.isFinite(x.lat) && Number.isFinite(x.lng));
+    const ideaAreas = findAreas(ideas);
     const cur = this.trip.currency;
     if (this.sort === 'price') list = [...list].sort((a, b) => (a.pricePerNight ?? 1e12) - (b.pricePerNight ?? 1e12));
     if (this.sort === 'rating') list = [...list].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
@@ -238,6 +249,11 @@ export class CompareView {
       return this.v.section('sec-compare', 'Compare stays', body, { actions });
     }
 
+    if (this.near) {
+      body.append(h('div', { class: 'cmp-near' },
+        h('button', { class: 'chip on', title: 'Show all stays', onclick: () => { this.near = null; this.v.renderContent(); } }, `📍 Near ${this.near.name}`, icon('x', 14)),
+        h('span', { class: 'hint' }, list.length ? `Stays within ${NEAR_KM} km of a place in this area.` : 'No stays in this area yet. Ask Claude for some with “Import from Claude”, or add one.')));
+    }
     if (groups.length) {
       body.append(h('div', { class: 'cmp-groups' },
         h('button', { class: `chip${this.group ? '' : ' on'}`, onclick: () => { this.group = null; this.v.renderContent(); } }, `All (${all.length})`),
@@ -263,7 +279,15 @@ export class CompareView {
 
     const money = (x, v) => fmtMoney(v, x.currency || cur);
     const listCell = (arr, cls) => (arr?.length ? h('ul', { class: `cmp-list ${cls || ''}` }, arr.map((a) => h('li', null, a))) : null);
+    const hrs = (n) => `${Math.round(n * 2) / 2} h`;
     const ROWS = [
+      ['Near you', 'route', (x) => {
+        if (!Number.isFinite(x.lat) || !Number.isFinite(x.lng) || !ideas.length) return null;
+        const n = nearby(x, ideas, ideaAreas);
+        if (!n.count) return h('span', { class: 'muted small' }, `None of your places within ${NEAR_KM} km`);
+        return [h('div', { class: 'near-count' }, `${n.count} of your places within ${NEAR_KM} km`),
+          h('div', { class: 'muted small' }, [n.hours > 0 && `⏱ ${hrs(n.hours)} of visits`, n.area && n.area.name].filter(Boolean).join(' · '))];
+      }],
       ['Area', 'pin', (x) => [x.area, x.address && x.address !== x.area ? h('div', { class: 'muted small' }, x.address) : null, x.distanceKm != null ? h('div', { class: 'muted small' }, `${x.distanceKm} km from the centre`) : null]],
       ['Dates', 'calendar', (x) => (x.checkIn && x.checkOut ? `${fmtDayMonthYear(x.checkIn)} – ${fmtDayMonthYear(x.checkOut)} (${nights(x)} nights)` : null)],
       ['Total price', 'wallet', (x) => (totalOf(x) != null ? h('strong', null, money(x, totalOf(x))) : null)],
