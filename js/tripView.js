@@ -1892,15 +1892,16 @@ export class TripView {
   }
 
   itemMenu(anchor, it, key) {
+    // On phones the four `tile` actions show as tiles at the top of the sheet.
     openMenu(anchor, [
-      { label: 'Edit', icon: 'edit', onClick: () => this.editPlace(it.id) },
-      hasLL(it) && { label: 'Show on map', icon: 'crosshair', onClick: () => { if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); this.map.reveal(it.id); } },
-      { label: 'Open in Google Maps', icon: 'external', onClick: () => window.open(placeUrl(it), '_blank', 'noopener') },
-      { label: 'Duplicate', icon: 'copy', onClick: () => this.store.mutate((tr) => { const f = findItem(tr, it.id); f.list.splice(f.index + 1, 0, { ...structuredClone(f.item), id: uid() }); }) },
-      { label: 'Move…', icon: 'right', onClick: () => this.moveDialog(it, key) },
+      { label: 'Edit', icon: 'edit', emoji: '✏️', tile: true, onClick: () => this.editPlace(it.id) },
+      { label: 'Move…', short: 'Move', icon: 'right', emoji: '📦', tile: true, onClick: () => this.moveDialog(it, key) },
+      { label: 'Show on map', short: 'Map', icon: 'crosshair', emoji: '🗺️', tile: true, disabled: !hasLL(it), onClick: () => { if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); this.map.reveal(it.id); } },
+      { label: 'Open in Google Maps', short: 'Google Maps', icon: 'external', emoji: '🧭', tile: true, onClick: () => window.open(placeUrl(it), '_blank', 'noopener') },
       null,
+      { label: 'Duplicate', icon: 'copy', onClick: () => this.store.mutate((tr) => { const f = findItem(tr, it.id); f.list.splice(f.index + 1, 0, { ...structuredClone(f.item), id: uid() }); }) },
       { label: 'Delete', icon: 'trash', danger: true, onClick: () => this.removeItem(it.id) },
-    ].filter((x) => x !== false && x !== undefined));
+    ]);
   }
 
   // Pick where a place goes: "To visit" or a day. Past days are listed but greyed out.
