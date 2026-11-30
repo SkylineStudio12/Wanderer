@@ -26,6 +26,7 @@ const LOGOS = {
 };
 const AIRCRAFT = {
   'TK:A333': 'tk-a333', 'TK:A332': 'tk-a333', 'TK:A330': 'tk-a333', 'TK:B77W': 'tk-b77w',
+  'TK:B789': 'tk-b789', 'SL:B739': 'sl-b739', 'SL:B73J': 'sl-b739',
   'FR:B738': 'fr-b738', 'FR:B38M': 'fr-b38m', '0B:B733': '0b-b733', 'A2:A320': 'a2-a320',
   'JU:A319': 'ju-a319', 'JU:E190': 'ju-e190', 'JU:E195': 'ju-e195', 'LX:BCS1': 'lx-a221', 'LX:BCS3': 'lx-a223',
   'OS:A320': 'os-a320', 'QZ:A320': 'qz-a320', 'TF:AT76': 'bra-at76', 'W4:A21N': 'wizz-a21n', 'W6:A21N': 'wizz-a21n',
