@@ -308,6 +308,7 @@ export class TripView {
 
     this.map = new TripMap(mapEl, {
       onMarkerClick: (id) => this.revealItem(id),
+      onMarkerHover: (id, on) => this.hoverStay(id, on),
       onMapClick: (ll) => this.addFromMap(ll),
     });
   }
@@ -398,6 +399,24 @@ export class TripView {
       const cur = this.mapWrap.getBoundingClientRect().width / body.getBoundingClientRect().width;
       apply(cur + (e.key === 'ArrowLeft' ? 0.02 : -0.02), true);
     });
+  }
+
+  // Hovering a compared stay's pin: highlight its card, and scroll the comparison sideways if
+  // the card is out of view.
+  hoverStay(id, on) {
+    if (this.tab !== 'compare') return;
+    const col = this.content.querySelector(`.cmp-col[data-hotel="${CSS.escape(id)}"]`);
+    const card = col?.querySelector('.cmp-card');
+    if (!card) return;
+    if (on === card.classList.contains('hover-hl')) return; // the pin fires mouseover again for its children
+    card.classList.toggle('hover-hl', on);
+    if (!on) return;
+    const sc = col.closest('.cmp-scroll');
+    if (!sc) return;
+    // The row labels stay stuck on the left: keep the card clear of them (scroll-padding).
+    sc.style.scrollPaddingLeft = `${(sc.querySelector('.cmp-label')?.getBoundingClientRect().width || 0) + 8}px`;
+    const box = sc.getBoundingClientRect(), r = col.getBoundingClientRect();
+    if (r.left < box.left + parseFloat(sc.style.scrollPaddingLeft) || r.right > box.right) col.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
   }
 
   toggleMapPane() {

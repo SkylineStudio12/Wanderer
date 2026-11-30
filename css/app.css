@@ -1264,3 +1264,6 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 .hl .epin.cmp { transform: scale(1.3); box-shadow: 0 0 0 4px var(--accent), 0 4px 14px rgba(0, 0, 0, .35); }
 .hl .epin-label { background: var(--accent); color: #fff; border-radius: 6px; padding: 1px 6px; text-shadow: none; }
 .hl .epin-label small { color: rgba(255, 255, 255, .85); }
+
+/* Compared stay card highlighted from its pin on the map */
+.cmp-card.hover-hl { box-shadow: 0 0 0 3px var(--accent); }

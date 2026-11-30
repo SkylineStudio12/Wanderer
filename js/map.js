@@ -28,7 +28,8 @@ function emojiIcon(emoji, name) {
 }
 
 export class TripMap {
-  constructor(el, { onMarkerClick, onMapClick }) {
+  constructor(el, { onMarkerClick, onMapClick, onMarkerHover }) {
+    this.onMarkerHover = onMarkerHover;
     this.map = L.map(el, { zoomControl: false, worldCopyJump: true }).setView([25, 10], 2);
     const bases = {
       Map: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -184,6 +185,7 @@ export class TripMap {
       });
       m.bindPopup(`<strong>${esc(h.name)}</strong>${h.sub ? `<br><span class="muted">${esc(h.sub)}</span>` : ''}`);
       if (this.onMarkerClick && h.id) m.on('click', () => this.onMarkerClick(h.id));
+      if (h.compare && h.id) { m.on('mouseover', () => this.onMarkerHover?.(h.id, true)); m.on('mouseout', () => this.onMarkerHover?.(h.id, false)); }
       add(h.id, m);
     }
 
