@@ -520,3 +520,12 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
   .cmp-label { width: 96px; min-width: 96px; white-space: normal; }
   .cmp-label .ic { display: none; }
 }
+
+/* Reservation type filters */
+.res-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.res-filter {
+  width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+  color: var(--muted); display: grid; place-items: center;
+}
+.res-filter:hover { color: var(--text); background: var(--panel); }
+.res-filter.on { background: var(--dark); border-color: var(--dark); color: var(--dark-ink); }

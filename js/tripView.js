@@ -28,6 +28,7 @@ export class TripView {
     this.store = ctrl.store;
     this.open = new Set();
     this.collapsed = new Set();
+    this.resFilter = 'all';
     this.sidebarHidden = localStorage.getItem('hoinar:sidebar') === 'hidden';
     this.compare = new CompareView(this);
     this.build();
@@ -312,7 +313,23 @@ export class TripView {
     const t = this.trip;
     if (!t.reservations.length) return h('p', { class: 'hint' }, 'Zboruri, cazări, mașini închiriate, bilete. Adaugă-le ca să le ai la îndemână și în buget.');
     const sorted = [...t.reservations].sort((a, b) => (a.start || '9').localeCompare(b.start || '9'));
-    return h('div', { class: 'res-list' }, sorted.map((r) => this.renderReservation(r)));
+    const typeOf = (r) => (RES_TYPES[r.type] ? r.type : 'other');
+    const present = Object.keys(RES_TYPES).filter((k) => sorted.some((r) => typeOf(r) === k));
+    if (this.resFilter !== 'all' && !present.includes(this.resFilter)) this.resFilter = 'all';
+    const setFilter = (k) => {
+      this.resFilter = k;
+      this.renderContent();
+    };
+    const btn = (k, ic, label, n) => h('button', {
+      class: `res-filter${this.resFilter === k ? ' on' : ''}`, title: `${label} (${n})`, 'aria-label': `${label} (${n})`,
+      'aria-pressed': String(this.resFilter === k), onclick: () => setFilter(k),
+    }, icon(ic, 18));
+    const shown = this.resFilter === 'all' ? sorted : sorted.filter((r) => typeOf(r) === this.resFilter);
+    return h('div', null,
+      present.length > 1 && h('div', { class: 'res-filters', role: 'toolbar', 'aria-label': 'Filtrează rezervările' },
+        btn('all', 'calendar', 'Toate, în ordine cronologică', sorted.length),
+        present.map((k) => btn(k, RES_TYPES[k].icon, RES_TYPES[k].label, sorted.filter((r) => typeOf(r) === k).length))),
+      h('div', { class: 'res-list' }, shown.map((r) => this.renderReservation(r))));
   }
 
   renderReservation(r) {
