@@ -2989,7 +2989,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/jing-jit-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/727560/0/e4398d890cf9f891791482567c99c56c.jpeg?ce=0",
-      "id": "h_gxjay1p"
+      "id": "h_gxjay1p",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 520,
@@ -3007,7 +3009,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/the-nice-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/1602831/0/1bdbfdc31ca07c925a669571790a84de.jpeg?ce=3",
-      "id": "h_r40tvpb"
+      "id": "h_r40tvpb",
+      "lat": 8.06568,
+      "lng": 98.91222
     },
     {
       "pricePerNight": 421,
