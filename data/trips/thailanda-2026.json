@@ -257,8 +257,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "beach",
-      "lat": 7.72117,
-      "lng": 98.76554
+      "lat": 8.0322,
+      "lng": 98.8195
     },
     {
       "id": "i_4787fpz",
@@ -269,8 +269,8 @@
       "duration": 180,
       "category": "activities",
       "kind": "beach",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 8.0115,
+      "lng": 98.8378
     },
     {
       "id": "i_79eiysu",
@@ -282,8 +282,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "beach",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 8.0058,
+      "lng": 98.8382
     },
     {
       "id": "i_x3n9z0r",
@@ -295,8 +295,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "historic",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 8.0047,
+      "lng": 98.8384
     },
     {
       "id": "i_jobqn9p",
@@ -307,8 +307,8 @@
       "duration": 240,
       "category": "activities",
       "kind": "island",
-      "lat": 8.11196,
-      "lng": 98.6769
+      "lat": 8.0786,
+      "lng": 98.6778
     },
     {
       "id": "i_6i207u0",
@@ -319,8 +319,8 @@
       "duration": 45,
       "category": "activities",
       "kind": "nature",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 8.078,
+      "lng": 98.6765
     },
     {
       "id": "i_gkoygxt",
@@ -331,8 +331,8 @@
       "duration": 45,
       "category": "activities",
       "kind": "viewpoint",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 8.0795,
+      "lng": 98.6772
     },
     {
       "id": "i_qskxq76",
@@ -343,8 +343,8 @@
       "duration": 270,
       "category": "activities",
       "kind": "viewpoint",
-      "lat": 8.09247,
-      "lng": 98.8228
+      "lat": 8.075,
+      "lng": 98.766
     },
     {
       "id": "i_4c5gd46",
@@ -355,8 +355,8 @@
       "duration": 180,
       "category": "activities",
       "kind": "activity",
-      "lat": 8.18049,
-      "lng": 98.75061
+      "lat": 8.1272,
+      "lng": 98.7585
     },
     {
       "id": "i_qelot4h",
@@ -367,8 +367,8 @@
       "duration": 150,
       "category": "activities",
       "kind": "temple",
-      "lat": 8.12515,
-      "lng": 98.92591
+      "lat": 8.126,
+      "lng": 98.9223
     },
     {
       "id": "i_7b8rbqp",
@@ -379,8 +379,8 @@
       "duration": 90,
       "category": "activities",
       "kind": "nature",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 7.9238,
+      "lng": 99.27
     },
     {
       "id": "i_wusaydj",
@@ -391,8 +391,8 @@
       "duration": 30,
       "category": "activities",
       "kind": "nature",
-      "lat": 7.93232,
-      "lng": 99.32868
+      "lat": 7.9195,
+      "lng": 99.269
     },
     {
       "id": "i_w0dhw3r",
@@ -403,8 +403,8 @@
       "duration": 60,
       "category": "activities",
       "kind": "nature",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 7.964,
+      "lng": 99.216
     },
     {
       "id": "i_p5iw0uh",
@@ -415,8 +415,8 @@
       "duration": 90,
       "category": "activities",
       "kind": "island",
-      "lat": 8.02472,
-      "lng": 98.8144
+      "lat": 7.968,
+      "lng": 98.8075
     },
     {
       "id": "i_3i7h2q2",
@@ -427,8 +427,8 @@
       "duration": 45,
       "category": "activities",
       "kind": "island",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 7.99,
+      "lng": 98.81
     },
     {
       "id": "i_fx6ug4z",
@@ -439,8 +439,8 @@
       "duration": 45,
       "category": "activities",
       "kind": "island",
-      "lat": 7.96096,
-      "lng": 98.81003
+      "lat": 7.973,
+      "lng": 98.809
     },
     {
       "id": "i_97l8lm6",
@@ -451,8 +451,8 @@
       "duration": 30,
       "category": "activities",
       "kind": "island",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 7.98,
+      "lng": 98.811
     },
     {
       "id": "i_tanm9nv",
@@ -463,8 +463,8 @@
       "duration": 120,
       "category": "activities",
       "kind": "activity",
-      "lat": 8.09247,
-      "lng": 98.8228
+      "lat": 8.1416,
+      "lng": 98.7356
     },
     {
       "id": "i_5ienmrn",
@@ -499,8 +499,8 @@
       "duration": 45,
       "category": "activities",
       "kind": "historic",
-      "lat": 8.11196,
-      "lng": 98.6769
+      "lat": 8.36,
+      "lng": 98.63
     },
     {
       "id": "i_y4z9hbz",
@@ -536,8 +536,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "other",
-      "lat": 7.7547,
-      "lng": 98.78042
+      "lat": 8.0592,
+      "lng": 98.916
     },
     {
       "id": "i_h51j0kh",
@@ -548,8 +548,8 @@
       "duration": 90,
       "category": "activities",
       "kind": "nature",
-      "lat": 7.7547,
-      "lng": 98.78042
+      "lat": 8.073,
+      "lng": 98.918
     },
     {
       "id": "i_whqf4ol",
@@ -560,8 +560,8 @@
       "duration": 120,
       "category": "food",
       "kind": "market",
-      "lat": 7.7547,
-      "lng": 98.78042
+      "lat": 8.063,
+      "lng": 98.918
     },
     {
       "id": "i_rypypda",
@@ -573,8 +573,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "beach",
-      "lat": 8.09247,
-      "lng": 98.8228
+      "lat": 8.095,
+      "lng": 98.745
     },
     {
       "id": "i_bs5dxp8",
@@ -586,8 +586,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "beach",
-      "lat": 8.09247,
-      "lng": 98.8228
+      "lat": 8.054,
+      "lng": 98.765
     },
     {
       "id": "i_sk8lpxe",
@@ -599,8 +599,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "nature",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 8.0285,
+      "lng": 98.824
     },
     {
       "id": "i_mjkit3g",
@@ -612,8 +612,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "beach",
-      "lat": 7.72117,
-      "lng": 98.76554
+      "lat": 8.04,
+      "lng": 98.8045
     },
     {
       "id": "i_9hucqxz",
@@ -624,8 +624,8 @@
       "duration": 1440,
       "category": "activities",
       "kind": "island",
-      "lat": 7.77283,
-      "lng": 99.07845
+      "lat": 7.61,
+      "lng": 99.04
     },
     {
       "id": "i_2uizeqi",
@@ -637,8 +637,8 @@
       "cost": 0,
       "category": "activities",
       "kind": "village",
-      "lat": 7.55984,
-      "lng": 99.05729
+      "lat": 7.544,
+      "lng": 99.095
     },
     {
       "id": "i_lsoigtt",
@@ -649,8 +649,8 @@
       "duration": 180,
       "category": "activities",
       "kind": "island",
-      "lat": 7.75224,
-      "lng": 98.77668
+      "lat": 7.74,
+      "lng": 98.77
     },
     {
       "id": "i_4b8ywji",
@@ -661,8 +661,8 @@
       "duration": 180,
       "category": "activities",
       "kind": "island",
-      "lat": 7.75224,
-      "lng": 98.77668
+      "lat": 7.68,
+      "lng": 98.765
     },
     {
       "id": "i_ere4puw",
@@ -673,8 +673,8 @@
       "duration": 60,
       "category": "activities",
       "kind": "beach",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 7.678,
+      "lng": 98.766
     },
     {
       "id": "i_49fvk43",
@@ -685,8 +685,8 @@
       "duration": 45,
       "category": "activities",
       "kind": "nature",
-      "lat": 8.11117,
-      "lng": 99.10973
+      "lat": 7.69,
+      "lng": 98.77
     },
     {
       "id": "i_w2frwn6",
@@ -782,8 +782,8 @@
       "duration": 60,
       "category": "activities",
       "kind": "museum",
-      "lat": 8.66282,
-      "lng": 98.27947
+      "lat": 8.6615,
+      "lng": 98.2555
     },
     {
       "id": "i_9yuibt8",
@@ -794,8 +794,8 @@
       "duration": 30,
       "category": "activities",
       "kind": "historic",
-      "lat": 8.66282,
-      "lng": 98.27947
+      "lat": 8.6585,
+      "lng": 98.2595
     },
     {
       "id": "i_fjaefvz",
@@ -818,8 +818,8 @@
       "duration": 480,
       "category": "activities",
       "kind": "nature",
-      "lat": 8.23882,
-      "lng": 98.50605
+      "lat": 8.27,
+      "lng": 98.53
     },
     {
       "id": "i_bsq90lf",
@@ -830,8 +830,8 @@
       "duration": 60,
       "category": "activities",
       "kind": "island",
-      "lat": 8.23882,
-      "lng": 98.50605
+      "lat": 8.2747,
+      "lng": 98.5011
     },
     {
       "id": "i_oyv080h",
@@ -842,8 +842,8 @@
       "duration": 90,
       "category": "activities",
       "kind": "village",
-      "lat": 8.50583,
-      "lng": 98.56803
+      "lat": 8.335,
+      "lng": 98.505
     },
     {
       "id": "i_96i09m9",
