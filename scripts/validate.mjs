@@ -13,7 +13,9 @@ const TIME = /^\d{2}:\d{2}$/;
 const MODES = ['walk', 'drive', 'bike', 'transit', 'flight', 'boat'];
 const CATS = ['food', 'transport', 'lodging', 'activities', 'shopping', 'other'];
 const KINDS = ['temple', 'historic', 'museum', 'art', 'market', 'restaurant', 'streetfood', 'cafe', 'dessert', 'bar', 'mall', 'nature', 'viewpoint', 'beach', 'island', 'village', 'spa', 'activity', 'hotel', 'airport', 'transport', 'other'];
-const RES = ['flight', 'hotel', 'car', 'train', 'boat', 'activity', 'other'];
+const RES = ['flight', 'hotel', 'rental', 'car', 'train', 'boat', 'activity', 'other'];
+const VEHICLES = ['scooter', 'motorbike', 'car', 'bicycle'];
+const WHEN = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/;
 
 function addDays(s, n) { const d = new Date(`${s}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 
@@ -63,6 +65,15 @@ for (const f of files) {
     if (!r.id) e(`reservations #${i + 1}: missing "id"`); else if (ids.has(r.id)) e(`duplicate id "${r.id}"`); else ids.add(r.id);
     if (r.type && !RES.includes(r.type)) e(`reservations #${i + 1}: type invalid "${r.type}"`);
     if (r.cost != null && typeof r.cost !== 'number') e(`reservations #${i + 1}: cost must be a number`);
+    if (r.type === 'rental' || r.type === 'car') {
+      const w = `reservations #${i + 1} (rental)`;
+      if (!r.title) e(`${w}: missing "title"`);
+      if (!r.start) e(`${w}: missing "start"`);
+      for (const k of ['start', 'end']) if (r[k] && !WHEN.test(r[k])) e(`${w}: "${k}" must be YYYY-MM-DD or YYYY-MM-DDTHH:MM`);
+      if (r.vehicleType && !VEHICLES.includes(r.vehicleType)) e(`${w}: vehicleType invalid "${r.vehicleType}"`);
+      if (r.deposit != null && typeof r.deposit !== 'number') e(`${w}: deposit must be a number`);
+      if (r.rating != null && !(Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5)) e(`${w}: rating must be a whole number 1-5`);
+    }
   });
   (t.compare || []).forEach((x, i) => {
     const w = `compare #${i + 1}`;

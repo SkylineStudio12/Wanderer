@@ -71,12 +71,35 @@ export const CATEGORY_ICONS = {
 export const RES_TYPES = {
   flight: { label: 'Flight', plural: 'Flights', emoji: '✈️', icon: 'plane', cat: 'transport' },
   hotel: { label: 'Accommodation', plural: 'Stays', emoji: '🏨', icon: 'bed', cat: 'lodging' },
-  car: { label: 'Rental', plural: 'Rentals', emoji: '🛵', icon: 'car', cat: 'transport' },
+  rental: { label: 'Rental', plural: 'Rentals', emoji: '🛵', icon: 'car', cat: 'transport' },
   train: { label: 'Train / bus', plural: 'Trains & buses', emoji: '🚆', icon: 'train', cat: 'transport' },
   boat: { label: 'Ferry', plural: 'Ferries', emoji: '⛴️', icon: 'boat', cat: 'transport' },
   activity: { label: 'Activity', plural: 'Activities', emoji: '🎟️', icon: 'ticket', cat: 'activities' },
   other: { label: 'Other', plural: 'Other', emoji: '📌', icon: 'tag', cat: 'other' },
 };
+
+// Vehicle rentals (type "rental"). A rental without vehicleType is shown as a scooter.
+export const VEHICLE_TYPES = {
+  scooter: { label: 'Scooter', emoji: '🛵' },
+  motorbike: { label: 'Motorbike', emoji: '🏍️' },
+  car: { label: 'Car', emoji: '🚗' },
+  bicycle: { label: 'Bicycle', emoji: '🚲' },
+};
+export const vehicleOf = (r) => (VEHICLE_TYPES[r.vehicleType] ? r.vehicleType : 'scooter');
+
+// Rental length: dates only → end minus start (22–28 Nov = 6 days); with times → started
+// 24-hour periods. Same day or no end → 1 day. Returns null without a start.
+export function rentalDays(r) {
+  if (!r.start) return null;
+  if (!r.end) return 1;
+  const a = r.start, b = r.end;
+  if (a.length > 10 && b.length > 10) {
+    const h = (Date.parse(`${b}:00Z`) - Date.parse(`${a}:00Z`)) / 3600000;
+    return Number.isFinite(h) ? Math.max(1, Math.ceil(h / 24 - 1e-9)) : null;
+  }
+  const d = Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5);
+  return Number.isFinite(d) ? Math.max(1, d) : null;
+}
 
 export function blankTrip({ id, title, startDate, endDate, currency = 'EUR' }) {
   return normalizeTrip({ version: 1, id, title, startDate, endDate, currency, notes: '', reservations: [], places: [], days: [] });
@@ -112,7 +135,12 @@ export function normalizeTrip(t) {
   };
   t.places.forEach(fix);
   t.days.forEach((d) => d.items.forEach(fix));
-  t.reservations.forEach((r) => { r.id ||= uid('r'); r.type ||= 'other'; });
+  t.reservations.forEach((r) => {
+    r.id ||= uid('r');
+    r.type ||= 'other';
+    // Old rental bookings were stored as type "car".
+    if (r.type === 'car') { r.type = 'rental'; r.vehicleType ||= 'car'; }
+  });
   t.compare = t.compare.filter((x) => x && x.name);
   t.compare.forEach((x) => { x.id ||= uid('h'); });
   return t;
