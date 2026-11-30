@@ -1196,3 +1196,12 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.rail, .mobile-toggle) { background: var(--sheet-tile); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 1px 0 var(--sheet-edge); } }
   :root[data-theme="dark"] :is(.rail, .mobile-toggle) { background: var(--sheet-tile); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 1px 0 var(--sheet-edge); }
 }
+
+/* Settings and other simple dialogs: sentence-case labels, like the booking forms */
+.plain-labels .field > span { text-transform: none; letter-spacing: 0; font-size: 13px; }
+/* Secondary dialog buttons sit on the raised surface too */
+.dialog .dialog-actions .btn:not(.primary):not(.danger) { background: var(--field); }
+@media (max-width: 640px) {
+  .dialog-actions:not(.single) .btn { flex: 1; justify-content: center; }
+  .plain-labels input:not([type="checkbox"]), .plain-labels select { min-height: 44px; font-size: 16px; }
+}

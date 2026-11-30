@@ -235,9 +235,9 @@ function openSettings() {
   const values = () => ({ owner: owner.value.trim(), repo: repo.value.trim(), branch: branch.value.trim() || 'main', token: token.value.trim(), autosave: autosave.checked });
   openDialog({
     title: 'GitHub settings',
-    body: h('div', { class: 'form' },
+    body: h('div', { class: 'form plain-labels' },
       h('p', { class: 'hint' }, 'Trips are JSON files in the repository, under ', h('code', null, 'data/trips/'), '. With a token, the app reads and saves them directly on GitHub (and picks up changes made by Claude right away).'),
-      h('div', { class: 'row2' }, h('label', { class: 'field' }, h('span', null, 'Owner'), owner), h('label', { class: 'field' }, h('span', null, 'Repo'), repo)),
+      h('div', { class: 'row2 keep' }, h('label', { class: 'field' }, h('span', null, 'Owner'), owner), h('label', { class: 'field' }, h('span', null, 'Repo'), repo)),
       h('label', { class: 'field' }, h('span', null, 'Branch'), branch),
       h('label', { class: 'field' }, h('span', null, 'Personal access token (fine-grained)'), token),
       h('p', { class: 'hint' }, 'Create it in GitHub → Settings → Developer settings → Fine-grained tokens, for this repository only, with the “Contents: Read and write” permission. The token stays in this browser only.'),
