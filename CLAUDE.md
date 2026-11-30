@@ -25,13 +25,19 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
   "budget": null,                    // optional limit, number
   "notes": "free text",
   "reservations": [{
-    "id": "r_x", "type": "flight|hotel|car|train|boat|activity|other",
+    "id": "r_x", "type": "flight|hotel|rental|train|boat|activity|other",
     "title": "", "start": "2024-12-20T08:30", "end": "", "confirmation": "",
     "cost": 0, "currency": "EUR",   // optional; omit when the cost is in the trip currency (not converted, listed separately in Budget)
     "priceNote": "for 2 people", "url": "", "notes": "",
     // flights only: "flightNumber": "TK 64", "airline": "Turkish Airlines", "from": "IST", "to": "BKK" (IATA),
     // "aircraft": "Boeing 787-9", "aircraftCode": "B789" (ICAO, picks the illustration), "seat": "16A, 16B",
     // "durationMin": 535, "cabin": "Economy". start/end are local times at each airport.
+    // hotels only: "platform": "Booking.com", "room": "", "image": "https://.../photo.jpg"; start/end are dates.
+    // rentals only (scooters, cars...): "vehicleType": "scooter|motorbike|car|bicycle" (default scooter),
+    // "vehicle": "Honda Click 160", "company": "Nice Rental", "city": "Chiang Rai", "deposit": 3000 (number),
+    // "depositType": "passport copy", "rating": 4 (integer 1-5). start/end are YYYY-MM-DD or YYYY-MM-DDTHH:MM;
+    // "cost" is the total for the whole rental (cost per day and number of days are computed, never stored);
+    // no confirmation or priceNote. The old type "car" is migrated to "rental" with vehicleType "car".
   }],
   "places": [ /* items not yet scheduled ("To visit") */ ],
   "days": [                          // exactly one entry per date startDate..endDate, in order
@@ -71,6 +77,8 @@ The optional top-level `compare` array feeds the "Compare stays" tab. Each entry
 ```
 
 Claudes without repo access don't edit this file. They reply with a JSON payload `{ "trip", "group", "hotels": [...], "remove": [names or ids] }`, and the user pastes it into the app ("Import from Claude") or opens `<app>/#/import/<encodeURIComponent(JSON)>`. Hotels are matched by `id` or by name, ignoring case and accents, and only the fields sent are updated. The app shows a preview and then saves to GitHub itself. "Copy instructions for Claude" in the app generates the full prompt (`claudePrompt` in `js/compare.js`).
+
+The same `#/import/` link also takes bookings: a JSON list of reservations that each carry a booking `type` (`"car"` and vehicle names count as rentals), or `{ "trip": "<id>", "reservations": [...] }`. Without `trip` it goes to the open trip, or the only one. The app shows a preview and adds them on "Add". The per-type extraction prompts are `reservationPrompt` in `js/tripView.js`.
 
 ## Code map
 

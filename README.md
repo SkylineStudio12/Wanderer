@@ -10,7 +10,7 @@ Personal trip planner: day-by-day itinerary, map with routes, travel times, book
 - Travel times and distances between places (walk, car, bike, public transport, plane, boat), with a "Directions" link to Google Maps
 - Optimizing the order of a day's places, and opening the day's route in Google Maps
 - Place search by name, coordinates or a full Google Maps link
-- Bookings (flights, stays, car rentals, etc.), with flight cards and flight arcs on the map, and a budget by category and by day
+- Bookings (flights, stays, scooter and car rentals, etc.), with flight cards and flight arcs on the map, and a budget by category and by day
 - Side-by-side comparison of places to stay (price, rating, size, beds, amenities, pros and cons)
 - Every "add" window can take a JSON reply from any Claude conversation: the app gives you the instructions to paste, you paste back the answer, with no manual commits
 - Undo / redo, automatic saving, JSON and KML (Google My Maps) export, JSON import
