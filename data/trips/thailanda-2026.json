@@ -3106,7 +3106,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/j-holiday-inn/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/781182/0/98112381bcaac254be022d40a4c8c27c.jpeg?ce=3",
-      "id": "h_o3mmonk"
+      "id": "h_o3mmonk",
+      "lat": 8.06641,
+      "lng": 98.91089
     },
     {
       "pricePerNight": 218,
@@ -3124,7 +3126,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/the-palm-krabi-residence-and-resort/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://cdn6.agoda.net/images/icons/promotions/mega-sale-2026-q1-v1.svg",
-      "id": "h_hy9uusf"
+      "id": "h_hy9uusf",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 449,
