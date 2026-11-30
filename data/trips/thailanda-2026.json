@@ -4211,7 +4211,10 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/baan-samrarn.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/66039479.webp?k=4eb384b926b3e24ef63692afcdabdc462c3c512018560b352f708c9e13ef57b8&o=",
-      "id": "h_uc01zvh"
+      "id": "h_uc01zvh",
+      "lat": 8.03357,
+      "lng": 98.816,
+      "approxLocation": true
     },
     {
       "pricePerNight": 35,
@@ -4247,7 +4250,10 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/pine-home.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/931058894.webp?k=dbb9dea7cdc960e57362e945b686b3e7cbcaacb0ed2b58995bd14e40bdc10e70&o=",
-      "id": "h_4f758fy"
+      "id": "h_4f758fy",
+      "lat": 8.03357,
+      "lng": 98.816,
+      "approxLocation": true
     },
     {
       "pricePerNight": 25,
@@ -4282,7 +4288,10 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/krabi-cinta-house.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/113158182.webp?k=1f57b0951af3f8df4e3e4ae755a0581496593865388865e3f3eb9e3c26586217&o=",
-      "id": "h_wabiu1k"
+      "id": "h_wabiu1k",
+      "lat": 8.03357,
+      "lng": 98.816,
+      "approxLocation": true
     },
     {
       "pricePerNight": 32,
@@ -4299,7 +4308,10 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/baan-andaaman-krabii.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/605584691.webp?k=aa02f1aa00caa8a8c32fe0b0c4bef7bb9d95bd963102abada57ac5f358ddd64f&o=",
-      "id": "h_8gd8ewl"
+      "id": "h_8gd8ewl",
+      "lat": 8.03357,
+      "lng": 98.816,
+      "approxLocation": true
     },
     {
       "pricePerNight": 19,
@@ -4315,7 +4327,10 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/my-pumpkin-bungalow-krabi.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/737083732.webp?k=002fb7c141eb5ee8baf55463329a12200f54460dd8f19f8955ce4f9f17fee7e2&o=",
-      "id": "h_dmbtalt"
+      "id": "h_dmbtalt",
+      "lat": 8.03357,
+      "lng": 98.816,
+      "approxLocation": true
     },
     {
       "pricePerNight": 42,
@@ -4331,7 +4346,10 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/the-engineers-villas-krabi-aonang-free-airport-pickup.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/910830732.webp?k=65c642a238c5d4c5fbece7ae520c417c1b6704ddb86c3bdf26c2f77cc3283179&o=",
-      "id": "h_u4vk6pg"
+      "id": "h_u4vk6pg",
+      "lat": 8.03357,
+      "lng": 98.816,
+      "approxLocation": true
     },
     {
       "pricePerNight": 34,
