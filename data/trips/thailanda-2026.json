@@ -185,6 +185,35 @@
       "cabin": "Economy",
       "durationMin": 85,
       "title": "SL 812 Bangkok (DMK) → Krabi (KBV)"
+    },
+    {
+      "id": "r_ewz3xg3",
+      "type": "rental",
+      "start": "2026-11-22T11:30",
+      "end": "2026-11-28T11:30",
+      "cost": 2400,
+      "notes": "No insurance included.",
+      "vehicleType": "scooter",
+      "vehicle": "Honda Click 160",
+      "company": "Nice Rental",
+      "city": "Chiang Rai",
+      "deposit": 5000,
+      "depositType": "cash + passport copy",
+      "title": "Honda Click 160 · Nice Rental"
+    },
+    {
+      "id": "r_qqw3qhl",
+      "type": "rental",
+      "start": "2026-11-29",
+      "end": "2026-12-05",
+      "cost": 2100,
+      "url": "https://www.budgetcatcher.com",
+      "notes": "Black Click 160 with phone holder, same model as in Chiang Rai.",
+      "vehicleType": "scooter",
+      "vehicle": "Honda Click 160",
+      "company": "Budget Catcher (BC 2 Wheels)",
+      "city": "Chiang Mai",
+      "title": "Honda Click 160 · Budget Catcher (BC 2 Wheels)"
     }
   ],
   "places": [
