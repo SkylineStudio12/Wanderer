@@ -6,7 +6,7 @@ import {
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { findAreas } from './areas.js';
-import { parseGoogleList, placeKey, sameEnough } from './gmaps.js';
+import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gmaps.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
@@ -1974,7 +1974,7 @@ export class TripView {
         glist.hidden = !gm.length;
         count();
       };
-      const count = () => { gerr.textContent = gm.length ? `${gm.filter((x) => !x.known && !gskip.has(x)).length} new places. Their positions are looked up by name after adding (about one per second).` : ''; gerr.className = 'hint'; };
+      const count = () => { gerr.textContent = gm.length ? `${gm.filter((x) => !x.known && !gskip.has(x)).length} new places, placed exactly where Google shows them.` : ''; gerr.className = 'hint'; };
       const readCsv = (text) => {
         gskip.clear();
         try {

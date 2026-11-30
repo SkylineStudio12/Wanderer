@@ -415,8 +415,9 @@
       "duration": 90,
       "category": "activities",
       "kind": "island",
-      "lat": 7.968,
-      "lng": 98.8075
+      "lat": 7.97437,
+      "lng": 98.80796,
+      "gmapsUrl": "https://www.google.com/maps/place/Ko+Poda/data=!4m2!3m1!1s0x3051c1961d4371c3:0xe2ba16cdddb90b5a"
     },
     {
       "id": "i_3i7h2q2",
@@ -1689,13 +1690,14 @@
       "id": "i_9mgck55",
       "type": "place",
       "name": "Laem Haad Beach",
-      "lat": 8.08231,
-      "lng": 98.59869,
+      "lat": 8.06296,
+      "lng": 98.65951,
       "address": "Ko Yao Yai, Ko Yao, Phang Nga",
       "notes": "Spectacular narrow sand peninsula lined with palm trees. Check tides.",
       "duration": 150,
       "category": "activities",
-      "kind": "beach"
+      "kind": "beach",
+      "gmapsUrl": "https://www.google.com/maps/place/Laem+Haad+Beach/data=!4m2!3m1!1s0x3051b7f55b7d1a11:0x7b43f3eb408e3f62"
     },
     {
       "id": "i_xo8zl1z",
@@ -1781,6 +1783,642 @@
       "duration": 45,
       "category": "activities",
       "kind": "island"
+    },
+    {
+      "id": "g_wgchca3",
+      "type": "place",
+      "name": "The First Miracle Flower Castle Mon Jam",
+      "notes": "Flowers",
+      "gmapsUrl": "https://www.google.com/maps/place/The+First+Miracle+Flower+Castle+Mon+Jam/data=!4m2!3m1!1s0x30da3fea332e340b:0x128cfe9d83a99b29",
+      "kind": "historic",
+      "lat": 18.95709,
+      "lng": 98.8556
+    },
+    {
+      "id": "g_aaticvk",
+      "type": "place",
+      "name": "Headwater forest, Ban Nam Rad",
+      "notes": "Otters",
+      "gmapsUrl": "https://www.google.com/maps/place/Headwater+forest,+Ban+Nam+Rad/data=!4m2!3m1!1s0x3051445e195d0993:0xc07aa554c9b7cdae",
+      "kind": "other",
+      "lat": 8.83949,
+      "lng": 98.96425
+    },
+    {
+      "id": "g_onvk195",
+      "type": "place",
+      "name": "Klong Root, Clear Water Canal",
+      "gmapsUrl": "https://www.google.com/maps/place/Klong+Root,+Clear+Water+Canal/data=!4m2!3m1!1s0x3051bffda6bc6d1f:0xf04a366f60743c41",
+      "kind": "other",
+      "lat": 8.04645,
+      "lng": 98.83448
+    },
+    {
+      "id": "g_e2d2o0r",
+      "type": "place",
+      "name": "Wat Tham Ta Pan",
+      "gmapsUrl": "https://www.google.com/maps/place/Wat+Tham+Ta+Pan/data=!4m2!3m1!1s0x305101a0818a735d:0x8952ff2af7425f14",
+      "kind": "temple",
+      "lat": 8.45391,
+      "lng": 98.52806,
+      "address": "Montri Road, Phang-nga, Bang Toei"
+    },
+    {
+      "id": "g_qcrvc5n",
+      "type": "place",
+      "name": "Tawan Riverside - Elephant Resort",
+      "notes": "Elephants",
+      "gmapsUrl": "https://www.google.com/maps/place/Tawan+Riverside+-+Elephant+Resort/data=!4m2!3m1!1s0x30da4d8b7591780d:0x155ec5401e09333",
+      "kind": "hotel",
+      "lat": 18.6756,
+      "lng": 98.66442
+    },
+    {
+      "id": "g_lrra3fr",
+      "type": "place",
+      "name": "Phrathat Chedi Si Khruba",
+      "notes": "Rambo movie was shot here",
+      "gmapsUrl": "https://www.google.com/maps/place/Phrathat+Chedi+Si+Khruba/data=!4m2!3m1!1s0x30dbc8d37d4fbe05:0x9c61bdc90288fcf0",
+      "kind": "temple",
+      "lat": 18.44866,
+      "lng": 98.92243
+    },
+    {
+      "id": "g_tevdrqz",
+      "type": "place",
+      "name": "Wat Pha Lad",
+      "gmapsUrl": "https://www.google.com/maps/place/Wat+Pha+Lad/data=!4m2!3m1!1s0x30da3a1a20f4a0eb:0x5def9b5b34bb6888",
+      "kind": "temple",
+      "lat": 18.8011,
+      "lng": 98.934
+    },
+    {
+      "id": "g_5erkzb5",
+      "type": "place",
+      "name": "823 Soi Thoet Thai 26",
+      "notes": "Statuia aia mare. Spot bun.te iubesc enorm 😘 ❤️",
+      "gmapsUrl": "https://www.google.com/maps/place/823+Soi+Thoet+Thai+26/data=!4m2!3m1!1s0x30e29844c27bc6b9:0x9977da64a1f18c67",
+      "kind": "other",
+      "lat": 13.72194,
+      "lng": 100.472
+    },
+    {
+      "id": "g_w0z5jz3",
+      "type": "place",
+      "name": "มหานคร",
+      "notes": "Pixelated tower",
+      "gmapsUrl": "https://www.google.com/maps/place/%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3/data=!4m2!3m1!1s0x30e298d2a4a3fccd:0x97567efc0e6d0514",
+      "kind": "other",
+      "lat": 13.72395,
+      "lng": 100.52858
+    },
+    {
+      "id": "g_4oa35pv",
+      "type": "place",
+      "name": "Benjakitti Park",
+      "gmapsUrl": "https://www.google.com/maps/place/Benjakitti+Park/data=!4m2!3m1!1s0x30e29f1bbc1ff399:0x272f7997bda0bbf6",
+      "kind": "nature",
+      "lat": 13.726,
+      "lng": 100.5595,
+      "address": "Khlong Toei District, Bangkok, Thailand"
+    },
+    {
+      "id": "g_5u50y81",
+      "type": "place",
+      "name": "Ying Yong Flower Garden",
+      "gmapsUrl": "https://www.google.com/maps/place/Ying+Yong+Flower+Garden/data=!4m2!3m1!1s0x30da41e1fd573671:0x8f3f5a39d1e1bee5",
+      "kind": "nature",
+      "lat": 18.98001,
+      "lng": 98.76529
+    },
+    {
+      "id": "g_6zlflwu",
+      "type": "place",
+      "name": "Mae Tia Waterfall",
+      "gmapsUrl": "https://www.google.com/maps/place/Mae+Tia+Waterfall/data=!4m2!3m1!1s0x30dba5d6bb12709f:0xe588e27aeab1a197",
+      "kind": "nature",
+      "lat": 18.38318,
+      "lng": 98.57667,
+      "address": "Doi Kaeo, Chom Thong District, Chiang Mai Province"
+    },
+    {
+      "id": "g_0u3ltkp",
+      "type": "place",
+      "name": "Grand View Café & Bar",
+      "gmapsUrl": "https://www.google.com/maps/place/Grand+View+Caf%C3%A9+%26+Bar/data=!4m2!3m1!1s0x3054fd6e7dc2a1ff:0x6dcc893d55832d1c",
+      "kind": "cafe",
+      "lat": 9.7367,
+      "lng": 100.04986
+    },
+    {
+      "id": "g_f862qqg",
+      "type": "place",
+      "name": "HEX BAR",
+      "gmapsUrl": "https://www.google.com/maps/place/HEX+BAR/data=!4m2!3m1!1s0x30e29975ae82c695:0x2fad5ae946705637",
+      "kind": "bar",
+      "lat": 13.76273,
+      "lng": 100.48708
+    },
+    {
+      "id": "g_9lkqdgq",
+      "type": "place",
+      "name": "Three Whale Rocks",
+      "gmapsUrl": "https://www.google.com/maps/place/Three+Whale+Rocks/data=!4m2!3m1!1s0x313b27b3b35eb93d:0xecc3e981236229e0",
+      "kind": "other",
+      "lat": 18.2618,
+      "lng": 103.76071
+    },
+    {
+      "id": "g_vpip5cr",
+      "type": "place",
+      "name": "Ko Samui",
+      "gmapsUrl": "https://www.google.com/maps/place/Ko+Samui/data=!4m2!3m1!1s0x3054f1501c66266f:0xedd55abd3d7d8330",
+      "kind": "island",
+      "lat": 9.50112,
+      "lng": 100.00149,
+      "address": "Surat Thani Province, Thailand"
+    },
+    {
+      "id": "g_nqgw7nz",
+      "type": "place",
+      "name": "Haad Khlong Hin Beach",
+      "gmapsUrl": "https://www.google.com/maps/place/Haad+Khlong+Hin+Beach/data=!4m2!3m1!1s0x31069157eb8cb71b:0x9146bfcb77149f39",
+      "kind": "beach",
+      "lat": 11.52526,
+      "lng": 102.54017
+    },
+    {
+      "id": "g_bw3szw5",
+      "type": "place",
+      "name": "Ko Lao Rakhing",
+      "gmapsUrl": "https://www.google.com/maps/place/Ko+Lao+Rakhing/data=!4m2!3m1!1s0x3051b9bf64caebc3:0xa960c9e92c7d7632",
+      "kind": "island",
+      "lat": 8.10333,
+      "lng": 98.6825
+    },
+    {
+      "id": "g_b490jfu",
+      "type": "place",
+      "name": "Nueng Nom Nua",
+      "gmapsUrl": "https://www.google.com/maps/place/Nueng+Nom+Nua/data=!4m2!3m1!1s0x30e29919fb50ec5b:0x50e81351f10c270d",
+      "kind": "other",
+      "lat": 13.74691,
+      "lng": 100.50216
+    },
+    {
+      "id": "g_jtwi1p4",
+      "type": "place",
+      "name": "Khaothong Hill",
+      "gmapsUrl": "https://www.google.com/maps/place/Khaothong+Hill/data=!4m2!3m1!1s0x3051bd75a4b53eb3:0x2c920b654d56ae06",
+      "kind": "restaurant",
+      "lat": 8.17047,
+      "lng": 98.81767
+    },
+    {
+      "id": "g_s8nnaiy",
+      "type": "place",
+      "name": "KMV Bigbike Rental",
+      "gmapsUrl": "https://www.google.com/maps/place/KMV+Bigbike+Rental/data=!4m2!3m1!1s0x311d611e0298bba3:0xd07f423d5913248b",
+      "kind": "other",
+      "lat": 13.72813,
+      "lng": 100.68222
+    },
+    {
+      "id": "g_tisw8t1",
+      "type": "place",
+      "name": "Piyamitr Millenium Tree",
+      "gmapsUrl": "https://www.google.com/maps/place/Piyamitr+Millenium+Tree/data=!4m2!3m1!1s0x31b4eb0058d4f855:0x2f600d7887827417",
+      "kind": "other",
+      "lat": 5.91672,
+      "lng": 101.02859
+    },
+    {
+      "id": "g_33gij8g",
+      "type": "place",
+      "name": "Little Zoo Garden Capybara Cafe Bangkok",
+      "gmapsUrl": "https://www.google.com/maps/place/Little+Zoo+Garden+Capybara+Cafe+Bangkok/data=!4m2!3m1!1s0x30e29f44612565e1:0xbce6c5b840dc38b6",
+      "kind": "cafe",
+      "lat": 13.7029,
+      "lng": 100.54529
+    },
+    {
+      "id": "g_206dnso",
+      "type": "place",
+      "name": "Route 1148 Cafe & Baan Talay Mok",
+      "gmapsUrl": "https://www.google.com/maps/place/Route+1148+Cafe+%26+Baan+Talay+Mok/data=!4m2!3m1!1s0x30d7f95eeed69d0f:0xd7b295e92df03a2a",
+      "kind": "cafe",
+      "lat": 19.35483,
+      "lng": 100.51096
+    },
+    {
+      "id": "g_onj82re",
+      "type": "place",
+      "name": "Apa Talay Pao & BBQ Buffet Jomtien",
+      "gmapsUrl": "https://www.google.com/maps/place/Apa+Talay+Pao+%26+BBQ+Buffet+Jomtien/data=!4m2!3m1!1s0x3102969e47007545:0x95b4c997317b9ba9",
+      "kind": "restaurant",
+      "lat": 12.88056,
+      "lng": 100.88873
+    },
+    {
+      "id": "g_7hdr2uh",
+      "type": "place",
+      "name": "Kew Mae Pan nature trail",
+      "gmapsUrl": "https://www.google.com/maps/place/Kew+Mae+Pan+nature+trail/data=!4m2!3m1!1s0x30db0082cda59599:0x63f1dbb6ea3be195",
+      "kind": "other",
+      "lat": 18.55747,
+      "lng": 98.48231,
+      "address": "Tha Pha, Mae Chaem District, Chiang Mai Province"
+    },
+    {
+      "id": "g_nbpi2pp",
+      "type": "place",
+      "name": "VOASIS Valley Krabi",
+      "gmapsUrl": "https://www.google.com/maps/place/VOASIS+Valley+Krabi/data=!4m2!3m1!1s0x30519552a23ab271:0x87cfbe094cb8add0",
+      "kind": "other",
+      "lat": 8.03958,
+      "lng": 98.84691
+    },
+    {
+      "id": "g_rezi64a",
+      "type": "place",
+      "name": "Ko Lipe",
+      "gmapsUrl": "https://www.google.com/maps/place/Ko+Lipe/data=!4m2!3m1!1s0x304c04b682540c8f:0xef2301cf0a9d3394",
+      "kind": "island",
+      "lat": 6.48724,
+      "lng": 99.29746,
+      "address": "Ban Ko Li Pe, Mueang Satun District, Satun Province"
+    },
+    {
+      "id": "g_dv1s2un",
+      "type": "place",
+      "name": "Chatuchak Market Muslim Prayer Room",
+      "gmapsUrl": "https://www.google.com/maps/place/Chatuchak+Market+Muslim+Prayer+Room/data=!4m2!3m1!1s0x30e29d4a0061d0fd:0x8e757d5af826b31f",
+      "kind": "market",
+      "lat": 13.86346,
+      "lng": 100.59721
+    },
+    {
+      "id": "g_7fofe0t",
+      "type": "place",
+      "name": "Talat Noi",
+      "gmapsUrl": "https://www.google.com/maps/place/Talat+Noi/data=!4m2!3m1!1s0x30e298d8fa60ba4b:0x1939a188a5933e67",
+      "kind": "other",
+      "lat": 13.73309,
+      "lng": 100.51504,
+      "address": "Samphanthawong District, Bangkok, 10100"
+    },
+    {
+      "id": "g_1aowq47",
+      "type": "place",
+      "name": "Cher clinic MBK",
+      "gmapsUrl": "https://www.google.com/maps/place/Cher+clinic+MBK/data=!4m2!3m1!1s0x30e29f8b45e3be79:0xbc5a12815bc9c6c4",
+      "kind": "other",
+      "lat": 13.69077,
+      "lng": 100.59637
+    },
+    {
+      "id": "g_46iwg9s",
+      "type": "place",
+      "name": "market Mahanak",
+      "gmapsUrl": "https://www.google.com/maps/place/market+Mahanak/data=!4m2!3m1!1s0x30e2994788d00003:0x1dd3375ab6e44282",
+      "kind": "market",
+      "lat": 13.75844,
+      "lng": 100.51638,
+      "address": "Luk Luang Road, Yommarat, Si Yaek Maha Nak Subdistrict"
+    },
+    {
+      "id": "g_aaqbkxl",
+      "type": "place",
+      "name": "Yuen Puen",
+      "gmapsUrl": "https://www.google.com/maps/place/Yuen+Puen/data=!4m2!3m1!1s0x30e299a3c472f933:0x2f746c5245484614",
+      "kind": "other",
+      "lat": 13.75587,
+      "lng": 100.47804
+    },
+    {
+      "id": "g_4ow9km1",
+      "type": "place",
+      "name": "Thanon Khao San",
+      "gmapsUrl": "https://www.google.com/maps/place/Thanon+Khao+San/data=!4m2!3m1!1s0x30e29912cab71d0d:0x40b71c7b0079a776",
+      "kind": "restaurant",
+      "lat": 13.75891,
+      "lng": 100.49735
+    },
+    {
+      "id": "g_q1aun63",
+      "type": "place",
+      "name": "Nana",
+      "gmapsUrl": "https://www.google.com/maps/place/Nana/data=!4m2!3m1!1s0x30e29ee6ddbe0de7:0x6d3e05acc7923b",
+      "kind": "other",
+      "lat": 13.74064,
+      "lng": 100.55539,
+      "address": "Sukhumvit Road, Sama Han, Khlong Toei Subdistrict"
+    },
+    {
+      "id": "g_da6jxdd",
+      "type": "place",
+      "name": "Khlong Lat Mayom Floating Market",
+      "gmapsUrl": "https://www.google.com/maps/place/Khlong+Lat+Mayom+Floating+Market/data=!4m2!3m1!1s0x30e29dc7f755d7cd:0x69bf75ee8bc19eb1",
+      "kind": "market",
+      "lat": 13.8005,
+      "lng": 100.58659
+    },
+    {
+      "id": "g_023tgj1",
+      "type": "place",
+      "name": "Bangkok Noi Market",
+      "gmapsUrl": "https://www.google.com/maps/place/Bangkok+Noi+Market/data=!4m2!3m1!1s0x30e299a3c5852f63:0x8d17d383586d4e23",
+      "kind": "market",
+      "lat": 13.75615,
+      "lng": 100.47809,
+      "address": "Rotfai Road, Sala Namron Market, Sirirat Subdistrict"
+    },
+    {
+      "id": "g_vn4h1fa",
+      "type": "place",
+      "name": "Jeh O Chula",
+      "gmapsUrl": "https://www.google.com/maps/place/Jeh+O+Chula/data=!4m2!3m1!1s0x30e2992eeb145315:0xd37af0e1dfbbcd7c",
+      "kind": "other",
+      "lat": 13.7424,
+      "lng": 100.52248,
+      "address": "113, Banthat Thong Road, Charoen Phon Commune"
+    },
+    {
+      "id": "g_ohbyxie",
+      "type": "place",
+      "name": "Paknam Phasi Charoen Temple",
+      "gmapsUrl": "https://www.google.com/maps/place/Paknam+Phasi+Charoen+Temple/data=!4m2!3m1!1s0x30e29845c0d705bf:0x10c8ec5ed763670b",
+      "kind": "temple",
+      "lat": 13.7241,
+      "lng": 100.469
+    },
+    {
+      "id": "g_5hray7q",
+      "type": "place",
+      "name": "Din Daeng Market",
+      "gmapsUrl": "https://www.google.com/maps/place/Din+Daeng+Market/data=!4m2!3m1!1s0x30e29e972681b973:0xabfe20c5e840dbd8",
+      "kind": "market",
+      "lat": 13.76531,
+      "lng": 100.55685
+    },
+    {
+      "id": "g_spciizp",
+      "type": "place",
+      "name": "Tha Din Daeng Market",
+      "gmapsUrl": "https://www.google.com/maps/place/Tha+Din+Daeng+Market/data=!4m2!3m1!1s0x30e298e190a4b8ad:0xfa27a4ece9bce324",
+      "kind": "market",
+      "lat": 13.73375,
+      "lng": 100.50248,
+      "address": "Soi Somdet Chao Phraya 5, Somdet Chao Phraya Subdistrict, Khlong San District"
+    },
+    {
+      "id": "g_8dc0fig",
+      "type": "place",
+      "name": "Paradise Waterfall",
+      "gmapsUrl": "https://www.google.com/maps/place/Paradise+Waterfall/data=!4m2!3m1!1s0x3055035c0b78770f:0x28684876e9c047af",
+      "kind": "nature",
+      "lat": 9.83382,
+      "lng": 100.06363
+    },
+    {
+      "id": "g_h0m9e5e",
+      "type": "place",
+      "name": "Khao Ra Waterfall (lower)",
+      "gmapsUrl": "https://www.google.com/maps/place/Khao+Ra+Waterfall+(lower)/data=!4m2!3m1!1s0x3054fd27d546b2c3:0xeb4410253bfece09",
+      "kind": "nature",
+      "lat": 9.71091,
+      "lng": 100.06947
+    },
+    {
+      "id": "g_dr0ytlu",
+      "type": "place",
+      "name": "Wang Sai",
+      "gmapsUrl": "https://www.google.com/maps/place/Wang+Sai/data=!4m2!3m1!1s0x30550184f4df5675:0xf0a7d1ae1bf8556a",
+      "kind": "other",
+      "lat": 9.79191,
+      "lng": 99.98266
+    },
+    {
+      "id": "g_ystcgnr",
+      "type": "place",
+      "name": "Namtok Than Sadet National Park",
+      "gmapsUrl": "https://www.google.com/maps/place/Namtok+Than+Sadet+National+Park/data=!4m2!3m1!1s0x3054fd5d8d66c823:0xce07da79ace085eb",
+      "kind": "nature",
+      "lat": 9.74557,
+      "lng": 100.05902
+    },
+    {
+      "id": "g_hqo3cc4",
+      "type": "place",
+      "name": "Waterfall Party",
+      "gmapsUrl": "https://www.google.com/maps/place/Waterfall+Party/data=!4m2!3m1!1s0x3054fcfbbd2e60d5:0x940170cdef8d51b9",
+      "kind": "nature",
+      "lat": 9.70196,
+      "lng": 100.04363,
+      "address": "Thong Sala - Baan Kai Road, Ban Tai Subdistrict, Ban Tai Subdistrict Municipality"
+    },
+    {
+      "id": "g_lz0qo94",
+      "type": "place",
+      "name": "Milky Bay Resort",
+      "gmapsUrl": "https://www.google.com/maps/place/Milky+Bay+Resort/data=!4m2!3m1!1s0x3054fd95561c6865:0x502b62cf1d5abec9",
+      "kind": "hotel",
+      "lat": 9.73188,
+      "lng": 100.014
+    },
+    {
+      "id": "g_afkeb2x",
+      "type": "place",
+      "name": "ถนนคนเดินบ้านโฉลกหลำ",
+      "gmapsUrl": "https://www.google.com/maps/place/%E0%B8%96%E0%B8%99%E0%B8%99%E0%B8%84%E0%B8%99%E0%B9%80%E0%B8%94%E0%B8%B4%E0%B8%99%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B9%82%E0%B8%89%E0%B8%A5%E0%B8%81%E0%B8%AB%E0%B8%A5%E0%B8%B3/data=!4m2!3m1!1s0x305503e792ae5a03:0x6935285dccf16d9d",
+      "kind": "other",
+      "lat": 9.82108,
+      "lng": 100.00098
+    },
+    {
+      "id": "g_9ygow0r",
+      "type": "place",
+      "name": "Purina bungalow@ sheep farm",
+      "gmapsUrl": "https://www.google.com/maps/place/Purina+bungalow@+sheep+farm/data=!4m2!3m1!1s0x3054fd8c5f91e723:0xd2b2465f5fef63b3",
+      "kind": "other",
+      "lat": 9.74682,
+      "lng": 100.01643
+    },
+    {
+      "id": "g_fqj8lhg",
+      "type": "place",
+      "name": "Wat Pho",
+      "gmapsUrl": "https://www.google.com/maps/place/Wat+Pho/data=!4m2!3m1!1s0x3054fc4fac87615b:0x7eaee52e922c935b",
+      "kind": "temple",
+      "lat": 9.70118,
+      "lng": 100.02236
+    },
+    {
+      "id": "g_z4iej9j",
+      "type": "place",
+      "name": "Ko Ma Beach",
+      "gmapsUrl": "https://www.google.com/maps/place/Ko+Ma+Beach/data=!4m2!3m1!1s0x3055011268c3daff:0xe2aa3a231d9c2a9b",
+      "kind": "beach",
+      "lat": 9.8115,
+      "lng": 99.96526
+    },
+    {
+      "id": "g_nyq7bjw",
+      "type": "place",
+      "name": "Thong Nai Pan Beach",
+      "gmapsUrl": "https://www.google.com/maps/place/Thong+Nai+Pan+Beach/data=!4m2!3m1!1s0x305502ea53f1da59:0xfba00118969b6845",
+      "kind": "beach",
+      "lat": 9.7778,
+      "lng": 100.05584,
+      "address": "Baan Thong Nai Pan, Ban Tai Subdistrict, Ban Tai Subdistrict Municipality"
+    },
+    {
+      "id": "g_znsti4y",
+      "type": "place",
+      "name": "Bottle Beach Viewpoint",
+      "gmapsUrl": "https://www.google.com/maps/place/Bottle+Beach+Viewpoint/data=!4m2!3m1!1s0x305502f99e4c3f95:0x6a29519cf6580df4",
+      "kind": "beach",
+      "lat": 9.78878,
+      "lng": 100.04035,
+      "address": "Bottle Beach Trail (Jaune /Bleu), Haad Khuat, ตำบลเกาะพะงัน"
+    },
+    {
+      "id": "g_p2nzmrr",
+      "type": "place",
+      "name": "Secret Mountain Viewpoint",
+      "gmapsUrl": "https://www.google.com/maps/place/Secret+Mountain+Viewpoint/data=!4m2!3m1!1s0x3054fdb803590229:0x8680fef65f77ffc7",
+      "kind": "viewpoint",
+      "lat": 9.72118,
+      "lng": 100.01424
+    },
+    {
+      "id": "g_26tuodk",
+      "type": "place",
+      "name": "Phaeng Noi Waterfall",
+      "gmapsUrl": "https://www.google.com/maps/place/Phaeng+Noi+Waterfall/data=!4m2!3m1!1s0x3054fd94da246427:0xb511cc3e3a25945c",
+      "kind": "nature",
+      "lat": 9.73498,
+      "lng": 100.01441,
+      "address": "Ko Pha-ngan Subdistrict Municipality, Ko Pha-ngan District, Phet Pha-ngan"
+    },
+    {
+      "id": "g_99xzqdo",
+      "type": "place",
+      "name": "Zoo Cafe",
+      "gmapsUrl": "https://www.google.com/maps/place/Zoo+Cafe/data=!4m2!3m1!1s0x3054fdf3baa4f627:0x7cbe8921d9f7056a",
+      "kind": "cafe",
+      "lat": 9.74646,
+      "lng": 100.01004
+    },
+    {
+      "id": "g_9j8aiq6",
+      "type": "place",
+      "name": "Phangan Elephant Sanctuary",
+      "gmapsUrl": "https://www.google.com/maps/place/Phangan+Elephant+Sanctuary/data=!4m2!3m1!1s0x3054fd714aa2aff9:0x3747cfcf5eb745b6",
+      "kind": "other",
+      "lat": 9.73789,
+      "lng": 100.04165
+    },
+    {
+      "id": "g_oo4ciyp",
+      "type": "place",
+      "name": "Pantip Market",
+      "gmapsUrl": "https://www.google.com/maps/place/Pantip+Market/data=!4m2!3m1!1s0x3054fe7e4193950f:0xd11e2101dea73f3c",
+      "kind": "market",
+      "lat": 9.7123,
+      "lng": 99.98714
+    },
+    {
+      "id": "g_lyzx410",
+      "type": "place",
+      "name": "Phangan Food Court",
+      "gmapsUrl": "https://www.google.com/maps/place/Phangan+Food+Court/data=!4m2!3m1!1s0x3054fe801fdbb1b9:0xbb719970e2afb8a7",
+      "kind": "restaurant",
+      "lat": 9.70926,
+      "lng": 99.9912
+    },
+    {
+      "id": "g_31tfcq8",
+      "type": "place",
+      "name": "Mama Market Srithanu",
+      "gmapsUrl": "https://www.google.com/maps/place/Mama+Market+Srithanu/data=!4m2!3m1!1s0x305501b653a4dba7:0xfd1778b4b55ec2b2",
+      "kind": "market",
+      "lat": 9.77995,
+      "lng": 99.95468
+    },
+    {
+      "id": "g_hvomhf5",
+      "type": "place",
+      "name": "Zama Resort",
+      "gmapsUrl": "https://www.google.com/maps/place/Zama+Resort/data=!4m2!3m1!1s0x305501c4b780aea1:0xfb67f8a1ee264c79",
+      "kind": "hotel",
+      "lat": 9.76711,
+      "lng": 99.96203,
+      "address": "Hin Kong Road, Haad Chao Phao, ตำบลเกาะพะงัน"
+    },
+    {
+      "id": "g_p8egt1z",
+      "type": "place",
+      "name": "Pum Pui Restaurant",
+      "gmapsUrl": "https://www.google.com/maps/place/Pum+Pui+Restaurant/data=!4m2!3m1!1s0x30550146641eb45f:0x6173f84412f5ff88",
+      "kind": "restaurant",
+      "lat": 9.82985,
+      "lng": 99.97343
+    },
+    {
+      "id": "g_2leitds",
+      "type": "place",
+      "name": "The Ugly Duckling",
+      "gmapsUrl": "https://www.google.com/maps/place/The+Ugly+Duckling/data=!4m2!3m1!1s0x3054ffc1ceaae987:0xd08549e34dcae9d3",
+      "kind": "other",
+      "lat": 9.73757,
+      "lng": 99.9252
+    },
+    {
+      "id": "g_6m3saj5",
+      "type": "place",
+      "name": "Plaa's Restaurant",
+      "gmapsUrl": "https://www.google.com/maps/place/Plaa's+Restaurant/data=!4m2!3m1!1s0x3054fd560ef4dadf:0x2a32c8d25316b18c",
+      "kind": "restaurant",
+      "lat": 9.75115,
+      "lng": 100.07462
+    },
+    {
+      "id": "g_gfu0cvb",
+      "type": "place",
+      "name": "Hide on High",
+      "gmapsUrl": "https://www.google.com/maps/place/Hide+on+High/data=!4m2!3m1!1s0x305503f6023203e1:0x78386f09964893f0",
+      "kind": "other",
+      "lat": 9.84205,
+      "lng": 100.00761
+    },
+    {
+      "id": "g_zhdw4eh",
+      "type": "place",
+      "name": "Haad Rin",
+      "gmapsUrl": "https://www.google.com/maps/place/Haad+Rin/data=!4m2!3m1!1s0x3054fcbaed3e3605:0xf0ea4a31e8e628a5",
+      "kind": "beach",
+      "lat": 9.67722,
+      "lng": 100.06806,
+      "address": "Ban Tai Subdistrict, Ban Tai Subdistrict Municipality, Ko Pha-ngan District"
+    },
+    {
+      "id": "g_m3zqqpw",
+      "type": "place",
+      "name": "Elephant Nature Park - Elephant Freedom",
+      "gmapsUrl": "https://www.google.com/maps/place/Elephant+Nature+Park+-+Elephant+Freedom/data=!4m2!3m1!1s0x30da4da648dc2309:0xb368fb2b23d53470",
+      "kind": "nature",
+      "lat": 18.6572,
+      "lng": 98.69142
+    },
+    {
+      "id": "g_i1rrkca",
+      "type": "place",
+      "name": "Bubblesky Glamping Chiangmai",
+      "gmapsUrl": "https://www.google.com/maps/place/Bubblesky+Glamping+Chiangmai/data=!4m2!3m1!1s0x30da47f82029d3bf:0xd51c0da2dabce082",
+      "kind": "other",
+      "lat": 18.79989,
+      "lng": 98.8349
     }
   ],
   "days": [
