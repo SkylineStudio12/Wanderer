@@ -2688,25 +2688,6 @@
       "id": "h_uc01zvh"
     },
     {
-      "pricePerNight": 18,
-      "totalPrice": 253,
-      "rating": 7.7,
-      "reviews": 464,
-      "name": "Forum House Hotel Krabi",
-      "group": "Ao Nang 5 Dec–19 Dec",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "cancellation": "Free cancellation",
-      "description": "8.4 km from Ao Nang · Superior Double or Twin Room",
-      "source": "Booking.com, 30 Nov 2026",
-      "url": "https://www.booking.com/hotel/th/forumhouse.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
-      "image": "https://cf.bstatic.com/xdata/images/hotel/square600/132130567.webp?k=080de997316dca67f710bffd75f629a1c459f2a53e4b1aaec2cb9685113c38d3&o=",
-      "id": "h_lnz6wpg",
-      "lat": 8.06399,
-      "lng": 98.91001
-    },
-    {
       "pricePerNight": 35,
       "totalPrice": 485,
       "rating": 8.9,
@@ -2776,22 +2757,6 @@
       "url": "https://www.booking.com/hotel/th/krabi-cinta-house.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/113158182.webp?k=1f57b0951af3f8df4e3e4ae755a0581496593865388865e3f3eb9e3c26586217&o=",
       "id": "h_wabiu1k"
-    },
-    {
-      "pricePerNight": 31,
-      "totalPrice": 429,
-      "rating": 8.3,
-      "reviews": 22,
-      "name": "Jingjit Hotel",
-      "group": "Ao Nang 5 Dec–19 Dec",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "description": "8.9 km from Ao Nang · Superior King Room",
-      "source": "Booking.com, 30 Nov 2026",
-      "url": "https://www.booking.com/hotel/th/jingjit.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
-      "image": "https://cf.bstatic.com/xdata/images/hotel/square600/74315012.webp?k=0e035500515031fbb47835e868a81451fbeb41a65e574c805625d19dac4f5728&o=",
-      "id": "h_xv41mls"
     },
     {
       "pricePerNight": 32,
@@ -2957,7 +2922,8 @@
       "image": "https://pix8.agoda.net/hotelImages/727560/0/e4398d890cf9f891791482567c99c56c.jpeg?ce=0",
       "id": "h_gxjay1p",
       "lat": 8.05924,
-      "lng": 98.91243
+      "lng": 98.91243,
+      "notes": "Also on Booking.com: €31/night, €429 total (8.3/10, 22 reviews), Superior King Room. https://www.booking.com/hotel/th/jingjit.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2"
     },
     {
       "pricePerNight": 37,
@@ -3172,8 +3138,9 @@
       "url": "https://www.agoda.com/forumhouse-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/300294/0/032573e09a43a1c24aad819884d9cb82.jpeg?ce=3",
       "id": "h_o1nqaaj",
-      "lat": 8.05924,
-      "lng": 98.91243
+      "lat": 8.06399,
+      "lng": 98.91001,
+      "notes": "Also on Booking.com: €18/night, €253 total (7.7/10, 464 reviews, free cancellation), Superior Double or Twin Room. https://www.booking.com/hotel/th/forumhouse.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2"
     }
   ]
 }
