@@ -598,7 +598,8 @@
           "category": "lodging",
           "cost": 8149.29,
           "checkIn": "2026-11-14",
-          "checkOut": "2026-11-21"
+          "checkOut": "2026-11-21",
+          "platform": "Agoda"
         },
         {
           "id": "p_wat_suan_dok",
@@ -793,7 +794,8 @@
           "address": "Chiang Rai, Thailanda",
           "category": "lodging",
           "checkIn": "2026-11-21",
-          "checkOut": "2026-11-28"
+          "checkOut": "2026-11-28",
+          "platform": "Agoda"
         }
       ]
     },
