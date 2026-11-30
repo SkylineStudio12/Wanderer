@@ -432,35 +432,16 @@ h2.big { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; }
 .new-trip-btn { width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow); flex: none; }
 .new-trip-btn:hover { filter: brightness(1.06); }
 .home-main .banner { margin: 0 0 20px; }
-.trip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
-/* Trip cards: map cover, then title, dates, progress, counts and the next booking */
-.tcard {
-  display: flex; flex-direction: column; overflow: hidden; color: var(--text);
-  background: var(--bg); border: 1px solid var(--border); border-radius: 16px; transition: box-shadow .15s, transform .15s;
+.trip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.trip-card { border-radius: 16px; overflow: hidden; background: var(--card); color: var(--text); display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+.trip-card:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow); }
+.trip-card-art {
+  height: 120px; display: grid; place-items: center; color: rgba(255, 255, 255, .9);
+  background: linear-gradient(135deg, hsl(var(--h) 65% 55%), hsl(calc(var(--h) + 40) 70% 45%));
 }
-.tcard:hover { text-decoration: none; box-shadow: var(--shadow); transform: translateY(-1px); }
-.tcard-cover {
-  position: relative; height: 150px; overflow: hidden;
-  background: linear-gradient(135deg, hsl(var(--h) 65% 60%), hsl(calc(var(--h) + 40) 70% 48%));
-}
-.tcard-map { position: absolute; inset: 0; overflow: hidden; background: #e9e5dc; }
-.tcard-map-inner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.tcard-map-inner img { position: absolute; width: 256px; height: 256px; max-width: none; display: block; }
-.tcard-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
-.tcard-status {
-  position: absolute; left: 12px; top: 12px; z-index: 1; font-size: 12.5px; font-weight: 500; padding: 4px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, .92); color: #15171b; box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
-}
-.tcard-status.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1f9d63; margin-right: 6px; vertical-align: 1px; }
-.tcard-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
-.tcard-title { font-size: 18px; font-weight: 500; line-height: 1.25; }
-.tcard-dates { color: var(--muted); font-size: 14px; }
-.tcard-progress { height: 4px; border-radius: 99px; background: var(--panel-2); overflow: hidden; margin: 6px 0 2px; }
-.tcard-progress > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-.tcard-stats { color: var(--muted); font-size: 13.5px; }
-.tcard-stats:empty { display: none; }
-.tcard-next { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; display: flex; gap: 8px; align-items: baseline; min-width: 0; }
-.tcard-next-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; flex: none; }
+.trip-card-body { padding: 14px 16px 16px; }
+.trip-card-title { font-weight: 500; font-size: 18px; }
+.trip-card-meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
 .tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 .tag { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 99px; background: var(--panel-2); color: var(--muted); }
 .tag.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--bg)); }

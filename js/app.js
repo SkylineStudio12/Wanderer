@@ -1,5 +1,5 @@
 import { h, icon, toast, debounce, slugify, download, pickFile, fmtDayMonthYear, hasLL, LOGO_SVG, addDays, toISO } from './utils.js';
-import { Store, blankTrip, normalizeTrip, DAY_COLORS, RES_TYPES } from './store.js';
+import { Store, blankTrip, normalizeTrip } from './store.js';
 import * as sync from './sync.js';
 import { TripView, isBookingType } from './tripView.js';
 import { openDialog } from './ui.js';
@@ -292,95 +292,18 @@ async function showHome() {
   const today = toISO(new Date());
   list.sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
 
-  grid.replaceChildren(...(list.length ? list.map((t) => tripCard(t, { today, dirty: dirtyIds.has(t.id) }))
-    : [h('div', { class: 'empty-state' }, h('p', null, 'No trips yet.'), h('button', { class: 'btn primary', onclick: newTripDialog }, 'Create your first trip'))]));
-}
-
-// ---------- Trip cards on the home page ----------
-const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-const SHORT_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const dm = (d) => `${+d.slice(8, 10)} ${SHORT_MON[+d.slice(5, 7) - 1]}`;
-
-// A card shows what's in the index at once, then fills in the map cover, progress and
-// counts once the trip file has loaded.
-function tripCard(t, { today, dirty }) {
-  const total = t.startDate && t.endDate ? daysBetween(t.startDate, t.endDate) + 1 : 0;
-  const past = t.endDate && t.endDate < today, now = !past && t.startDate && t.startDate <= today;
-  const status = past ? 'Finished' : now ? `Day ${daysBetween(t.startDate, today) + 1} of ${total}`
-    : t.startDate ? (() => { const n = daysBetween(today, t.startDate); return n === 1 ? 'Tomorrow' : `In ${n} days`; })() : 'No dates';
-  const cover = h('div', { class: 'tcard-cover', style: { '--h': String([...t.id].reduce((x, c) => x + c.charCodeAt(0), 0) % 360) } },
-    h('span', { class: `tcard-status${now ? ' live' : ''}` }, status));
-  const stats = h('div', { class: 'tcard-stats' });
-  const next = h('div', { class: 'tcard-next', hidden: true });
-  const card = h('a', { class: 'tcard', href: `#/trip/${t.id}` },
-    cover,
-    h('div', { class: 'tcard-body' },
-      h('div', { class: 'tcard-title' }, t.title),
-      h('div', { class: 'tcard-dates' }, t.startDate ? `${fmtDayMonthYear(t.startDate)} – ${fmtDayMonthYear(t.endDate)}${total ? ` · ${total} days` : ''}` : 'No dates'),
-      now && h('div', { class: 'tcard-progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': daysBetween(t.startDate, today) + 1 },
-        h('span', { style: { width: `${Math.min(100, ((daysBetween(t.startDate, today) + 1) / total) * 100)}%` } })),
-      stats, next,
-      (t.localOnly || dirty) && h('div', { class: 'tags' },
-        t.localOnly && h('span', { class: 'tag warn' }, 'Local only'),
-        dirty && !t.localOnly && h('span', { class: 'tag warn' }, 'Unsaved'))));
-  loadTripSummary(t).then((trip) => {
-    if (!trip) return;
-    const placed = trip.days.flatMap((d, i) => d.items.filter((x) => x.type !== 'note' && hasLL(x)).map((x) => ({ ...x, color: DAY_COLORS[i % DAY_COLORS.length] })));
-    const ideas = (trip.places || []).filter((x) => x.type !== 'note' && hasLL(x)).map((x) => ({ ...x, color: '#7c8490' }));
-    const pts = [...ideas, ...placed];
-    if (pts.length) cover.prepend(staticMap(pts));
-    const nPlaces = trip.days.reduce((n, d) => n + d.items.filter((x) => x.type !== 'note').length, 0) + (trip.places || []).filter((x) => x.type !== 'note').length;
-    const res = trip.reservations || [];
-    const count = (type) => res.filter((r) => r.type === type).length;
-    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-    stats.textContent = [nPlaces && plural(nPlaces, 'place', 'places'), count('flight') && plural(count('flight'), 'flight', 'flights'),
-      count('hotel') && plural(count('hotel'), 'stay', 'stays'), count('rental') && plural(count('rental'), 'rental', 'rentals')].filter(Boolean).join(' · ');
-    // Next booking from today on (trips not finished).
-    if (!past) {
-      const up = res.filter((r) => r.start && r.start.slice(0, 10) >= today).sort((a, b) => a.start.localeCompare(b.start))[0];
-      if (up) {
-        const T = RES_TYPES[up.type] || RES_TYPES.other;
-        const name = up.type === 'flight' && up.from && up.to ? `${up.flightNumber || ''} ${up.from} → ${up.to}`.trim()
-          : up.type === 'rental' ? (up.vehicle || up.title) : (up.title || T.label).replace(/\s*\([^)]*\)\s*$/, '');
-        next.replaceChildren(h('span', { class: 'tcard-next-label' }, 'Next'), `${T.emoji} ${name} · ${dm(up.start)}`);
-        next.hidden = false;
-      }
-    }
-  });
-  return card;
-}
-
-async function loadTripSummary(t) {
-  try {
-    const d = sync.getDraft(t.id);
-    if (d?.trip) return normalizeTrip(structuredClone(d.trip));
-    const r = await sync.read(tripPath(t.id));
-    return r ? normalizeTrip(JSON.parse(r.text)) : null;
-  } catch { return null; }
-}
-
-// Map cover from OpenStreetMap tiles, framed on the trip's places, with a dot per place.
-function staticMap(pts, W = 640, H = 260) {
-  const TS = 256;
-  const px = (lng, z) => ((lng + 180) / 360) * TS * 2 ** z;
-  const py = (lat, z) => { const r = (lat * Math.PI) / 180; return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * TS * 2 ** z; };
-  const lats = pts.map((p) => p.lat), lngs = pts.map((p) => p.lng);
-  const [s, n, w, e] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
-  // The cover is cropped to the card, so frame the places in its middle part.
-  let z = 12;
-  while (z > 2 && (px(e, z) - px(w, z) > 300 || py(s, z) - py(n, z) > 130)) z--;
-  const cx = (px(w, z) + px(e, z)) / 2, cy = (py(n, z) + py(s, z)) / 2;
-  const x0 = cx - W / 2, y0 = cy - H / 2, max = 2 ** z;
-  const tiles = [];
-  for (let tx = Math.floor(x0 / TS); tx <= Math.floor((x0 + W) / TS); tx++) {
-    for (let ty = Math.floor(y0 / TS); ty <= Math.floor((y0 + H) / TS); ty++) {
-      if (ty < 0 || ty >= max) continue;
-      tiles.push(h('img', { src: `https://tile.openstreetmap.org/${z}/${((tx % max) + max) % max}/${ty}.png`, alt: '', loading: 'lazy', referrerpolicy: 'strict-origin-when-cross-origin',
-        style: { left: `${tx * TS - x0}px`, top: `${ty * TS - y0}px` } }));
-    }
-  }
-  const dots = pts.map((p) => h('span', { class: 'tcard-dot', style: { left: `${px(p.lng, z) - x0}px`, top: `${py(p.lat, z) - y0}px`, background: p.color } }));
-  return h('div', { class: 'tcard-map', 'aria-hidden': 'true' }, h('div', { class: 'tcard-map-inner', style: { width: `${W}px`, height: `${H}px` } }, tiles, dots));
+  grid.replaceChildren(...(list.length ? list.map((t) => {
+    const status = t.endDate && t.endDate < today ? 'Finished' : t.startDate && t.startDate <= today ? 'In progress' : 'Upcoming';
+    return h('a', { class: 'trip-card', href: `#/trip/${t.id}` },
+      h('div', { class: 'trip-card-art', style: { '--h': String([...t.id].reduce((s, c) => s + c.charCodeAt(0), 0) % 360) } }, icon('map', 28)),
+      h('div', { class: 'trip-card-body' },
+        h('div', { class: 'trip-card-title' }, t.title),
+        h('div', { class: 'trip-card-meta' }, t.startDate ? `${fmtDayMonthYear(t.startDate)} – ${fmtDayMonthYear(t.endDate)}` : 'No dates'),
+        h('div', { class: 'tags' },
+          h('span', { class: 'tag' }, status),
+          t.localOnly && h('span', { class: 'tag warn' }, 'Local only'),
+          dirtyIds.has(t.id) && !t.localOnly && h('span', { class: 'tag warn' }, 'Unsaved'))));
+  }) : [h('div', { class: 'empty-state' }, h('p', null, 'No trips yet.'), h('button', { class: 'btn primary', onclick: newTripDialog }, 'Create your first trip'))]));
 }
 
 function newTripDialog() {
