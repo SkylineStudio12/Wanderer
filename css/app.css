@@ -928,7 +928,7 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .readonly-note { color: var(--muted); font-size: 14px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; }
 
 /* ---------- Booking cards: expand chevron and details ---------- */
-.res-chev { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text); flex: none; }
+.res-chev { width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; color: var(--text); flex: none; }
 .res-chev:hover { background: var(--panel); }
 .scard-aside .res-chev { align-self: flex-end; margin-top: 8px; }
 .faside .res-chev { align-self: flex-end; }
