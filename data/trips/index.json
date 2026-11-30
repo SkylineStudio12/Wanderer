@@ -1,6 +1,12 @@
 {
   "trips": [
     {
+      "id": "thailanda-2024",
+      "title": "Thailanda",
+      "startDate": "2024-12-20",
+      "endDate": "2027-04-30"
+    },
+    {
       "id": "thailanda-2026",
       "title": "Thailanda 2026-2027",
       "startDate": "2026-11-02",
