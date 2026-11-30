@@ -98,7 +98,7 @@ The same `#/import/` link also takes bookings: a JSON list of reservations that 
 - `js/areas.js`: groups "To visit" places into areas (within ~10 km of a centre) and counts places near a stay; used by the Areas view and the "Near you" row in Compare stays.
 - `js/compare.js`: accommodation comparison (data cleanup, import parsing and preview, the prompt for other Claudes, the comparison table).
 - `css/app.css`: all styles. Light and dark themes come from CSS variables.
-- `extension/`: Chrome extension (load unpacked) that sends the hotels of a Booking.com results page to Compare stays through `#/import/` (see `extension/README.md`).
+- `extension/`: Chrome extension (load unpacked) that sends the hotels of a Booking.com or Agoda results page to Compare stays through `#/import/` (see `extension/README.md`).
 - `sw.js`: service worker; loads the app's own files network-first (revalidated on every load), so updates show immediately and the last version works offline.
 
 No dependencies to install. To try it locally: `python3 -m http.server` in the repo root, then open http://localhost:8000.

@@ -1,0 +1,71 @@
+// Wanderer: Agoda search results (see common.js). Agoda shows the price per night by default;
+// when its "total stay" display is on, the price is taken as the total.
+(() => {
+  const { $, text, parsePrice, nightsBetween, sourceLabel, clean } = window.wandererKit;
+  const CARD = '[data-selenium="hotel-item"], li[data-hotelid], [data-element-name="property-card"]';
+
+  function search() {
+    const q = new URLSearchParams(location.search);
+    const checkIn = q.get('checkIn') || q.get('checkin');
+    let checkOut = q.get('checkOut') || q.get('checkout');
+    const los = Number(q.get('los'));
+    if (checkIn && !checkOut && los > 0) {
+      const d = new Date(`${checkIn}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + los);
+      checkOut = d.toISOString().slice(0, 10);
+    }
+    const typed = $(document, '#textInput, [data-selenium="textInput"]')?.value || '';
+    const dest = q.get('textToSearch') || typed || '';
+    return { checkIn, checkOut, nights: nightsBetween(checkIn, checkOut), dest: dest.split(',')[0].trim(), adults: q.get('adults') };
+  }
+
+  function cleanUrl(href, s) {
+    try {
+      const u = new URL(href, location.href);
+      const keep = new URLSearchParams();
+      if (s.checkIn) keep.set('checkIn', s.checkIn);
+      if (s.nights) keep.set('los', String(s.nights));
+      if (s.adults) keep.set('adults', s.adults);
+      return `${u.origin}${u.pathname}${keep.toString() ? `?${keep}` : ''}`;
+    } catch { return href; }
+  }
+
+  function readCards() {
+    const s = search();
+    const source = sourceLabel('Agoda');
+    return [...document.querySelectorAll(CARD)].map((card) => {
+      const name = text($(card, '[data-selenium="hotel-name"]'));
+      if (!name) return null;
+      const link = $(card, 'a[data-selenium="hotel-name"]') || $(card, '[data-selenium="hotel-name"]')?.closest('a') || $(card, 'a[href*="/hotel/"], a[href*=".html"]');
+      const img = [...card.querySelectorAll('img[data-selenium="hotel-picture-image"], img')].find((i) => /^https?:|^\/\//.test(i.getAttribute('src') || ''));
+      const cur = text($(card, '[data-selenium="hotel-currency"]'));
+      const price = parsePrice(`${cur} ${text($(card, '[data-selenium="display-price"]'))}`);
+      const all = text(card);
+      const isTotal = /total (?:stay|price)|for \d+ nights|pentru \d+ nopți/i.test(all);
+      const rv = text($(card, '[data-element-name="property-card-review"], [data-selenium="review-score"], [data-component="review-score"]')) || all;
+      const score = (rv.match(/\b(10(?:[.,]0)?|\d[.,]\d)\b/) || [])[1];
+      const reviews = (rv.match(/([\d.,\s]+)\s*(?:reviews?|recenzii)/i) || [])[1];
+      const areaText = text($(card, '[data-selenium="area-city-text"], [data-selenium="area-city"]'));
+      const [area, distance] = areaText.split(/\s+-\s+/);
+      const perNight = price && !isTotal ? price.amount : price && s.nights ? Math.round(price.amount / s.nights) : undefined;
+      return clean({
+        name,
+        url: link ? cleanUrl(link.href, s) : undefined,
+        image: img ? img.src : undefined,
+        area: area || undefined,
+        description: [distance, text($(card, '[data-selenium="room-name"], [data-element-name="room-name"]'))].filter(Boolean).join(' · ') || undefined,
+        rating: score ? Number(score.replace(',', '.')) : undefined,
+        reviews: reviews ? Number(reviews.replace(/[^\d]/g, '')) || undefined : undefined,
+        currency: price?.currency || undefined,
+        pricePerNight: perNight,
+        totalPrice: price ? (isTotal ? price.amount : s.nights ? price.amount * s.nights : undefined) : undefined,
+        checkIn: s.checkIn || undefined,
+        checkOut: s.checkOut || undefined,
+        breakfast: /breakfast included|mic dejun inclus/i.test(all) || undefined,
+        cancellation: /free cancellation|anulare gratuit/i.test(all) ? 'Free cancellation' : undefined,
+        source,
+      });
+    }).filter(Boolean);
+  }
+
+  window.wandererPanel({ name: 'Agoda', search, readCards, count: () => document.querySelectorAll(CARD).length });
+})();
