@@ -3067,7 +3067,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/crystal-hotel-krabi/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/2605721/0/76f24be6efe7b29b4b9feb719ebf7dac.jpeg?ce=3",
-      "id": "h_0h3ww08"
+      "id": "h_0h3ww08",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 259,
@@ -3085,7 +3087,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/boonsiam-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/271569/0/cc82c9d5185b71abd75e2f65fd38b95c.jpeg?ce=3",
-      "id": "h_wj6ewqy"
+      "id": "h_wj6ewqy",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 299,
