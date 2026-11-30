@@ -15,7 +15,7 @@
       "start": "2026-11-02T15:35",
       "end": "2026-11-02T18:05",
       "confirmation": "RXP3EU",
-      "cost": null,
+      "cost": 1240,
       "url": "",
       "notes": "Turkish Airlines, Airbus A330, economy. 2 pasageri, locurile 11A și 11B. Zborul 1 din 2 spre Bangkok. Ore locale.",
       "flightNumber": "TK 1040",
@@ -26,7 +26,9 @@
       "aircraftCode": "A330",
       "seat": "11A, 11B",
       "durationMin": 90,
-      "cabin": "Economy"
+      "cabin": "Economy",
+      "currency": "EUR",
+      "priceNote": "Ambele zboruri (TK 1040 + TK 64), 2 persoane"
     },
     {
       "id": "r_tk64",
@@ -46,7 +48,8 @@
       "aircraftCode": "B789",
       "seat": "16A, 16B",
       "durationMin": 535,
-      "cabin": "Economy"
+      "cabin": "Economy",
+      "priceNote": "Inclus la TK 1040 (aceeași rezervare)"
     },
     {
       "id": "r_sl510",
@@ -115,8 +118,9 @@
       "start": "2026-11-28",
       "end": "2026-12-05",
       "confirmation": "",
-      "cost": null,
-      "notes": "Căsuță. Cost: 177 EUR (trecut aici, nu în buget, pentru că bugetul călătoriei e în THB)."
+      "cost": 177,
+      "notes": "Căsuță.",
+      "currency": "EUR"
     }
   ],
   "places": [

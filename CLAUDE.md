@@ -27,7 +27,8 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
   "reservations": [{
     "id": "r_x", "type": "flight|hotel|car|train|boat|activity|other",
     "title": "", "start": "2024-12-20T08:30", "end": "", "confirmation": "",
-    "cost": 0, "url": "", "notes": "",
+    "cost": 0, "currency": "EUR",   // optional; omit when the cost is in the trip currency (not converted, listed apart in Buget)
+    "priceNote": "for 2 people", "url": "", "notes": "",
     // flights only: "flightNumber": "TK 64", "airline": "Turkish Airlines", "from": "IST", "to": "BKK" (IATA),
     // "aircraft": "Boeing 787-9", "aircraftCode": "B789" (ICAO, picks the illustration), "seat": "16A, 16B",
     // "durationMin": 535, "cabin": "Economy". start/end are local times at each airport.

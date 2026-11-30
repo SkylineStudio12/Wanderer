@@ -13,6 +13,8 @@ import { flightCard, loadAirports, airportsReady, route as flightRoute } from '.
 const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct la hotel'];
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
 
+function validCurrency(c) { try { new Intl.NumberFormat('ro-RO', { style: 'currency', currency: c }); return true; } catch { return false; } }
+
 const MONTH = { format: (d) => ['Ian', 'Feb', 'Mar', 'Apr', 'Mai', 'Iun', 'Iul', 'Aug', 'Sep', 'Oct', 'Noi', 'Dec'][d.getUTCMonth()] };
 const WEEKDAY = new Intl.DateTimeFormat('ro-RO', { weekday: 'short', timeZone: 'UTC' });
 function todayISO() {
@@ -475,13 +477,13 @@ export class TripView {
     const flight = r.type === 'flight';
     const up = (key) => h('input', { value: r[key] || '', maxlength: 3, placeholder: 'OTP', style: { textTransform: 'uppercase' }, oninput: (e) => upd({ [key]: e.target.value.toUpperCase() }, key) });
     return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}` },
-      flight && flightCard(r, { money: (v) => fmtMoney(v, this.cur), onToggle: toggle, open: isOpen }),
+      flight && flightCard(r, { money: (v) => fmtMoney(v, r.currency || this.cur), onToggle: toggle, open: isOpen }),
       !flight && h('div', { class: 'res-head', onclick: toggle },
         h('span', { class: 'res-icon' }, icon(type.icon, 18)),
         h('div', { class: 'res-main' },
           h('div', { class: 'res-title' }, r.title || type.label),
           h('div', { class: 'res-meta' }, [when, r.confirmation && `Cod: ${r.confirmation}`].filter(Boolean).join(' · ') || 'Fără detalii')),
-        r.cost ? h('span', { class: 'res-cost' }, fmtMoney(r.cost, this.cur)) : null),
+        r.cost ? h('span', { class: 'res-cost' }, fmtMoney(r.cost, r.currency || this.cur)) : null),
       isOpen && h('div', { class: 'editor', onclick: (e) => e.stopPropagation() },
         h('div', { class: 'row2' },
           f('Tip', h('select', { onchange: (e) => upd({ type: e.target.value }, 'type', false) },
@@ -492,7 +494,16 @@ export class TripView {
           h('div', { class: 'row3' }, f('Companie', inp('airline', 'text', { placeholder: 'Turkish Airlines' })), f('Avion', inp('aircraft', 'text', { placeholder: 'Airbus A330' })), f('Cod avion (ICAO)', inp('aircraftCode', 'text', { placeholder: 'A333' }))),
           h('div', { class: 'row2' }, f('Locuri', inp('seat', 'text', { placeholder: '11A, 11B' })), f('Durată (min)', inp('durationMin', 'number', { min: 0 })))],
         h('div', { class: 'row2' }, f(dateOnly ? 'Check-in' : 'Început', whenInp('start')), f(dateOnly ? 'Check-out' : 'Sfârșit', whenInp('end'))),
-        h('div', { class: 'row2' }, f('Cod confirmare', inp('confirmation')), f(`Cost (${this.cur})`, inp('cost', 'number', { min: 0, step: 'any' }))),
+        h('div', { class: 'row3' }, f('Cod confirmare', inp('confirmation')), f('Cost', inp('cost', 'number', { min: 0, step: 'any' })),
+          f('Monedă', h('input', {
+            value: r.currency || '', maxlength: 3, placeholder: this.cur, style: { textTransform: 'uppercase' },
+            onchange: (e) => {
+              const v = e.target.value.trim().toUpperCase();
+              if (v && !validCurrency(v)) { toast('Cod de monedă invalid (ex.: EUR, RON, THB).'); e.target.value = r.currency || ''; return; }
+              upd({ currency: v && v !== this.cur ? v : undefined }, 'currency', false);
+            },
+          }))),
+        f('Notă la preț', inp('priceNote', 'text', { placeholder: 'ex.: pentru 2 persoane, include și zborul de legătură' })),
         f('Link', inp('url', 'url', { placeholder: 'https://' })),
         f('Notițe', h('textarea', { rows: 2, value: r.notes || '', oninput: (e) => { autosize(e.target); upd({ notes: e.target.value }, 'notes'); } })),
         h('div', { class: 'editor-foot' },
@@ -872,7 +883,11 @@ export class TripView {
     const t = this.trip;
     const byCat = Object.fromEntries(Object.keys(CATEGORIES).map((k) => [k, 0]));
     const add = (cat, v) => { if (v) byCat[cat in byCat ? cat : 'other'] += v; };
-    t.reservations.forEach((r) => add((RES_TYPES[r.type] || RES_TYPES.other).cat, r.cost));
+    // Costs in another currency are not converted: they are listed separately.
+    const foreign = t.reservations.filter((r) => r.cost && r.currency && r.currency !== t.currency);
+    t.reservations.filter((r) => !foreign.includes(r)).forEach((r) => add((RES_TYPES[r.type] || RES_TYPES.other).cat, r.cost));
+    const foreignTotals = {};
+    foreign.forEach((r) => { foreignTotals[r.currency] = (foreignTotals[r.currency] || 0) + r.cost; });
     const perDay = t.days.map((d) => ({ d, sum: d.items.reduce((s, it) => s + (it.cost || 0), 0) }));
     t.days.forEach((d) => d.items.forEach((it) => add(it.category || 'activities', it.cost)));
     t.places.forEach((it) => add(it.category || 'activities', it.cost));
@@ -902,7 +917,14 @@ export class TripView {
         h('span', { class: 'cat-name' }, CATEGORIES[k]),
         h('div', { class: 'bar' }, h('div', { class: 'fill', style: { width: `${(v / max) * 100}%` } })),
         h('span', { class: 'cat-val' }, fmtMoney(v, t.currency))))),
-      total === 0 ? h('p', { class: 'hint' }, 'Adaugă costuri la locuri (în editorul fiecărui loc) sau la rezervări.') : null,
+      total === 0 && !foreign.length ? h('p', { class: 'hint' }, 'Adaugă costuri la locuri (în editorul fiecărui loc) sau la rezervări.') : null,
+      foreign.length ? h('div', { class: 'budget-foreign' },
+        h('div', { class: 'budget-foreign-head' }, h('strong', null, 'În alte monede'),
+          h('span', { class: 'hint' }, `${Object.entries(foreignTotals).map(([c, v]) => fmtMoney(v, c)).join(' + ')}, neconvertite în ${t.currency}`)),
+        foreign.map((r) => h('div', { class: 'cat-row' },
+          h('span', { class: 'cat-name' }, (RES_TYPES[r.type] || RES_TYPES.other).label),
+          h('span', { class: 'foreign-title' }, r.flightNumber || r.title),
+          h('span', { class: 'cat-val' }, fmtMoney(r.cost, r.currency))))) : null,
       perDay.some((x) => x.sum) ? h('details', { class: 'per-day' }, h('summary', null, 'Pe zile'),
         perDay.filter((x) => x.sum).map(({ d, sum }) => h('div', { class: 'cat-row' }, h('span', { class: 'cat-name' }, fmtShort(d.date)), h('span'), h('span', { class: 'cat-val' }, fmtMoney(sum, t.currency))))) : null));
   }

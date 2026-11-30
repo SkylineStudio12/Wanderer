@@ -761,3 +761,7 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
   position: absolute; left: 18px; top: -4px; white-space: nowrap; font: 600 13px/1.2 Inter, system-ui, sans-serif; color: #1c2027;
   text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
 }
+.fprice-note { font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.35; margin-top: 4px; }
+.budget-foreign { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.budget-foreign-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.foreign-title { color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

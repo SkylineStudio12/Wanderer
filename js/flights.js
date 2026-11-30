@@ -96,7 +96,8 @@ export function flightCard(r, { money, onToggle, open }) {
           h('div', { class: 'fdur' }, dur ? fmtDuration(dur * 60) : '')),
         side(to, B, r.end, 'right'))),
     h('div', { class: 'faside' },
-      h('div', { class: 'fprice' }, r.cost ? money(r.cost) : h('span', { class: 'muted' }, 'Preț necunoscut')),
+      h('div', { class: 'fprice' }, r.cost ? money(r.cost) : h('span', { class: 'muted' }, r.priceNote ? '' : 'Preț necunoscut'),
+        r.priceNote && h('div', { class: 'fprice-note' }, r.priceNote)),
       r.confirmation && h('div', { class: 'fconf' }, h('span', null, 'Cod rezervare'), h('strong', null, r.confirmation)),
       h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); onToggle(); } }, open ? 'Închide' : 'Detalii')));
 }
