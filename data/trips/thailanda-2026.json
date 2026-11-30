@@ -150,7 +150,8 @@
       "start": "2026-11-06T17:55",
       "priceNote": "40 THB per person, 2 people",
       "notes": "Planned train: SRT Bangkok Connex (air-conditioned) at 17:55. Not confirmed that this exact train was taken. Fallback option discussed: Special Express at 16:50.",
-      "cost": 80
+      "cost": 80,
+      "image": "assets/uploads/r_erhz0xl-mx30p5zm.webp"
     },
     {
       "id": "r_85pc1gp",
