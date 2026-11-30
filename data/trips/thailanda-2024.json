@@ -44,6 +44,14 @@
           "address": "Khao San Rd, Talat Yot, Phra Nakhon, Bangkok"
         },
         {
+          "id": "p_suthat",
+          "type": "place",
+          "name": "Wat Suthat Thepwararam Ratchaworamahawihan",
+          "lat": 13.75099,
+          "lng": 100.50133,
+          "address": "146 Bamrung Mueang Rd, Wat Ratchabophit, Phra Nakhon, Bangkok"
+        },
+        {
           "id": "p_saket",
           "type": "place",
           "name": "Saket Temple (The Golden Mount)",
@@ -51,14 +59,6 @@
           "lng": 100.5066,
           "address": "344 Chakkraphatdi Phong Rd, Ban Bat, Pom Prap Sattru Phai, Bangkok",
           "duration": 60
-        },
-        {
-          "id": "p_suthat",
-          "type": "place",
-          "name": "Wat Suthat Thepwararam Ratchaworamahawihan",
-          "lat": 13.75099,
-          "lng": 100.50133,
-          "address": "146 Bamrung Mueang Rd, Wat Ratchabophit, Phra Nakhon, Bangkok"
         },
         {
           "id": "p_benja",
