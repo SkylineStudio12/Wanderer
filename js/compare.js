@@ -294,7 +294,6 @@ export class CompareView {
           h('div', { class: 'muted small' }, [n.hours > 0 && `⏱ ${hrs(n.hours)} of visits`, n.area && n.area.name].filter(Boolean).join(' · '))];
       }],
       ['Area', 'pin', (x) => [x.area, x.address && x.address !== x.area ? h('div', { class: 'muted small' }, x.address) : null, x.distanceKm != null ? h('div', { class: 'muted small' }, `${x.distanceKm} km from the centre`) : null]],
-      ['Dates', 'calendar', (x) => (x.checkIn && x.checkOut ? `${fmtDayMonthYear(x.checkIn)} – ${fmtDayMonthYear(x.checkOut)} (${nights(x)} nights)` : null)],
       ['Total price', 'wallet', (x) => (totalOf(x) != null ? h('strong', null, money(x, totalOf(x))) : null)],
       ['Rating', 'check', (x) => (x.rating != null ? h('span', { class: x.rating === bestRating ? 'best' : '' }, `${x.rating}/10`, x.reviews ? h('span', { class: 'muted' }, ` · ${x.reviews} reviews`) : null) : null)],
       ['Size', 'expand', (x) => (x.sizeSqm != null ? h('span', { class: x.sizeSqm === bestSize ? 'best' : '' }, `${x.sizeSqm} m²`) : null)],
