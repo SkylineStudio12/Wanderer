@@ -846,9 +846,20 @@ input.top-title:focus { outline: none; background: var(--panel); box-shadow: ins
 .side-day { width: 52px; height: 56px; }
 
 @media (max-width: 900px) {
-  .body, .no-map .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .rail { flex-direction: row; justify-content: space-around; border-right: 0; border-bottom: 1px solid var(--border); padding: 6px 8px; }
+  .body, .no-map .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  /* Phones: the section menu floats at the bottom of the screen; the Map/List switch sits above it. */
+  .rail {
+    position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1000;
+    flex-direction: row; gap: 4px; padding: 6px; border: 1px solid var(--border); border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
+  }
+  .rail-btn { width: 48px; height: 44px; border-radius: 999px; }
   .rail-tip { display: none; }
+  .mobile-toggle { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+  .mapwrap .leaflet-bottom { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .content { padding-bottom: 150px; }
+  .content-wrap { padding-bottom: env(safe-area-inset-bottom); }
   .day-strip { margin: 0; }
   .side-day { width: 48px; height: 52px; }
 }

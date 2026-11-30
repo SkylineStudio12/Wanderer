@@ -267,8 +267,10 @@ export class TripMap {
   fit(key = this.focus) {
     const pts = (this.groups || []).filter((g) => !key || g.key === key).flatMap((g) => g.pts);
     if (!pts.length) return false;
-    if (pts.length === 1) this.map.setView([pts[0].lat, pts[0].lng], 14);
-    else this.map.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 15 });
+    this.frame(() => {
+      if (pts.length === 1) this.map.setView([pts[0].lat, pts[0].lng], 14);
+      else this.map.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 15 });
+    });
     return true;
   }
 
