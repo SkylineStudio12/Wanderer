@@ -48,18 +48,25 @@ function sheetSwipe(sheet, scroller, onClose) {
 // grid: on phones, show the items as a grid of tiles (emoji + label) in the bottom sheet.
 export function openMenu(anchor, items, { grid = false } = {}) {
   closeMenu();
+  const phone = isPhone();
+  const row = (it, tileLook) => h('button', {
+    class: `menu-item${it.danger ? ' danger' : ''}${tileLook ? ' tile' : ''}`,
+    role: 'menuitem',
+    disabled: it.disabled,
+    onclick: (e) => { e.stopPropagation(); closeMenu(); it.onClick?.(); },
+  }, it.icon && icon(it.icon, 16), it.emoji && h('span', { class: 'menu-emoji', 'aria-hidden': 'true' }, it.emoji), it.swatch && h('span', { class: 'swatch', style: { background: it.swatch } }),
+    h('span', null, (grid || tileLook) && phone && it.short ? it.short : it.label));
+  // Phones: items marked `tile` go first, as a row of tiles above the list.
+  const tiles = phone && !grid ? items.filter((it) => it?.tile) : [];
+  const rest = tiles.length ? items.filter((it) => !it?.tile).filter((it, i, a) => it || (i > 0 && a[i - 1])) : items;
   const el = h('div', { class: 'menu', role: 'menu' },
-    items.map((it) => {
+    tiles.length > 0 && h('div', { class: 'menu-tiles', style: { gridTemplateColumns: `repeat(${Math.min(4, tiles.length)}, minmax(0, 1fr))` } }, tiles.map((it) => row(it, true))),
+    rest.map((it) => {
       if (!it) return h('div', { class: 'menu-sep' });
       if (it.header) return h('div', { class: 'menu-header' }, it.header);
-      return h('button', {
-        class: `menu-item${it.danger ? ' danger' : ''}`,
-        role: 'menuitem',
-        disabled: it.disabled,
-        onclick: (e) => { e.stopPropagation(); closeMenu(); it.onClick?.(); },
-      }, it.icon && icon(it.icon, 16), it.emoji && h('span', { class: 'menu-emoji', 'aria-hidden': 'true' }, it.emoji), it.swatch && h('span', { class: 'swatch', style: { background: it.swatch } }), h('span', null, grid && isPhone() && it.short ? it.short : it.label));
+      return row(it, false);
     }));
-  if (isPhone()) {
+  if (phone) {
     // Phones: a bottom sheet over a dimmed page; tap outside (or swipe it down) to close.
     el.classList.add('sheet');
     if (grid) {

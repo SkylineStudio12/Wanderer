@@ -2086,17 +2086,18 @@ export class TripView {
   }
 
   tripMenu(anchor) {
+    // On phones the four `tile` actions show as tiles at the top of the sheet.
     openMenu(anchor, [
-      { label: 'Reload from GitHub', icon: 'refresh', onClick: () => this.ctrl.reloadRemote() },
-      { label: 'Trip dates', icon: 'calendar', onClick: () => this.editDates() },
-      { label: this.trip.notes ? 'Edit the trip note' : 'Add a note', icon: 'note', onClick: () => this.editNotes() },
+      { label: 'Trip dates', short: 'Dates', icon: 'calendar', emoji: '🗓️', tile: true, onClick: () => this.editDates() },
+      { label: this.trip.notes ? 'Edit the trip note' : 'Add a note', short: 'Note', icon: 'note', emoji: '📝', tile: true, onClick: () => this.editNotes() },
+      { label: 'Reload from GitHub', short: 'Reload', icon: 'refresh', emoji: '🔄', tile: true, onClick: () => this.ctrl.reloadRemote() },
+      { label: 'All trips', icon: 'home', emoji: '🏠', tile: true, onClick: () => { location.hash = '#/'; } },
+      null,
       { label: 'Import stays from Claude', icon: 'bed', onClick: () => { this.setTab('compare'); this.compare.openImport(); } },
       { label: 'Export JSON', icon: 'download', onClick: () => this.ctrl.exportJSON() },
       { label: 'Import JSON (replaces the trip)', icon: 'upload', onClick: () => this.ctrl.importJSON() },
-      { label: 'Export places for Google My Maps (KML)', icon: 'map', onClick: () => this.ctrl.exportKML() },
-      null,
+      { label: 'Export for Google My Maps (KML)', icon: 'map', onClick: () => this.ctrl.exportKML() },
       { label: 'GitHub settings', icon: 'settings', onClick: () => this.ctrl.openSettings() },
-      { label: 'All trips', icon: 'home', onClick: () => { location.hash = '#/'; } },
       null,
       { label: 'Delete the trip', icon: 'trash', danger: true, onClick: () => this.ctrl.deleteTrip() },
     ]);
