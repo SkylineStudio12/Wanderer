@@ -2,11 +2,11 @@
   "version": 1,
   "id": "thailanda-2026",
   "title": "Thailanda 2026",
-  "startDate": "2026-11-03",
-  "endDate": "2026-12-05",
+  "startDate": "2026-11-02",
+  "endDate": "2027-04-30",
   "currency": "THB",
   "budget": null,
-  "notes": "Locuri vizitate, importate din jurnalul de progres. Bangkok (3-7 nov) → Chiang Mai (7-21 nov) → Chiang Rai (21-28 nov) → San Sai (28 nov - 5 dec).\nUnele locuri au poziție aproximativă pe hartă (scrie în notițele lor); le poți corecta din aplicație căutând locul exact.",
+  "notes": "Locuri vizitate, importate din jurnalul de progres. Călătorie 2 nov 2026 - 30 apr 2027. Bangkok (3-7 nov) → Chiang Mai (7-21 nov) → Chiang Rai (21-28 nov) → San Sai (28 nov - 5 dec) → în continuare de planificat.\nUnele locuri au poziție aproximativă pe hartă (scrie în notițele lor); le poți corecta din aplicație căutând locul exact.",
   "reservations": [
     {
       "id": "r_quarter_ari",
@@ -122,6 +122,11 @@
     }
   ],
   "days": [
+    {
+      "date": "2026-11-02",
+      "subtitle": "Începutul călătoriei",
+      "items": []
+    },
     {
       "date": "2026-11-03",
       "subtitle": "Sosire în Bangkok, Ari",
@@ -894,6 +899,736 @@
     },
     {
       "date": "2026-12-05",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-06",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-07",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-08",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-09",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-10",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-11",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-12",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-13",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-14",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-15",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-16",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-17",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-18",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-19",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-20",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-21",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-22",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-23",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-24",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-25",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-26",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-27",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-28",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-29",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-30",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2026-12-31",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-01",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-02",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-03",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-04",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-05",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-06",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-07",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-08",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-09",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-10",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-11",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-12",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-13",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-14",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-15",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-16",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-17",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-18",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-19",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-20",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-21",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-22",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-23",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-24",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-25",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-26",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-27",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-28",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-29",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-30",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-01-31",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-01",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-02",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-03",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-04",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-05",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-06",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-07",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-08",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-09",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-10",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-11",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-12",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-13",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-14",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-15",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-16",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-17",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-18",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-19",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-20",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-21",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-22",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-23",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-24",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-25",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-26",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-27",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-02-28",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-01",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-02",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-03",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-04",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-05",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-06",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-07",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-08",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-09",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-10",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-11",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-12",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-13",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-14",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-15",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-16",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-17",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-18",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-19",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-20",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-21",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-22",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-23",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-24",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-25",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-26",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-27",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-28",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-29",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-30",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-03-31",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-01",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-02",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-03",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-04",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-05",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-06",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-07",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-08",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-09",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-10",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-11",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-12",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-13",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-14",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-15",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-16",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-17",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-18",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-19",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-20",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-21",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-22",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-23",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-24",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-25",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-26",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-27",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-28",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-29",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2027-04-30",
       "subtitle": "",
       "items": []
     }
