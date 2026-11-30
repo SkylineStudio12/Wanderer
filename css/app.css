@@ -806,3 +806,21 @@ input.top-title:focus { outline: none; background: var(--panel); box-shadow: ins
   input.top-title { text-align: left; font-size: 15px; }
 }
 .content { scroll-padding-top: 96px; }
+
+/* Manual / JSON switch at the top of "add" dialogs */
+.mode-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--panel); margin-bottom: 16px; }
+.mode-tab {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 7px 14px; border-radius: 8px;
+  font-weight: 600; font-size: 14px; color: var(--muted);
+}
+.mode-tab:hover { color: var(--text); }
+.mode-tab.on { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(16, 24, 40, .12); }
+
+/* Tabs: emoji on the left of the label, no count badges */
+.tabs { gap: 26px; }
+.tab { flex-direction: row; gap: 8px; padding: 12px 2px 14px; font-size: 14.5px; }
+.tab-emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 20px; line-height: 1; }
+:root { --tabs-h: 56px; }
+.content { scroll-padding-top: 76px; }
+.hero.empty { padding-top: 8px; margin: 0; }
+@container (max-width: 720px) { .tabs { gap: 16px; } .tab { font-size: 13.5px; } }

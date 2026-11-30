@@ -159,3 +159,45 @@ export function placeSearch({ placeholder = 'Adaugă un loc', onPick, getViewbox
   input.addEventListener('focus', () => { if (results.length) list.hidden = false; });
   return wrap;
 }
+
+// Pull a JSON value out of whatever was pasted: a ```json block, a whole reply with
+// text around the JSON, URI-encoded or base64 text. Returns the parsed value or throws.
+export function extractJson(text) {
+  const s = String(text || '').trim();
+  const tries = [s];
+  try { tries.push(decodeURIComponent(s.replace(/\+/g, ' '))); } catch { /* not encoded */ }
+  try {
+    const b = s.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b + '='.repeat((4 - (b.length % 4)) % 4));
+    tries.push(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+  } catch { /* not base64 */ }
+  for (let t of tries) {
+    const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (fence) t = fence[1];
+    const a = t.indexOf('{'), b = t.indexOf('[');
+    const start = a < 0 ? b : b < 0 ? a : Math.min(a, b);
+    if (start < 0) continue;
+    const end = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+    try { return JSON.parse(t.slice(start, end + 1)); } catch { /* try next form */ }
+  }
+  throw new Error('Nu am găsit un JSON valid în textul lipit. Copiază tot blocul primit de la Claude.');
+}
+
+// Two-tab body for "add" dialogs: manual form or JSON pasted from Claude.
+export function modeTabs(panels, onChange) {
+  const bar = h('div', { class: 'mode-tabs', role: 'tablist' });
+  const set = (key) => {
+    for (const p of panels) {
+      p.btn.classList.toggle('on', p.key === key);
+      p.btn.setAttribute('aria-selected', String(p.key === key));
+      p.el.hidden = p.key !== key;
+    }
+    onChange?.(key);
+  };
+  for (const p of panels) {
+    p.btn = h('button', { type: 'button', class: 'mode-tab', role: 'tab', onclick: () => set(p.key) }, icon(p.icon, 16), p.label);
+    bar.append(p.btn);
+  }
+  set(panels[0].key);
+  return { el: h('div', null, bar, panels.map((p) => p.el)), set };
+}

@@ -6,12 +6,76 @@ import {
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
-import { openMenu, openDialog, placeSearch, reverseGeocode } from './ui.js';
+import { openMenu, openDialog, placeSearch, reverseGeocode, extractJson, modeTabs } from './ui.js';
 import { CompareView, parsePayload } from './compare.js';
 import { flightCard, loadAirports, airportsReady, airport, route as flightRoute } from './flights.js';
 
 const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct la hotel'];
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
+
+// Known booking fields, as strings (numbers converted when the booking is built).
+const RES_FIELDS = ['title', 'start', 'end', 'confirmation', 'cost', 'currency', 'priceNote', 'url', 'notes', 'platform',
+  'flightNumber', 'airline', 'from', 'to', 'aircraft', 'aircraftCode', 'seat', 'cabin', 'durationMin'];
+function cleanReservation(x) {
+  const v = {};
+  for (const k of RES_FIELDS) if (x[k] != null && x[k] !== '') v[k] = String(x[k]).trim();
+  for (const k of ['from', 'to', 'aircraftCode', 'currency']) if (v[k]) v[k] = v[k].toUpperCase();
+  for (const k of ['start', 'end']) if (v[k]) v[k] = v[k].replace(' ', 'T').slice(0, 16);
+  if (v.url && !/^https?:\/\//i.test(v.url)) delete v.url;
+  return v;
+}
+// "4,500" → 4500, "4.500,50" → 4500.5, "4500,5" → 4500.5
+function parseAmount(s) {
+  let t = String(s).replace(/[\s\u00a0]/g, '').replace(/[^\d.,-]/g, '');
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+  else if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+  else t = t.replace(',', '.');
+  return t === '' ? NaN : Number(t);
+}
+
+// Returns the booking object, or an error message.
+function buildReservation(type, v, tripCur) {
+  const okDate = (d) => !d || (/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(d) && d.slice(0, 4) >= '1950' && d.slice(0, 4) <= '2150');
+  if (!okDate(v.start) || !okDate(v.end)) return 'Verifică datele: format AAAA-LL-ZZ, cu anul complet.';
+  if (v.start && v.end && v.end < v.start) return 'Sfârșitul este înaintea începutului.';
+  if (v.currency && !validCurrency(v.currency)) return `Cod de monedă invalid: ${v.currency}.`;
+  if (v.cost && !Number.isFinite(parseAmount(v.cost))) return 'Costul trebuie să fie un număr.';
+  const r = { id: uid('r'), type };
+  if (type === 'flight') {
+    if (!v.flightNumber && !(v.from && v.to)) return 'Completează numărul zborului sau aeroporturile.';
+    if (!v.title) {
+      const A = airport(v.from), B = airport(v.to);
+      const leg = v.from && v.to ? `${A?.city || v.from} (${v.from}) → ${B?.city || v.to} (${v.to})` : '';
+      v.title = [v.flightNumber, leg].filter(Boolean).join(' ');
+    }
+  } else if (!v.title) return 'Completează numele.';
+  if (type === 'hotel') { if (v.start) v.start = v.start.slice(0, 10); if (v.end) v.end = v.end.slice(0, 10); }
+  for (const [k, val] of Object.entries(v)) r[k] = ['cost', 'durationMin'].includes(k) ? parseAmount(val) : val;
+  if (r.currency === tripCur) delete r.currency;
+  return r;
+}
+
+function reservationPrompt(type, trip) {
+  const T = RES_TYPES[type] || RES_TYPES.other;
+  const ex = type === 'flight'
+    ? '{ "type": "flight", "flightNumber": "TK 1040", "airline": "Turkish Airlines", "from": "OTP", "to": "IST", "start": "2026-11-02T15:35", "end": "2026-11-02T18:05", "durationMin": 90, "aircraft": "Airbus A330", "aircraftCode": "A333", "seat": "11A, 11B", "cabin": "Economy", "confirmation": "ABC123", "cost": 1240, "currency": "EUR", "priceNote": "pentru 2 persoane", "url": "", "notes": "" }'
+    : type === 'hotel'
+      ? '{ "type": "hotel", "title": "Numele cazării (oraș)", "start": "2026-12-05", "end": "2026-12-12", "platform": "Booking.com", "confirmation": "123456789", "cost": 8400, "currency": "THB", "priceNote": "7 nopți, 2 persoane", "url": "", "notes": "adresa, ora check-in, contact" }'
+      : `{ "type": "${type}", "title": "Titlu scurt", "start": "2026-12-05T09:00", "end": "2026-12-05T17:00", "confirmation": "", "cost": 0, "currency": "${trip.currency}", "priceNote": "", "url": "", "notes": "" }`;
+  return `Extrage datele rezervării (${T.label.toLowerCase()}) din ce îți trimit mai jos (e-mail de confirmare, PDF, captură) pentru călătoria mea „${trip.title}” (${trip.startDate} – ${trip.endDate}, moneda ${trip.currency}).
+Răspunde cu UN SINGUR bloc de cod \`\`\`json care conține o listă cu câte un obiect pentru fiecare rezervare, în acest format:
+[ ${ex} ]
+Reguli: omite câmpurile pe care nu le știi, nu inventa nimic; datele ca AAAA-LL-ZZ${type === 'hotel' ? '' : ', orele ca AAAA-LL-ZZTHH:MM, ora locală a fiecărui loc'}${type === 'flight' ? '; "from" și "to" sunt coduri IATA; "durationMin" e durata reală a zborului în minute; un obiect pentru fiecare segment de zbor' : ''}; "cost" e un număr, fără simboluri; textele în română.`;
+}
+
+async function copyText(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch {
+    const ta = h('textarea', { class: 'import-text', rows: 12, value: text, readonly: true });
+    openDialog({ title: 'Copiază textul', body: ta, wide: true });
+    setTimeout(() => ta.select(), 50);
+  }
+}
 
 function validCurrency(c) { try { new Intl.NumberFormat('ro-RO', { style: 'currency', currency: c }); return true; } catch { return false; } }
 
@@ -295,13 +359,12 @@ export class TripView {
   }
 
   tabs() {
-    const t = this.trip;
     return [
-      { key: 'res', label: 'Rezervări', icon: 'ticket', count: t.reservations.length },
-      { key: 'places', label: 'Locuri de vizitat', icon: 'pin', count: t.places.filter((x) => x.type !== 'note').length },
-      { key: 'itinerary', label: 'Itinerar', icon: 'calendar' },
-      { key: 'compare', label: 'Compară cazări', icon: 'bed', count: (t.compare || []).length },
-      { key: 'budget', label: 'Buget', icon: 'wallet' },
+      { key: 'res', label: 'Rezervări', emoji: '🎫' },
+      { key: 'places', label: 'Locuri de vizitat', emoji: '📍' },
+      { key: 'itinerary', label: 'Itinerar', emoji: '🗓️' },
+      { key: 'compare', label: 'Compară cazări', emoji: '🏨' },
+      { key: 'budget', label: 'Buget', emoji: '💰' },
     ];
   }
 
@@ -327,7 +390,7 @@ export class TripView {
       this.tabs().map((tb) => h('button', {
         class: `tab${this.tab === tb.key ? ' on' : ''}`, role: 'tab', 'aria-selected': String(this.tab === tb.key),
         onclick: () => this.setTab(tb.key),
-      }, h('span', { class: 'tab-icon' }, icon(tb.icon, 26), tb.count ? h('span', { class: 'tab-count' }, tb.count) : null), h('span', { class: 'tab-label' }, tb.label))));
+      }, h('span', { class: 'tab-emoji', 'aria-hidden': 'true' }, tb.emoji), h('span', { class: 'tab-label' }, tb.label))));
   }
 
   editNotes() {
@@ -341,25 +404,40 @@ export class TripView {
 
   renderHero() {
     const t = this.trip;
-    // Apply only when the field is left (or Enter is pressed), so the year can be typed in full.
-    const dateInput = (value, label, apply) => h('input', {
-      type: 'date', value: value || '', 'aria-label': label,
-      onblur: (e) => { if (e.target.value !== (value || '')) apply(e.target.value); },
-      onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); },
-    });
-    const start = dateInput(t.startDate, 'Data de început', (v) => this.setDates(v, t.endDate));
-    const end = dateInput(t.endDate, 'Data de sfârșit', (v) => this.setDates(t.startDate, v));
-    const n = t.days.length;
-    return h('section', { class: 'hero', id: 'sec-overview' },
-      h('div', { class: 'hero-row' },
-        h('div', { class: 'date-chip', title: 'Perioada călătoriei' }, start, h('span', { class: 'dash' }, '–'), end,
-          n ? h('span', { class: 'days-count' }, `${n} ${n === 1 ? 'zi' : 'zile'}`) : null)),
+    return h('section', { class: `hero${t.notes ? '' : ' empty'}`, id: 'sec-overview' },
       t.notes && h('div', { class: 'trip-desc', title: 'Clic pentru a edita nota', onclick: () => this.editNotes() }, t.notes));
+  }
+
+  // Trip dates, from the ⋯ menu.
+  editDates() {
+    const t = this.trip;
+    const a = h('input', { type: 'date', value: t.startDate || '' });
+    const b = h('input', { type: 'date', value: t.endDate || '' });
+    const info = h('p', { class: 'hint' });
+    const show = () => {
+      const n = a.value && b.value && b.value >= a.value ? (Date.parse(b.value) - Date.parse(a.value)) / 864e5 + 1 : 0;
+      info.textContent = n ? `${n} ${n === 1 ? 'zi' : 'zile'}` : '';
+    };
+    a.addEventListener('input', show); b.addEventListener('input', show); show();
+    openDialog({
+      title: 'Perioada călătoriei',
+      body: h('div', { class: 'form' },
+        h('div', { class: 'row2' }, h('label', { class: 'field' }, h('span', null, 'Început'), a), h('label', { class: 'field' }, h('span', null, 'Sfârșit'), b)),
+        info),
+      actions: [{ label: 'Renunță' }, {
+        label: 'Salvează', primary: true,
+        onClick: () => {
+          if (a.value === t.startDate && b.value === t.endDate) return true;
+          this.setDates(a.value, b.value);
+          return this.trip.startDate === a.value && this.trip.endDate === b.value ? true : false;
+        },
+      }],
+    });
   }
 
   setDates(a, b) {
     const ok = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && s >= '1950-01-01' && s <= '2150-12-31';
-    const bad = (msg) => { toast(msg); this.renderContent(); };
+    const bad = (msg) => { toast(msg); };
     if (!ok(a) || !ok(b)) return bad('Dată invalidă. Scrie anul complet (ex.: 2027).');
     if (a > b) return bad('Data de sfârșit trebuie să fie după data de început.');
     const n = (Date.parse(b) - Date.parse(a)) / 864e5 + 1;
@@ -418,6 +496,9 @@ export class TripView {
   // New bookings are filled in a modal; nothing is saved until "Adaugă".
   reservationDialog(type) {
     const T = RES_TYPES[type] || RES_TYPES.other;
+    let mode = 'manual';
+    let pending = null; // bookings parsed from JSON, waiting for "Adaugă"
+
     const fields = {};
     const f = (label, el, hint) => h('label', { class: 'field' }, h('span', null, label), el, hint);
     const inp = (key, attrs = {}) => (fields[key] = h('input', { ...attrs }));
@@ -436,7 +517,7 @@ export class TripView {
     };
 
     const dateType = type === 'hotel' ? 'date' : 'datetime-local';
-    const body = h('div', { class: 'form' },
+    const manual = h('div', { class: 'form' },
       type === 'flight' && [
         h('div', { class: 'row3' },
           f('Zbor', inp('flightNumber', { placeholder: 'TK 1040', autocomplete: 'off' })),
@@ -467,40 +548,84 @@ export class TripView {
       f('Notițe', (fields.notes = h('textarea', { rows: 2 }))),
       err);
 
+    // ---- "Din Claude (JSON)" tab ----
+    const ta = h('textarea', { class: 'import-text', rows: 9, placeholder: 'Lipește aici răspunsul lui Claude (blocul JSON)…' });
+    const jerr = h('p', { class: 'hint err-text' });
+    const jlist = h('ul', { class: 'import-plan', hidden: true });
+    const json = h('div', { class: 'form' },
+      h('p', { class: 'hint' }, 'Dă-i lui Claude confirmarea rezervării (e-mail, PDF, captură) împreună cu instrucțiunile de mai jos, apoi lipește aici răspunsul. Poate conține una sau mai multe rezervări.'),
+      h('div', { class: 'gap' },
+        h('button', { type: 'button', class: 'btn small', onclick: () => copyText(reservationPrompt(type, this.trip), 'Instrucțiunile au fost copiate. Lipește-le într-o conversație cu Claude.') }, icon('copy', 14), 'Copiază instrucțiunile pentru Claude'),
+        h('button', { type: 'button', class: 'btn small', onclick: async () => { try { ta.value = await navigator.clipboard.readText(); readJson(); } catch { toast('Browserul nu permite citirea clipboard-ului; lipește cu Ctrl+V.'); } } }, icon('download', 14), 'Lipește din clipboard')),
+      ta, jlist, jerr);
+    const readJson = () => {
+      jerr.textContent = ''; pending = null; jlist.hidden = true;
+      if (!ta.value.trim()) return null;
+      try {
+        let data = extractJson(ta.value);
+        if (data && !Array.isArray(data)) data = Array.isArray(data.reservations) ? data.reservations : [data];
+        const items = data.filter((x) => x && typeof x === 'object').map((x) => ({ type: RES_TYPES[x.type] ? x.type : type, v: cleanReservation(x) }));
+        if (!items.length) throw new Error('JSON-ul nu conține nicio rezervare.');
+        pending = items;
+        jlist.replaceChildren(...items.map(({ type: ty, v }) => h('li', { class: 'add' }, h('strong', null, '+'), ' ', (RES_TYPES[ty] || T).label, ': ', v.title || v.flightNumber || [v.from, v.to].filter(Boolean).join(' → ') || '(fără nume)',
+          v.start ? h('span', { class: 'muted' }, ` · ${v.start.replace('T', ' ')}`) : null)));
+        jlist.hidden = false;
+        return items;
+      } catch (e) { jerr.textContent = e.message; return null; }
+    };
+    ta.addEventListener('input', () => readJson());
+
+    const fill = (v) => {
+      for (const [k, el] of Object.entries(fields)) {
+        if (v[k] == null) continue;
+        el.value = el.type === 'date' ? String(v[k]).slice(0, 10) : el.type === 'datetime-local' && String(v[k]).length === 10 ? `${v[k]}T00:00` : v[k];
+        el.dispatchEvent(new Event('input'));
+      }
+    };
+    const tabs = modeTabs([
+      { key: 'manual', label: 'Manual', icon: 'edit', el: manual },
+      { key: 'json', label: 'Din Claude (JSON)', icon: 'copy', el: json },
+    ], (k) => { mode = k; });
+
+    const add = (list) => {
+      const made = [];
+      for (const { type: ty, v } of list) {
+        const r = buildReservation(ty, v, this.cur);
+        if (typeof r === 'string') return r;
+        made.push(r);
+      }
+      this.store.mutate((t) => t.reservations.push(...made));
+      const firstFlight = made.find((r) => r.type === 'flight');
+      if (firstFlight) this.focusFlight = firstFlight.id;
+      if (this.tab !== 'res') this.setTab('res'); else this.renderContent();
+      toast(made.length === 1 ? `${(RES_TYPES[made[0].type] || T).label}: adăugat.` : `${made.length} rezervări adăugate.`);
+      return null;
+    };
+
     openDialog({
       title: `Adaugă: ${T.label.toLowerCase()}`,
       wide: true,
-      body,
+      body: tabs.el,
       actions: [{ label: 'Renunță' }, {
         label: 'Adaugă', primary: true,
         onClick: () => {
-          const v = Object.fromEntries(Object.entries(fields).map(([k, el]) => [k, el.value.trim()]));
-          for (const k of ['from', 'to', 'aircraftCode', 'currency']) if (v[k]) v[k] = v[k].toUpperCase();
-          const okDate = (d) => !d || (d.slice(0, 4) >= '1950' && d.slice(0, 4) <= '2150');
-          if (!okDate(v.start) || !okDate(v.end)) { err.textContent = 'Verifică datele: anul trebuie scris complet.'; return false; }
-          if (v.start && v.end && v.end < v.start) { err.textContent = 'Sfârșitul este înaintea începutului.'; return false; }
-          if (v.currency && !validCurrency(v.currency)) { err.textContent = 'Cod de monedă invalid (ex.: EUR, RON, THB).'; return false; }
-          if (type === 'flight') {
-            if (!v.flightNumber && !(v.from && v.to)) { err.textContent = 'Completează numărul zborului sau aeroporturile.'; return false; }
-            const A = airport(v.from), B = airport(v.to);
-            const leg = v.from && v.to ? `${A?.city || v.from} (${v.from}) → ${B?.city || v.to} (${v.to})` : '';
-            v.title = [v.flightNumber, leg].filter(Boolean).join(' ');
-          } else if (!v.title) { err.textContent = 'Completează numele.'; return false; }
-          const r = { id: uid('r'), type };
-          for (const [k, val] of Object.entries(v)) {
-            if (val === '') continue;
-            r[k] = ['cost', 'durationMin'].includes(k) ? +val : val;
+          if (mode === 'json') {
+            const items = pending || readJson();
+            if (!items) { jerr.textContent ||= 'Lipește mai întâi JSON-ul de la Claude.'; return false; }
+            // One booking of this type: fill the form so you can check it before saving.
+            if (items.length === 1 && items[0].type === type) { fill(items[0].v); tabs.set('manual'); toast('Am completat formularul. Verifică și apasă „Adaugă”.'); return false; }
+            const e = add(items);
+            if (e) { jerr.textContent = e; return false; }
+            return true;
           }
-          if (r.currency === this.cur) delete r.currency;
-          this.store.mutate((t) => t.reservations.push(r));
-          if (type === 'flight') this.focusFlight = r.id;
-          if (this.tab !== 'res') this.setTab('res'); else this.renderContent();
-          toast(`${T.label} adăugat${type === 'hotel' || type === 'activity' ? 'ă' : ''}.`);
+          const v = Object.fromEntries(Object.entries(fields).map(([k, el]) => [k, el.value.trim()]));
+          const e = add([{ type, v: cleanReservation(v) }]);
+          if (e) { err.textContent = e; return false; }
           return true;
         },
       }],
     });
-    setTimeout(() => body.querySelector('input')?.focus(), 50);
+    setTimeout(() => manual.querySelector('input')?.focus(), 50);
   }
 
   renderReservations() {
@@ -1026,6 +1151,7 @@ export class TripView {
   tripMenu(anchor) {
     openMenu(anchor, [
       { label: 'Reîncarcă de pe GitHub', icon: 'refresh', onClick: () => this.ctrl.reloadRemote() },
+      { label: 'Perioada călătoriei', icon: 'calendar', onClick: () => this.editDates() },
       { label: this.trip.notes ? 'Editează nota călătoriei' : 'Adaugă o notă', icon: 'note', onClick: () => this.editNotes() },
       { label: 'Importă cazări de la Claude', icon: 'bed', onClick: () => { this.setTab('compare'); this.compare.openImport(); } },
       { label: 'Exportă JSON', icon: 'download', onClick: () => this.ctrl.exportJSON() },

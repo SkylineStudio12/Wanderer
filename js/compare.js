@@ -1,7 +1,7 @@
 // Accommodation comparison: data model, import from another Claude, and the
 // side-by-side table shown in the trip view.
 import { h, icon, uid, toast, fmtMoney, fmtDayMonthYear, autosize } from './utils.js';
-import { openDialog, openMenu } from './ui.js';
+import { openDialog, openMenu, modeTabs } from './ui.js';
 
 export const HOTEL_COLOR = '#7b4dff';
 
@@ -404,13 +404,31 @@ export class CompareView {
       h('div', { class: 'row2' }, field('pros', 'Pro (câte unul pe rând)', 'textarea'), field('cons', 'Contra (câte unul pe rând)', 'textarea')),
       field('description', 'Descriere', 'textarea'),
       field('notes', 'Notițele mele', 'textarea'));
+    // Adding (not editing): a second tab takes the JSON reply from Claude instead.
+    let mode = 'manual';
+    let tabs = null;
+    const ta = h('textarea', { class: 'import-text', rows: 9, placeholder: 'Lipește aici răspunsul lui Claude (blocul JSON sau linkul de import)…' });
+    const jerr = h('p', { class: 'hint err-text' });
+    if (!x) {
+      tabs = modeTabs([
+        { key: 'manual', label: 'Manual', icon: 'edit', el: body },
+        { key: 'json', label: 'Din Claude (JSON)', icon: 'copy', el: h('div', { class: 'form' },
+          h('p', { class: 'hint' }, 'Copiază instrucțiunile, lipește-le într-o conversație cu Claude împreună cu ce cauți (zonă, buget, perioadă), apoi lipește aici răspunsul. Poate conține mai multe cazări.'),
+          h('div', { class: 'gap' }, h('button', { type: 'button', class: 'btn small', onclick: () => this.copyPrompt() }, icon('copy', 14), 'Copiază instrucțiunile pentru Claude')),
+          ta, jerr) },
+      ], (k) => { mode = k; });
+    }
     openDialog({
       title: x ? 'Editează cazarea' : 'Adaugă o cazare',
       wide: true,
-      body,
+      body: tabs ? tabs.el : body,
       actions: [{ label: 'Renunță' }, {
-        label: 'Salvează', primary: true,
+        label: x ? 'Salvează' : 'Adaugă', primary: true,
         onClick: () => {
+          if (mode === 'json') {
+            try { const pl = parsePayload(ta.value); setTimeout(() => this.preview(pl), 0); return true; }
+            catch (e) { jerr.textContent = e.message; return false; }
+          }
           const raw = {};
           for (const [k, el] of Object.entries(f)) {
             if (el.type === 'checkbox') raw[k] = el.checked ? true : null;
