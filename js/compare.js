@@ -413,20 +413,35 @@ export class CompareView {
     const plan = planImport(this.trip, payload);
     const n = plan.adds.length + plan.updates.length + plan.removes.length;
     if (!n) { toast('Nothing to import: the data is already up to date or the places have no names.'); return; }
-    const row = (sign, cls, name, extra) => h('li', { class: cls }, h('strong', null, sign), ' ', name, extra ? h('span', { class: 'muted' }, ` · ${extra}`) : null);
-    openDialog({
+    // Each row has an ✕ to leave it out of the import; Apply counts what is left.
+    const skip = new Set();
+    let dlg = null;
+    const left = () => n - skip.size;
+    const refresh = () => {
+      const btn = dlg?.querySelector('.dialog-actions .btn.primary');
+      if (btn) { btn.textContent = `Apply (${left()})`; btn.disabled = !left(); }
+    };
+    const row = (item, sign, cls, name, extra) => {
+      const li = h('li', { class: `${cls} plan-row` },
+        h('span', { class: 'plan-text' }, h('strong', null, sign), ' ', name, extra ? h('span', { class: 'muted' }, ` · ${extra}`) : null),
+        h('button', { type: 'button', class: 'icon-btn plan-x', title: 'Leave out', 'aria-label': `Leave out ${name}`, onclick: () => { skip.add(item); li.remove(); refresh(); } }, icon('x', 16)));
+      return li;
+    };
+    dlg = openDialog({
       title: 'Confirm import',
       body: h('div', { class: 'form' },
         plan.otherTrip && h('p', { class: 'hint warn-text' }, `The data was prepared for the trip “${plan.otherTrip}”. Importing it into “${this.trip.title}”.`),
         h('ul', { class: 'import-plan' },
-          plan.adds.map((x) => row('+', 'add', x.name, [x.group, x.pricePerNight != null && fmtMoney(x.pricePerNight, x.currency || this.trip.currency)].filter(Boolean).join(' · '))),
-          plan.updates.map(({ existing, patch }) => row('~', 'upd', existing.name, `updates: ${Object.keys(patch).filter((k) => k !== 'id' && k !== 'name').join(', ') || 'nothing'}`)),
-          plan.removes.map((x) => row('−', 'del', x.name, 'removed')))),
+          plan.adds.map((x) => row(x, '+', 'add', x.name, [x.group, x.pricePerNight != null && fmtMoney(x.pricePerNight, x.currency || this.trip.currency)].filter(Boolean).join(' · '))),
+          plan.updates.map((u) => row(u, '~', 'upd', u.existing.name, `updates: ${Object.keys(u.patch).filter((k) => k !== 'id' && k !== 'name').join(', ') || 'nothing'}`)),
+          plan.removes.map((x) => row(x, '−', 'del', x.name, 'removed')))),
       actions: [{ label: 'Cancel' }, {
         label: `Apply (${n})`, primary: true,
         onClick: () => {
-          this.v.store.mutate((t) => applyImport(t, plan));
-          const g = plan.adds[0]?.group;
+          const kept = { ...plan, adds: plan.adds.filter((x) => !skip.has(x)), updates: plan.updates.filter((u) => !skip.has(u)), removes: plan.removes.filter((x) => !skip.has(x)) };
+          if (!left()) return false;
+          this.v.store.mutate((t) => applyImport(t, kept));
+          const g = kept.adds[0]?.group;
           if (g) this.group = g;
           this.v.renderContent();
           this.v.scrollTo('sec-compare');

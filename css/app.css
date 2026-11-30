@@ -1258,3 +1258,9 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 .cmp-remove:hover { background: #d93025; }
 .toast-action { margin-left: 14px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
 #toast.show { pointer-events: auto; }
+
+/* Import preview: ✕ to leave a row out */
+.import-plan li.plan-row { display: flex; align-items: center; gap: 8px; padding-right: 4px; }
+.plan-text { flex: 1; min-width: 0; }
+.plan-x { width: 30px; height: 30px; flex: none; color: var(--muted); }
+.plan-x:hover { color: var(--err); }
