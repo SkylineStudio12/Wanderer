@@ -336,6 +336,17 @@
           "kind": "airport"
         },
         {
+          "id": "p_mae_varee",
+          "type": "place",
+          "name": "Mae Varee",
+          "lat": 13.72397,
+          "lng": 100.57933,
+          "address": "Bangkok, Thailand",
+          "notes": "Mango sticky rice",
+          "category": "food",
+          "kind": "dessert"
+        },
+        {
           "id": "p_the_quarter_ari_by_uhg",
           "type": "place",
           "name": "The Quarter Ari by UHG",
@@ -360,17 +371,6 @@
           "cost": 120,
           "category": "food",
           "kind": "market"
-        },
-        {
-          "id": "p_mae_varee",
-          "type": "place",
-          "name": "Mae Varee",
-          "lat": 13.72397,
-          "lng": 100.57933,
-          "address": "Bangkok, Thailand",
-          "notes": "Mango sticky rice",
-          "category": "food",
-          "kind": "dessert"
         },
         {
           "id": "p_krua_jiang_mai",
