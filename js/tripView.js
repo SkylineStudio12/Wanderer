@@ -1089,9 +1089,6 @@ export class TripView {
       else row('Deposit', r.depositType);
       if (Number.isInteger(r.rating)) row('Rating', h('span', { class: 'rd-stars' }, stars(r.rating)));
     }
-    if (r.type !== 'hotel' && r.type !== 'flight' && r.type !== 'rental' && r.start) {
-      row('When', [fmtDateTime(r.start), fmtDateTime(r.end)].filter(Boolean).join(' → '));
-    }
     row('Price note', r.priceNote);
     if (r.url) { let host = r.url; try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch { /* keep */ } row('Link', h('a', { href: r.url, target: '_blank', rel: 'noopener' }, host, icon('external', 13))); }
     row('Notes', r.notes);
