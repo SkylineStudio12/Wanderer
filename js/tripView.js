@@ -1339,11 +1339,7 @@ export class TripView {
   addPlace(key, p) {
     if (p.manual) {
       // Not found by the search: add it without a location and open it, so the address can be typed.
-      const it = { id: uid(), type: 'place', name: p.name, address: '' };
-      it.kind = guessKind(it);
-      this.store.mutate((t) => listById(t, key).push(it));
-      this.editPlace(it.id, { focus: 'address' });
-      toast('Added. Type its address and the map will find it when you save.');
+      this.placeDialog({ type: 'place', name: p.name, address: '' }, { addTo: key, focus: 'address' });
       return;
     }
     const it = { id: uid(), type: 'place', name: p.name, lat: p.lat, lng: p.lng, address: p.address || '' };
@@ -1371,28 +1367,12 @@ export class TripView {
     this.content.querySelector(`.item[data-id="${it.id}"] textarea`)?.focus();
   }
 
+  // Right-click on the map: the "Add a place" modal, with the name and address looked up.
   async addFromMap(ll) {
-    const t = this.trip;
-    const name = h('input', { value: 'Looking up the name…' });
-    const target = h('select', null,
-      h('option', { value: 'places' }, 'To visit'),
-      t.days.map((d) => h('option', { value: d.date, selected: this.map.focus === d.date }, fmtLong(d.date))));
-    let address = `${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`;
-    openDialog({
-      title: 'Add the place from the map',
-      body: h('div', { class: 'form' },
-        h('label', { class: 'field' }, h('span', null, 'Name'), name),
-        h('label', { class: 'field' }, h('span', null, 'Add to'), target),
-        h('p', { class: 'hint' }, `Coordonate: ${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`)),
-      actions: [{ label: 'Cancel' }, {
-        label: 'Add', primary: true,
-        onClick: () => this.addPlace(target.value, { name: name.value.trim() || 'New place', lat: ll.lat, lng: ll.lng, address }),
-      }],
-    });
+    const draft = { type: 'place', name: '', lat: +ll.lat.toFixed(5), lng: +ll.lng.toFixed(5), address: '' };
+    const dlg = this.placeDialog(draft, { addTo: this.map.focus && this.trip.days.some((d) => d.date === this.map.focus) ? this.map.focus : 'places', namePlaceholder: 'Looking up the name…' });
     const r = await reverseGeocode(ll.lat, ll.lng).catch(() => null);
-    if (name.value === 'Looking up the name…') name.value = r?.name || 'New place';
-    if (r) address = r.address;
-    name.select();
+    dlg.prefill({ name: r?.name || '', address: r?.address || '' });
   }
 
   // ---------------- Items ----------------
@@ -1450,10 +1430,8 @@ export class TripView {
     h('div', { class: 'card-body' },
       h('div', { class: 'card-head', onclick: toggle }, titleEl,
         meta.length > 0 && h('div', { class: 'card-meta' }, meta.join(' · '))),
-      isOpen && this.placeDetails(it)),
-    h('div', { class: 'card-side' },
-      chevBtn(isOpen, toggle),
-      h('button', { class: 'icon-btn card-more', title: 'Options', onclick: (e) => this.itemMenu(e.currentTarget, it, key) }, icon('more')))));
+      isOpen && this.placeDetails(it, key)),
+    h('div', { class: 'card-side' }, chevBtn(isOpen, toggle))));
     return wrap;
   }
 
@@ -1476,7 +1454,7 @@ export class TripView {
   }
 
   // Expanded place card: what the card face doesn't show, as a list, and an Edit button (modal).
-  placeDetails(it) {
+  placeDetails(it, key) {
     const rows = [];
     const row = (label, ...value) => { if (value[0] == null || value[0] === '') return; rows.push(h('div', { class: 'rd-label' }, label), h('div', { class: 'rd-value' }, ...value)); };
     const K = KINDS[kindOf(it)];
@@ -1488,14 +1466,19 @@ export class TripView {
     row('Map', h('a', { href: placeUrl(it), target: '_blank', rel: 'noopener' }, 'Open in Google Maps', icon('external', 13)));
     return h('div', { class: 'res-details place-details', onclick: (e) => e.stopPropagation() },
       h('div', { class: 'rd-grid' }, rows),
-      h('button', { class: 'icon-btn rd-edit', type: 'button', title: 'Edit place', 'aria-label': 'Edit place', onclick: () => this.editPlace(it.id) }, icon('edit', 18)));
+      h('button', { class: 'icon-btn rd-edit', type: 'button', title: 'Options', 'aria-label': 'Options', onclick: (e) => this.itemMenu(e.currentTarget, it, key) }, icon('more', 18)));
   }
 
   // Edit a place in a modal; nothing changes until "Save changes". A changed address moves the pin.
-  editPlace(id, { focus = null } = {}) {
+  editPlace(id, opts = {}) {
     const found = findItem(this.trip, id);
-    if (!found) return;
-    const it = found.item;
+    if (found) this.placeDialog(found.item, { ...opts, id });
+  }
+
+  // The place form, for "Edit place" (id) and "Add a place" (addTo = day date or 'places').
+  // Returns { prefill(values) } to fill fields the user hasn't typed in yet.
+  placeDialog(it, { id = null, addTo = null, focus = null, namePlaceholder = '' } = {}) {
+    const adding = !id;
     const fields = {};
     const summaries = [];
     const refresh = () => { for (const fn of summaries) fn(); stay.hidden = fields.category.value !== 'lodging'; visit.hidden = !stay.hidden; };
@@ -1525,10 +1508,15 @@ export class TripView {
       h('datalist', { id: 'pl-edit' }, PLATFORMS.map((x) => h('option', { value: x }))));
     const addr = area('address', 'Street, area, city');
     const err = h('p', { class: 'hint err-text' });
+    const t0 = this.trip;
+    const target = adding ? h('select', null,
+      h('option', { value: 'places', selected: addTo === 'places' }, 'To visit (not scheduled)'),
+      t0.days.map((d) => h('option', { value: d.date, selected: addTo === d.date }, `${fmtLong(d.date)}${d.subtitle ? ` · ${d.subtitle}` : ''}`))) : null;
+    const coords = hasLL(it) ? h('small', { class: 'hint' }, `Pin at ${it.lat.toFixed(5)}, ${it.lng.toFixed(5)}.`) : null;
     const body = h('div', { class: 'form rform' },
-      sec(null, row(2, f('Name', inp('name')), f('Place type', kindSel))),
+      sec(null, row(2, f('Name', inp('name', { placeholder: namePlaceholder })), f('Place type', kindSel)), adding && f('Add to', target)),
       visit, stay,
-      sec('Location', f('Address', addr), h('small', { class: 'hint' }, 'When the address changes, the pin moves to it on save.')),
+      sec('Location', f('Address', addr), coords, h('small', { class: 'hint' }, adding ? (hasLL(it) ? '' : 'The pin is placed at this address when you add the place.') : 'When the address changes, the pin moves to it on save.')),
       h('div', { class: 'rf-rows' },
         more('Notes', () => val('notes').split('\n')[0], f('Notes', area('notes', 'Opening hours, tickets, tips…'))),
         more('Category and link', () => [CATEGORIES[val('category')], val('url') && 'Link added'].filter(Boolean).join(' · '),
@@ -1536,14 +1524,16 @@ export class TripView {
       err);
     refresh();
     const okDate = (d) => !d || (/^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1950-01-01' && d <= '2150-12-31');
+    const touched = new Set();
+    body.addEventListener('input', (e) => { for (const [k, x] of Object.entries(fields)) if (x === e.target) touched.add(k); });
     openDialog({
-      title: 'Edit place',
+      title: adding ? 'Add a place' : 'Edit place',
       wide: true,
       body,
       actions: [
-        { label: 'Delete', danger: true, left: true, onClick: () => { if (!confirm('Delete this place?')) return false; this.removeItem(id); return true; } },
+        !adding && { label: 'Delete', danger: true, left: true, onClick: () => { if (!confirm('Delete this place?')) return false; this.removeItem(id); return true; } },
         { label: 'Cancel' },
-        { label: 'Save changes', primary: true, onClick: () => {
+        { label: adding ? 'Add' : 'Save changes', primary: true, onClick: () => {
           const lodging = val('category') === 'lodging';
           if (lodging && (!okDate(val('checkIn')) || !okDate(val('checkOut')))) { err.textContent = 'Check the dates: use the full year.'; return false; }
           if (lodging && val('checkIn') && val('checkOut') && val('checkOut') < val('checkIn')) { err.textContent = 'Check-out is before check-in.'; return false; }
@@ -1556,35 +1546,74 @@ export class TripView {
             checkIn: lodging ? val('checkIn') : '', checkOut: lodging ? val('checkOut') : '', platform: lodging ? val('platform') : '',
             url: val('url'), notes: val('notes'), address: val('address'),
           };
-          const newAddress = patch.address && patch.address !== (it.address || '');
-          this.store.mutate((t) => {
-            const x = findItem(t, id)?.item;
-            if (!x) return;
-            for (const [k, v] of Object.entries(patch)) { if (v === '' || v == null) delete x[k]; else x[k] = v; }
-          });
-          if (newAddress) this.placeFromAddress(id, patch.address);
+          const newAddress = patch.address && (adding ? !hasLL(it) : patch.address !== (it.address || ''));
+          let pid = id;
+          if (adding) {
+            const x = { id: uid(), type: 'place' };
+            if (hasLL(it)) { x.lat = it.lat; x.lng = it.lng; }
+            for (const [k, v] of Object.entries(patch)) if (v !== '' && v != null) x[k] = v;
+            pid = x.id;
+            this.store.mutate((t) => listById(t, target.value).push(x));
+            if (hasLL(x)) this.map.reveal(x.id);
+            toast(`“${x.name}” added.`);
+          } else {
+            this.store.mutate((t) => {
+              const x = findItem(t, id)?.item;
+              if (!x) return;
+              for (const [k, v] of Object.entries(patch)) { if (v === '' || v == null) delete x[k]; else x[k] = v; }
+            });
+          }
+          if (newAddress) this.placeFromAddress(pid, patch.address);
           return true;
         } },
-      ],
+      ].filter(Boolean),
     });
-    setTimeout(() => (focus === 'address' ? addr : fields.name).focus(), 50);
+    setTimeout(() => { const el = focus === 'address' ? addr : fields.name; el.focus(); if (el.select && !adding) el.select(); }, 50);
+    return {
+      // Values found later (reverse geocoding); fields the user already typed in are kept.
+      prefill: (v) => {
+        for (const [k, x] of Object.entries(v)) if (fields[k] && !touched.has(k) && x) fields[k].value = x;
+        if (v.name && !touched.has('kind')) fields.kind.value = guessKind({ name: v.name });
+        fields.name.placeholder = '';
+        refresh();
+      },
+    };
   }
 
   itemMenu(anchor, it, key) {
-    const t = this.trip;
-    const move = (to) => this.store.mutate((tr) => { const f = findItem(tr, it.id); const [x] = f.list.splice(f.index, 1); listById(tr, to).push(x); });
     openMenu(anchor, [
       { label: 'Edit', icon: 'edit', onClick: () => this.editPlace(it.id) },
       hasLL(it) && { label: 'Show on map', icon: 'crosshair', onClick: () => this.map.reveal(it.id) },
       { label: 'Open in Google Maps', icon: 'external', onClick: () => window.open(placeUrl(it), '_blank', 'noopener') },
       { label: 'Duplicate', icon: 'copy', onClick: () => this.store.mutate((tr) => { const f = findItem(tr, it.id); f.list.splice(f.index + 1, 0, { ...structuredClone(f.item), id: uid() }); }) },
-      null,
-      { header: 'Move to' },
-      key !== 'places' && { label: 'To visit', swatch: IDEA_COLOR, onClick: () => move('places') },
-      ...t.days.filter((d) => d.date !== key).map((d) => ({ label: fmtShort(d.date) + (d.subtitle ? ` · ${d.subtitle}` : ''), swatch: DAY_COLORS[t.days.indexOf(d) % DAY_COLORS.length], onClick: () => move(d.date) })),
+      { label: 'Move…', icon: 'right', onClick: () => this.moveDialog(it, key) },
       null,
       { label: 'Delete', icon: 'trash', danger: true, onClick: () => this.removeItem(it.id) },
     ].filter((x) => x !== false && x !== undefined));
+  }
+
+  // Pick where a place goes: "To visit" or a day. Past days are listed but greyed out.
+  moveDialog(it, key) {
+    const t = this.trip;
+    let dlg = null;
+    const move = (to) => {
+      this.store.mutate((tr) => { const f = findItem(tr, it.id); const [x] = f.list.splice(f.index, 1); listById(tr, to).push(x); });
+      dlg?.close(); dlg?.remove();
+      toast(`Moved to ${to === 'places' ? '“To visit”' : fmtLong(to)}.`);
+    };
+    const opt = (to, swatch, label, sub, disabled) => h('button', {
+      type: 'button', class: `move-opt${to === key ? ' current' : ''}`, disabled: disabled || to === key, onclick: () => move(to),
+    }, h('span', { class: 'move-swatch', style: { background: swatch } }), h('span', { class: 'move-label' }, label, sub && h('small', null, sub)),
+      to === key && h('small', { class: 'move-here' }, 'Here now'));
+    dlg = openDialog({
+      title: `Move “${it.name || 'place'}”`,
+      body: h('div', { class: 'move-list' },
+        opt('places', IDEA_COLOR, 'To visit', 'Not scheduled yet'),
+        t.days.map((d, i) => opt(d.date, DAY_COLORS[i % DAY_COLORS.length], fmtLong(d.date), d.subtitle, isPastDay(d.date)))),
+      actions: [{ label: 'Cancel' }],
+    });
+    const firstFuture = [...dlg.querySelectorAll('.move-opt')].find((b) => !b.disabled && b !== dlg.querySelector('.move-opt'));
+    firstFuture?.scrollIntoView({ block: 'center' });
   }
 
   removeItem(id) {

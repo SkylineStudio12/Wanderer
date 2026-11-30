@@ -982,3 +982,14 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 
 /* Expanded place card */
 .card .place-details { margin-top: 12px; padding-top: 12px; }
+
+/* Move dialog */
+.move-list { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow: auto; margin: 0 -8px; }
+.move-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 10px; border: 0; background: none; border-radius: 10px; color: var(--text); cursor: pointer; }
+.move-opt:hover:not([disabled]) { background: var(--panel); }
+.move-opt[disabled] { opacity: .45; cursor: default; }
+.move-opt.current { opacity: 1; background: var(--panel); }
+.move-swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.move-label { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14.5px; }
+.move-label small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.move-here { color: var(--muted); font-size: 12.5px; flex: none; }
