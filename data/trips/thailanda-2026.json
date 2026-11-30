@@ -592,7 +592,8 @@
           "lng": 98.97079,
           "address": "Chiang Mai, Thailanda",
           "notes": "Hotel 14-21 nov; lângă Maya",
-          "category": "lodging"
+          "category": "lodging",
+          "cost": 8149.29
         },
         {
           "id": "p_wat_suan_dok",
