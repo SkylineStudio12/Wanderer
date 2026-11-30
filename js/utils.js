@@ -82,7 +82,7 @@ export function icon(name, size = 18) {
   return s;
 }
 
-export const LOGO_SVG = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 6l4.5 10L16 26l-4.5-10z" fill="currentColor"/><circle cx="16" cy="16" r="2.2" fill="var(--bg)"/></svg>`;
+export const LOGO_SVG = '<img class="logo-img" src="assets/icons/icon-192.png" width="32" height="32" alt="" aria-hidden="true">';
 
 export const uid = (p = 'i') => `${p}_${Math.random().toString(36).slice(2, 9)}`;
 
