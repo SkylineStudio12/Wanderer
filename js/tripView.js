@@ -1,6 +1,6 @@
 /* global Sortable */
 import {
-  h, icon, parseDate, fmtDayMonthYear, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
+  h, icon, chevBtn, parseDate, fmtDayMonthYear, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
   hasLL, haversine, uid, autosize, toast, LOGO_SVG,
 } from './utils.js';
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
@@ -481,7 +481,7 @@ export class TripView {
   // accommodation place in the itinerary.
   // Vehicle rental, same layout as the stay cards: photo, vehicle, company and city,
   // dates and days, price. Deposit, rating and notes live in "Details".
-  rentalCard(r, { toggle, open }) {
+  rentalCard(r, { toggle, open, details = null }) {
     const V = VEHICLE_TYPES[vehicleOf(r)];
     const cur = r.currency || this.cur;
     const n = rentalDays(r);
@@ -497,12 +497,13 @@ export class TripView {
       h('div', { class: 'scard-aside' },
         r.cost != null ? h('div', { class: 'scard-price' }, fmtMoney(r.cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
         r.cost != null && n > 1 && h('div', { class: 'scard-sub' }, `${fmtMoney(r.cost / n, cur)} per day`),
-        h('button', { class: 'btn scard-btn', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 16))));
+        chevBtn(open, toggle)),
+      details);
   }
 
   // Train / bus and ferry, same layout as the stay cards: route, times, date and
   // duration, price. Booking code, price note and notes live in "Details".
-  transitCard(r, { toggle, open }) {
+  transitCard(r, { toggle, open, details = null }) {
     const T = RES_TYPES[r.type];
     const cur = r.currency || this.cur;
     const time = (x) => (x && x.length > 10 ? x.slice(11, 16) : '');
@@ -522,12 +523,13 @@ export class TripView {
         h('div', { class: 'scard-dates' }, [date || 'No date yet', mins > 0 && fmtDuration(mins * 60)].filter(Boolean).join(' · '))),
       h('div', { class: 'scard-aside' },
         r.cost != null ? h('div', { class: 'scard-price' }, fmtMoney(r.cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
-        h('button', { class: 'btn scard-btn', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 16))));
+        chevBtn(open, toggle)),
+      details);
   }
 
   // Accommodation card: photo, name, city + map link, dates and nights, price.
   // Everything else (room, platform, code, notes) lives in "Details".
-  stayCard(r, { toggle, open }) {
+  stayCard(r, { toggle, open, details = null }) {
     const b = this.bookedStays().find((x) => x.id === r.id);
     const p = b?.place || {};
     const cityM = (r.title || '').match(/\(([^)]+)\)\s*$/);
@@ -558,7 +560,8 @@ export class TripView {
       h('div', { class: 'scard-aside' },
         cost != null ? h('div', { class: 'scard-price' }, fmtMoney(cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
         cost != null && n > 1 && h('div', { class: 'scard-sub' }, `${fmtMoney(cost / n, cur)} per night`),
-        h('button', { class: 'btn scard-btn', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 16))));
+        chevBtn(open, toggle)),
+      details);
   }
 
 
@@ -1043,8 +1046,76 @@ export class TripView {
   }
 
   renderReservation(r) {
-    const type = RES_TYPES[r.type] || RES_TYPES.other;
     const isOpen = this.open.has(r.id);
+    const flight = r.type === 'flight', stay = r.type === 'hotel', rental = r.type === 'rental';
+    const other = !flight && !stay && !rental; // trains, ferries, activities, other
+    const toggle = () => {
+      if (isOpen) { this.open.delete(r.id); if (this.focusFlight === r.id) this.focusFlight = null; }
+      else { this.open.add(r.id); if (flight) this.focusFlight = r.id; }
+      this.renderContent();
+    };
+    const details = isOpen ? this.resDetails(r) : null;
+    const opts = { toggle, open: isOpen, details };
+    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ' is-card'}` },
+      flight && flightCard(r, { money: (v) => fmtMoney(v, r.currency || this.cur), onToggle: toggle, open: isOpen, details }),
+      stay && this.stayCard(r, opts),
+      rental && this.rentalCard(r, opts),
+      other && this.transitCard(r, opts));
+  }
+
+  // The expanded part of a booking card: the details as a list, and an Edit button (modal).
+  resDetails(r) {
+    const cur = r.currency || this.cur;
+    const rows = [];
+    const row = (label, ...value) => { if (value[0] == null || value[0] === '') return; rows.push(h('div', { class: 'rd-label' }, label), h('div', { class: 'rd-value' }, ...value)); };
+    const copyBtn = (text) => h('button', { class: 'icon-btn rd-copy', type: 'button', title: 'Copy', 'aria-label': 'Copy', onclick: () => copyText(text, 'Copied.') }, icon('copy', 15));
+    row('Booking code', r.confirmation, r.confirmation && copyBtn(r.confirmation));
+    if (r.type === 'hotel') {
+      const p = this.bookedStays().find((x) => x.id === r.id)?.place || {};
+      row('Platform', r.platform || p.platform);
+      row('Room', r.room);
+    }
+    if (r.type === 'rental') {
+      if (r.deposit != null) row('Deposit', `${fmtMoney(r.deposit, cur)}${r.depositType ? ` (${r.depositType})` : ''}`);
+      else row('Deposit', r.depositType);
+      if (Number.isInteger(r.rating)) row('Rating', h('span', { class: 'rd-stars' }, stars(r.rating)));
+    }
+    if (r.type !== 'hotel' && r.type !== 'flight' && r.type !== 'rental' && r.start) {
+      row('When', [fmtDateTime(r.start), fmtDateTime(r.end)].filter(Boolean).join(' → '));
+    }
+    row('Price note', r.priceNote);
+    if (r.url) { let host = r.url; try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch { /* keep */ } row('Link', h('a', { href: r.url, target: '_blank', rel: 'noopener' }, host, icon('external', 13))); }
+    row('Notes', r.notes);
+    return h('div', { class: 'res-details', onclick: (e) => e.stopPropagation() },
+      rows.length ? h('div', { class: 'rd-grid' }, rows) : h('div', { class: 'rd-empty' }, 'No other details yet.'),
+      h('button', { class: 'icon-btn rd-edit', type: 'button', title: 'Edit booking', 'aria-label': 'Edit booking', onclick: () => this.editReservation(r.id) }, icon('edit', 18)));
+  }
+
+  // Edit a booking in a modal. Changes apply as you type; the list re-renders on close.
+  editReservation(id) {
+    const r = this.trip.reservations.find((x) => x.id === id);
+    if (!r) return;
+    let dlg = null, reopening = false;
+    const rebuild = () => { reopening = true; dlg?.close(); dlg?.remove(); this.editReservation(id); };
+    dlg = openDialog({
+      title: `Edit: ${(RES_TYPES[r.type] || RES_TYPES.other).label.toLowerCase()}`,
+      wide: true,
+      body: this.reservationEditor(r, rebuild),
+      actions: [
+        { label: 'Delete', danger: true, onClick: () => {
+          if (!confirm('Delete this booking?')) return false;
+          this.open.delete(id);
+          this.store.mutate((t) => { t.reservations = t.reservations.filter((y) => y.id !== id); });
+          return true;
+        } },
+        { label: 'Done', primary: true },
+      ],
+    });
+    dlg.addEventListener('close', () => { if (!reopening) this.renderContent(); });
+  }
+
+  reservationEditor(r, rebuild) {
+    const type = RES_TYPES[r.type] || RES_TYPES.other;
     const upd = (patch, key, soft = true) => this.store.mutate((t) => { const x = t.reservations.find((y) => y.id === r.id); if (x) Object.assign(x, patch); }, { soft, coalesce: soft ? `${r.id}:${key}` : null });
     const inp = (key, type2 = 'text', extra = {}) => h('input', {
       type: type2, value: r[key] ?? '', ...extra,
@@ -1071,40 +1142,22 @@ export class TripView {
       onchange: (e) => {
         const v = e.target.value.trim().toUpperCase();
         if (v && !validCurrency(v)) { toast('Invalid currency code (e.g. EUR, USD, THB).'); e.target.value = r.currency || ''; return; }
-        upd({ currency: v && v !== this.cur ? v : undefined }, 'currency', false);
+        upd({ currency: v && v !== this.cur ? v : undefined }, 'currency');
       },
     });
     const rental = r.type === 'rental';
-    const when = [fmtDateTime(r.start), fmtDateTime(r.end)].filter(Boolean).join(' → ');
     const flight = r.type === 'flight';
-    const toggle = () => {
-      if (isOpen) { this.open.delete(r.id); if (this.focusFlight === r.id) this.focusFlight = null; }
-      else { this.open.add(r.id); if (flight) this.focusFlight = r.id; }
-      this.renderContent();
-    };
     const up = (key) => h('input', { value: r[key] || '', maxlength: 3, placeholder: 'OTP', style: { textTransform: 'uppercase' }, oninput: (e) => upd({ [key]: e.target.value.toUpperCase() }, key) });
     const stay = r.type === 'hotel';
-    const transit = r.type === 'train' || r.type === 'boat';
-    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}${stay ? ' is-stay' : ''}${rental || transit ? ' is-rental' : ''}` },
-      flight && flightCard(r, { money: (v) => fmtMoney(v, r.currency || this.cur), onToggle: toggle, open: isOpen }),
-      stay && this.stayCard(r, { toggle, open: isOpen }),
-      rental && this.rentalCard(r, { toggle, open: isOpen }),
-      transit && this.transitCard(r, { toggle, open: isOpen }),
-      !flight && !stay && !rental && !transit && h('div', { class: 'res-head', onclick: toggle },
-        h('span', { class: 'res-icon' }, icon(type.icon, 18)),
-        h('div', { class: 'res-main' },
-          h('div', { class: 'res-title' }, r.title || type.label),
-          h('div', { class: 'res-meta' }, [when, r.platform, r.confirmation && `Code: ${r.confirmation}`].filter(Boolean).join(' · ') || 'No details')),
-        r.cost ? h('span', { class: 'res-cost' }, fmtMoney(r.cost, r.currency || this.cur)) : null),
-      isOpen && h('div', { class: 'editor', onclick: (e) => e.stopPropagation() },
+    return h('div', { class: 'editor res-editor' },
         h('div', { class: 'row2' },
-          f('Type', h('select', { onchange: (e) => upd({ type: e.target.value }, 'type', false) },
+          f('Type', h('select', { onchange: (e) => { upd({ type: e.target.value }, 'type', false); rebuild(); } },
             Object.entries(RES_TYPES).map(([k, v]) => h('option', { value: k, selected: k === r.type }, v.label)))),
           f('Title', inp('title', 'text', { placeholder: type.label }))),
         rental && [
           groupTitle('What & where'),
           h('div', { class: 'row3' },
-            f('Vehicle type', h('select', { onchange: (e) => upd({ vehicleType: e.target.value }, 'vehicleType', false) }, vehicleOptions(vehicleOf(r)))),
+            f('Vehicle type', h('select', { onchange: (e) => upd({ vehicleType: e.target.value }, 'vehicleType', true) }, vehicleOptions(vehicleOf(r)))),
             f('Vehicle', inp('vehicle', 'text', { placeholder: 'Honda Click 160' })),
             f('Company', inp('company', 'text', { placeholder: 'Nice Rental' }))),
           h('div', { class: 'row2' }, f('City', inp('city', 'text', { placeholder: 'Chiang Rai' })), f('Link', inp('url', 'url', { placeholder: 'https://' }))),
@@ -1118,7 +1171,7 @@ export class TripView {
           h('div', { class: 'row2' }, f('Deposit', inp('deposit', 'number', { min: 0, step: 'any' })), f('Deposit type', inp('depositType', 'text', { placeholder: 'cash, passport, passport copy…' }))),
           r.priceNote && h('div', { class: 'field' }, h('span', null, 'Earlier price note'), h('div', { class: 'readonly-note' }, r.priceNote)),
           groupTitle('Verdict'),
-          f('Rating', h('select', { onchange: (e) => upd({ rating: e.target.value ? +e.target.value : undefined }, 'rating', false) }, ratingOptions(r.rating)))],
+          f('Rating', h('select', { onchange: (e) => upd({ rating: e.target.value ? +e.target.value : undefined }, 'rating') }, ratingOptions(r.rating)))],
         flight && [
           h('div', { class: 'row3' }, f('Flight', inp('flightNumber', 'text', { placeholder: 'TK 1040' })), f('From (IATA)', up('from')), f('To (IATA)', up('to'))),
           h('div', { class: 'row3' }, f('Airline', inp('airline', 'text', { placeholder: 'Turkish Airlines' })), f('Aircraft', inp('aircraft', 'text', { placeholder: 'Airbus A330' })), f('Aircraft code (ICAO)', inp('aircraftCode', 'text', { placeholder: 'A333' }))),
@@ -1133,12 +1186,7 @@ export class TripView {
           f('Photo link', inp('image', 'url', { placeholder: 'https://…/photo.jpg' }))),
         stay && h('datalist', { id: 'res-platforms-edit' }, PLATFORMS.map((x) => h('option', { value: x }))),
         stay && f('Room', inp('room', 'text', { placeholder: 'e.g. Capsule cabin, 1 double bed' })),
-        f('Notes', h('textarea', { rows: 2, value: r.notes || '', oninput: (e) => { autosize(e.target); upd({ notes: e.target.value }, 'notes'); } })),
-        h('div', { class: 'editor-foot' },
-          r.url ? h('a', { href: r.url, target: '_blank', rel: 'noopener' }, icon('external', 14), 'Open the link') : h('span'),
-          h('div', { class: 'gap' },
-            h('button', { class: 'btn small danger', onclick: () => { if (confirm('Delete this booking?')) this.store.mutate((t) => { t.reservations = t.reservations.filter((y) => y.id !== r.id); }); } }, icon('trash', 14), 'Delete'),
-            h('button', { class: 'btn small primary', onclick: () => { this.open.delete(r.id); this.renderContent(); } }, 'Done')))));
+        f('Notes', h('textarea', { rows: 2, value: r.notes || '', oninput: (e) => { autosize(e.target); upd({ notes: e.target.value }, 'notes'); } })));
   }
 
   // ---------------- Itinerary ----------------

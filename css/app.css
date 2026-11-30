@@ -705,7 +705,6 @@ h2.big { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; }
 
 /* ---------- Flight cards (Bookings) ---------- */
 .res.is-flight { padding: 0; background: none; }
-.res.is-flight .editor { background: var(--card); border-radius: 0 0 var(--radius) var(--radius); padding: 14px 16px; margin-top: -8px; }
 .fcard {
   display: grid; grid-template-columns: minmax(0, 1fr) 190px; background: var(--card); border-radius: var(--radius);
   overflow: hidden; cursor: pointer; transition: box-shadow .15s;
@@ -926,8 +925,7 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .leaflet-control-zoom a, .leaflet-popup-content b { font-weight: 400; }
 
 /* ---------- Stay cards (Bookings), in the style of booking sites ---------- */
-.res.is-stay { padding: 0; background: none; }
-.res.is-stay .editor { background: var(--card); border-radius: 0 0 var(--radius) var(--radius); padding: 14px 16px; margin-top: -8px; }
+.res.is-card { padding: 0; background: none; }
 .scard {
   display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 16px; padding: 14px; cursor: pointer; align-items: center;
   background: var(--bg); border: 1px solid var(--border); border-radius: 16px; transition: box-shadow .15s;
@@ -945,8 +943,6 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .scard-aside { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 170px; padding-left: 18px; border-left: 1px solid var(--border); }
 .scard-price { font-size: 19px; font-weight: 500; letter-spacing: -.015em; white-space: nowrap; }
 .scard-sub { font-size: 13px; color: var(--muted); white-space: nowrap; }
-.scard-btn { margin-top: 8px; justify-content: center; gap: 6px; min-height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--faint); background: var(--bg); font-size: 14px; }
-.scard-btn:hover { background: var(--panel); }
 @container (max-width: 640px) {
   .scard { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px; }
   .scard-img { width: 72px; height: 72px; }
@@ -954,14 +950,12 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
   .scard-loc, .scard-loc .link-btn, .scard-dates { font-size: 13.5px; }
   .scard-aside { grid-column: 1 / -1; min-width: 0; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; column-gap: 12px; }
   .scard-price { font-size: 17px; }
-  .scard-btn { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; padding: 0 18px; }
+  .scard-aside .res-chev { grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: center; }
 }
 .btn.primary-blue { background: var(--link); border-color: var(--link); color: #fff; justify-content: center; }
 .btn.primary-blue:hover { filter: brightness(.95); background: var(--link); }
 
 /* ---------- Rental cards (Bookings): stay-card layout ---------- */
-.res.is-rental { padding: 0; background: none; }
-.res.is-rental .editor { background: var(--card); border-radius: 0 0 var(--radius) var(--radius); padding: 14px 16px; margin-top: -8px; }
 .scard.is-vehicle .scard-img { background: #fff; border: 1px solid var(--border); }
 .scard.is-vehicle .scard-img img { object-fit: contain; padding: 4px; }
 .scard-emoji { width: 100%; height: 100%; display: grid; place-items: center; font-size: 44px; line-height: 1; background: var(--panel); }
@@ -972,3 +966,27 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .dt-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 132px); gap: 6px; }
 .dt-pair input { width: 100%; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 8px 10px; min-height: 38px; }
 .readonly-note { color: var(--muted); font-size: 14px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; }
+
+/* ---------- Booking cards: expand chevron and details ---------- */
+.res-chev { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text); flex: none; }
+.res-chev:hover { background: var(--panel); }
+.scard-aside .res-chev { align-self: flex-end; margin-top: 8px; }
+.faside .res-chev { align-self: flex-end; }
+.res-details {
+  grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 16px; cursor: default;
+  border-top: 1px solid var(--border); padding-top: 14px; font-size: 14px;
+}
+.fcard .res-details { margin: 0 18px; padding-bottom: 14px; }
+.rd-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 8px 28px; align-items: baseline; }
+.rd-label { color: var(--muted); }
+.rd-value { min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rd-value a { display: inline-flex; align-items: center; gap: 4px; color: var(--link); }
+.rd-copy { width: 26px; height: 26px; color: var(--muted); }
+.rd-copy:hover { color: var(--text); }
+.rd-stars { color: #f5a623; letter-spacing: 1px; }
+.rd-empty { flex: 1; color: var(--muted); }
+.rd-edit { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--faint); background: var(--bg); color: var(--text); flex: none; }
+.rd-edit:hover { background: var(--panel); }
+@container (max-width: 640px) {
+  .rd-grid { grid-template-columns: minmax(90px, max-content) minmax(0, 1fr); gap: 6px 16px; }
+}

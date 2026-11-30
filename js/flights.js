@@ -1,6 +1,6 @@
 // Flight helpers: airport lookup, airline logos and aircraft illustrations
 // (both taken from the Airlog flight log), and the flight card in "Bookings".
-import { h, fmtDuration } from './utils.js';
+import { h, fmtDuration, chevBtn } from './utils.js';
 
 // ---------- Airports (data/airports.json, loaded once on demand) ----------
 let airports = null;
@@ -66,7 +66,7 @@ function when(s) {
 
 export const PLANE_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg>';
 
-export function flightCard(r, { money, onToggle, open }) {
+export function flightCard(r, { money, onToggle, open, details = null }) {
   const { from, to } = route(r);
   const A = airport(from), B = airport(to);
   const code = airlineCode(r);
@@ -101,7 +101,8 @@ export function flightCard(r, { money, onToggle, open }) {
       h('div', { class: 'fprice' }, r.cost ? money(r.cost) : h('span', { class: 'muted' }, r.priceNote ? '' : 'Price unknown'),
         r.priceNote && h('div', { class: 'fprice-note' }, r.priceNote)),
       r.confirmation && h('div', { class: 'fconf' }, h('span', null, 'Booking code'), h('strong', null, r.confirmation)),
-      h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); onToggle(); } }, open ? 'Close' : 'Details')));
+      chevBtn(open, onToggle)),
+    details);
 }
 
 // Points of a gentle arc between two airports (quadratic curve, bent to the left of the route).

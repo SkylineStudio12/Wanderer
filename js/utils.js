@@ -33,6 +33,7 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
   right: '<path d="m9 6 6 6-6 6"/>',
+  up: '<path d="m6 15 6-6 6 6"/>',
   left2: '<path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>',
   right2: '<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
   more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
@@ -177,3 +178,9 @@ export function pickFile(accept = '.json,application/json') {
     document.body.append(inp); inp.click();
   });
 }
+
+// Round chevron that expands a booking card: points right when closed, up when open.
+export const chevBtn = (open, toggle) => h('button', {
+  class: 'icon-btn res-chev', type: 'button', 'aria-label': open ? 'Hide details' : 'Show details', 'aria-expanded': String(open),
+  title: open ? 'Hide details' : 'Show details', onclick: (e) => { e.stopPropagation(); toggle(); },
+}, icon(open ? 'up' : 'right', 18));
