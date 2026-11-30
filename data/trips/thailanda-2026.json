@@ -862,10 +862,10 @@
           "id": "p_dong",
           "type": "place",
           "name": "Dông",
-          "lat": 19.9095,
-          "lng": 99.831,
-          "address": "centrul orașului Chiang Rai, Chiang Rai",
-          "notes": "Bucătărie nordică; poziție aproximativă (centrul orașului Chiang Rai)",
+          "lat": 18.7925,
+          "lng": 98.9877,
+          "address": "216/1 Prapokklao Rd, Si Phum, Chiang Mai",
+          "notes": "Bucătărie nordică; Old City, Chiang Mai. Poziție aproximativă (pe Prapokklao Rd, în partea de nord a orașului vechi).",
           "cost": 415,
           "category": "food"
         }
