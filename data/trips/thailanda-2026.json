@@ -342,7 +342,9 @@
       "notes": "Approximately 7.4 km round-trip jungle hike. Start early.",
       "duration": 270,
       "category": "activities",
-      "kind": "viewpoint"
+      "kind": "viewpoint",
+      "lat": 8.09247,
+      "lng": 98.8228
     },
     {
       "id": "i_4c5gd46",
@@ -352,7 +354,9 @@
       "notes": "Kayaking through mangrove forests and limestone canyons. Check tides.",
       "duration": 180,
       "category": "activities",
-      "kind": "activity"
+      "kind": "activity",
+      "lat": 8.18049,
+      "lng": 98.75061
     },
     {
       "id": "i_qelot4h",
