@@ -1,7 +1,7 @@
 // Accommodation comparison: data model, import from another Claude, and the
 // side-by-side table shown in the trip view.
 import { h, icon, uid, toast, fmtMoney, fmtDayMonthYear, autosize } from './utils.js';
-import { openDialog, openMenu, modeTabs } from './ui.js';
+import { openDialog, openMenu, modeTabs, parseLocation } from './ui.js';
 import { findAreas, nearby, distKm, NEAR_KM } from './areas.js';
 
 export const HOTEL_COLOR = '#7b4dff';
@@ -516,7 +516,7 @@ If you can run code, also add a link under the block: ${appBaseUrl()}#/import/ f
       h('div', { class: 'row2' }, field('area', 'Area'), field('address', 'Address')),
       h('div', { class: 'row3' }, field('rating', 'Rating (0-10)', 'number', { step: 0.1, min: 0, max: 10 }), field('reviews', 'Reviews', 'number'), field('sizeSqm', 'Size (m²)', 'number')),
       h('div', { class: 'row3' }, field('bedrooms', 'Bedrooms', 'number'), field('beds', 'Beds', 'number'), field('bathrooms', 'Bathrooms', 'number')),
-      h('div', { class: 'row3' }, field('maxGuests', 'Max guests', 'number'), field('lat', 'Lat', 'number', { step: 'any' }), field('lng', 'Lng', 'number', { step: 'any' })),
+      h('div', { class: 'row3' }, field('maxGuests', 'Max guests', 'number'), field('lat', 'Lat', 'text', { inputmode: 'decimal', placeholder: 'Paste “lat, lng” or a Google Maps link' }), field('lng', 'Lng', 'text', { inputmode: 'decimal' })),
       field('breakfast', 'Breakfast included', 'checkbox'),
       field('cancellation', 'Cancellation'),
       field('amenities', 'Amenities (one per line)', 'textarea'),
@@ -528,6 +528,13 @@ If you can run code, also add a link under the block: ${appBaseUrl()}#/import/ f
     let tabs = null;
     const ta = h('textarea', { class: 'import-text', rows: 9, placeholder: 'Paste Claude’s reply here (the JSON block or the import link)…' });
     const jerr = h('p', { class: 'hint err-text' });
+    // Pasting "8.03307, 98.85634" (or a Google Maps link) into Lat or Lng fills both.
+    for (const key of ['lat', 'lng']) {
+      f[key].addEventListener('input', () => {
+        const loc = /[,\s;]|maps|goo\.gl/.test(f[key].value.trim()) && parseLocation(f[key].value);
+        if (loc) { f.lat.value = loc.lat; f.lng.value = loc.lng; }
+      });
+    }
     if (!x) {
       tabs = modeTabs([
         { key: 'manual', label: 'Manual', icon: 'edit', el: body },
@@ -556,6 +563,8 @@ If you can run code, also add a link under the block: ${appBaseUrl()}#/import/ f
           }
           if (!raw.name) { toast('The name is required.'); return false; }
           const patch = cleanHotel(raw, { partial: true });
+          // Coordinates set by hand are exact: no more dashed "approximate" pin.
+          if (x && (patch.lat !== x.lat || patch.lng !== x.lng) && patch.lat != null) patch.approxLocation = null;
           if (x) {
             this.mutateHotel(x.id, (y) => { for (const [k, v] of Object.entries(patch)) { if (v == null || (Array.isArray(v) && !v.length)) delete y[k]; else y[k] = v; } });
           } else {

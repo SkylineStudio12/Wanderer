@@ -1,5 +1,6 @@
 // Popover menus, modal dialogs and the place search box.
 import { h, icon, debounce } from './utils.js';
+import { coordsFromPlaceKey, placeKey } from './gmaps.js';
 
 // ---------- Menu ----------
 let openMenuEl = null, menuBackdrop = null;
@@ -142,7 +143,13 @@ export function parseLocation(q) {
     || s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)
     || s.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)
     || s.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
-  if (!m) return null;
+  if (!m) {
+    // A Google Maps place link without coordinates: they are in its place id.
+    const c = coordsFromPlaceKey(placeKey(s));
+    if (!c) return null;
+    const nm = s.match(/\/place\/([^/@?]+)/);
+    return { name: nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : 'Pinned location', ...c, address: `${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`, gmapsUrl: s };
+  }
   const lat = +m[1], lng = +m[2];
   if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
   const nm = s.match(/\/place\/([^/@?]+)/);
