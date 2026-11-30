@@ -924,3 +924,39 @@ input.top-title { flex: 1 1 auto; text-align: left; font-size: 17px; margin-left
 /* No bold anywhere: headings and emphasis use medium weight, hierarchy comes from size and colour. */
 h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .leaflet-control-zoom a, .leaflet-popup-content b { font-weight: 400; }
+
+/* ---------- Stay cards (Bookings), in the style of booking sites ---------- */
+.res.is-stay { padding: 0; background: none; }
+.res.is-stay .editor { background: var(--card); border-radius: 0 0 var(--radius) var(--radius); padding: 14px 16px; margin-top: -8px; }
+.scard {
+  display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; gap: 18px; padding: 14px; cursor: pointer;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 14px; transition: box-shadow .15s;
+}
+.scard:hover { box-shadow: var(--shadow); }
+.scard.open { border-color: var(--faint); }
+.scard-img { width: 180px; height: 180px; border-radius: 10px; overflow: hidden; background: var(--panel); }
+.scard-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scard-main { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.scard-title { font-size: 20px; font-weight: 500; color: var(--link); line-height: 1.25; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.scard-badge { font-size: 12px; font-weight: 500; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; }
+.scard-loc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14px; }
+.scard-loc > span:first-child { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.scard-loc .link-btn { padding: 0; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
+.scard-loc .muted { width: 100%; font-size: 13px; }
+.scard-room { margin-top: 6px; padding-left: 12px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.scard-room-title { font-weight: 500; }
+.scard-ok { display: flex; align-items: center; gap: 6px; color: var(--ok); }
+.scard-note { color: var(--muted); }
+.scard-aside { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 4px; min-width: 170px; }
+.scard-stay { font-size: 13.5px; color: var(--muted); }
+.scard-price { font-size: 24px; font-weight: 500; letter-spacing: -.01em; }
+.scard-sub { font-size: 13px; color: var(--muted); }
+.scard-actions { margin-top: auto; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding-top: 10px; }
+.btn.primary-blue { background: var(--link); border-color: var(--link); color: #fff; justify-content: center; }
+.btn.primary-blue:hover { filter: brightness(.95); background: var(--link); }
+@container (max-width: 640px) {
+  .scard { grid-template-columns: 96px minmax(0, 1fr); }
+  .scard-img { width: 96px; height: 96px; }
+  .scard-aside { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; min-width: 0; }
+  .scard-actions { flex-direction: row; margin-top: 0; padding-top: 0; }
+}

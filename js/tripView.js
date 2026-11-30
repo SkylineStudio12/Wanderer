@@ -1,6 +1,6 @@
 /* global Sortable */
 import {
-  h, icon, parseDate, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
+  h, icon, parseDate, fmtDayMonthYear, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
   hasLL, haversine, uid, autosize, toast, LOGO_SVG,
 } from './utils.js';
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
@@ -14,7 +14,7 @@ const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'T
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
 
 // Known booking fields, as strings (numbers converted when the booking is built).
-const RES_FIELDS = ['title', 'start', 'end', 'confirmation', 'cost', 'currency', 'priceNote', 'url', 'notes', 'platform',
+const RES_FIELDS = ['title', 'start', 'end', 'confirmation', 'cost', 'currency', 'priceNote', 'url', 'notes', 'platform', 'image', 'room',
   'flightNumber', 'airline', 'from', 'to', 'aircraft', 'aircraftCode', 'seat', 'cabin', 'durationMin'];
 function cleanReservation(x) {
   const v = {};
@@ -394,9 +394,58 @@ export class TripView {
       const p = lodging.find((it) => !used.has(it.id) && (norm(it.name).startsWith(name.slice(0, 12)) || name.startsWith(norm(it.name).slice(0, 12))));
       if (!p) continue;
       used.add(p.id);
-      out.push({ id: r.id, name: r.title, label: p.name, lat: p.lat, lng: p.lng, sub: [short(r.start), short(r.end)].filter(Boolean).join(' – ') });
+      out.push({ id: r.id, name: r.title, label: p.name, lat: p.lat, lng: p.lng, place: p, sub: [short(r.start), short(r.end)].filter(Boolean).join(' – ') });
     }
     return out;
+  }
+
+  // Booking.com-style card for a stay: photo, name, area and map link, room and booking details,
+  // price for the whole stay on the right. Address, platform and cost fall back to the matching
+  // accommodation place in the itinerary.
+  stayCard(r, { toggle, open }) {
+    const b = this.bookedStays().find((x) => x.id === r.id);
+    const p = b?.place || {};
+    const cityM = (r.title || '').match(/\(([^)]+)\)\s*$/);
+    const name = (r.title || 'Stay').replace(/\s*\([^)]*\)\s*$/, '');
+    // City: the one in brackets in the title, else the city of the nearest airport.
+    let city = cityM?.[1] || '';
+    if (!city && hasLL(p) && airportsReady()) {
+      let best = null, bd = Infinity;
+      for (const a of airportsList()) { const d = haversine(p, a); if (d < bd) { bd = d; best = a; } }
+      if (best && bd < 120000) city = best.city;
+    }
+    const addrParts = (p.address || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const showAddress = addrParts.length > 2; // "City, Country" alone adds nothing
+    const n = r.start && r.end ? Math.round((Date.parse(r.end.slice(0, 10)) - Date.parse(r.start.slice(0, 10))) / 864e5) : 0;
+    const cost = r.cost ?? p.cost;
+    const cur = r.cost != null ? (r.currency || this.cur) : this.cur;
+    const platform = r.platform || p.platform;
+    const image = r.image || p.image;
+    const nice = (d) => (d ? fmtDayMonthYear(d.slice(0, 10)) : '?');
+    const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+    return h('div', { class: `scard${open ? ' open' : ''}`, onclick: toggle },
+      h('div', { class: 'scard-img' },
+        image ? h('img', { src: image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('div', { class: 'cmp-ph' }, icon('bed', 34))) })
+          : h('div', { class: 'cmp-ph' }, icon('bed', 34))),
+      h('div', { class: 'scard-main' },
+        h('div', { class: 'scard-title' }, name, platform && h('span', { class: 'scard-badge' }, platform)),
+        h('div', { class: 'scard-loc' },
+          city && h('span', null, city),
+          b && h('button', { class: 'link-btn', onclick: stop(() => this.map.reveal(r.id)) }, 'Show on map'),
+          showAddress && h('span', { class: 'muted' }, p.address)),
+        h('div', { class: 'scard-room' },
+          h('div', { class: 'scard-room-title' }, r.room || 'Your stay'),
+          h('div', null, `${nice(r.start)} → ${nice(r.end)}`),
+          r.confirmation && h('div', { class: 'scard-ok' }, icon('check', 16), `Booking code ${r.confirmation}`),
+          (r.notes || p.notes) && h('div', { class: 'scard-note' }, r.notes || p.notes))),
+      h('div', { class: 'scard-aside' },
+        h('div', { class: 'scard-stay' }, n ? `${n} ${n === 1 ? 'night' : 'nights'}` : ''),
+        cost != null ? h('div', { class: 'scard-price' }, fmtMoney(cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
+        cost != null && n > 1 && h('div', { class: 'scard-sub' }, `${fmtMoney(cost / n, cur)} per night`),
+        r.priceNote && h('div', { class: 'scard-sub' }, r.priceNote),
+        h('div', { class: 'scard-actions' },
+          r.url && h('a', { class: 'btn small', href: r.url, target: '_blank', rel: 'noopener', onclick: (e) => e.stopPropagation() }, 'Open booking'),
+          h('button', { class: 'btn small primary-blue', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 14)))));
   }
 
   // Spending per city: each day's costs go to the city of the stay you were in that night
@@ -847,9 +896,11 @@ export class TripView {
       this.renderContent();
     };
     const up = (key) => h('input', { value: r[key] || '', maxlength: 3, placeholder: 'OTP', style: { textTransform: 'uppercase' }, oninput: (e) => upd({ [key]: e.target.value.toUpperCase() }, key) });
-    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}` },
+    const stay = r.type === 'hotel';
+    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}${stay ? ' is-stay' : ''}` },
       flight && flightCard(r, { money: (v) => fmtMoney(v, r.currency || this.cur), onToggle: toggle, open: isOpen }),
-      !flight && h('div', { class: 'res-head', onclick: toggle },
+      stay && this.stayCard(r, { toggle, open: isOpen }),
+      !flight && !stay && h('div', { class: 'res-head', onclick: toggle },
         h('span', { class: 'res-icon' }, icon(type.icon, 18)),
         h('div', { class: 'res-main' },
           h('div', { class: 'res-title' }, r.title || type.label),
@@ -876,6 +927,11 @@ export class TripView {
           }))),
         f('Price note', inp('priceNote', 'text', { placeholder: 'e.g. for 2 people, includes the connecting flight' })),
         f('Link', inp('url', 'url', { placeholder: 'https://' })),
+        stay && h('div', { class: 'row2' },
+          f('Platform', inp('platform', 'text', { list: 'res-platforms-edit', placeholder: 'Booking.com, Agoda…' })),
+          f('Photo link', inp('image', 'url', { placeholder: 'https://…/photo.jpg' }))),
+        stay && h('datalist', { id: 'res-platforms-edit' }, PLATFORMS.map((x) => h('option', { value: x }))),
+        stay && f('Room', inp('room', 'text', { placeholder: 'e.g. Capsule cabin, 1 double bed' })),
         f('Notes', h('textarea', { rows: 2, value: r.notes || '', oninput: (e) => { autosize(e.target); upd({ notes: e.target.value }, 'notes'); } })),
         h('div', { class: 'editor-foot' },
           r.url ? h('a', { href: r.url, target: '_blank', rel: 'noopener' }, icon('external', 14), 'Open the link') : h('span'),
