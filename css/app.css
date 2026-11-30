@@ -1216,3 +1216,4 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 .menu.sheet .menu-item.tile .menu-emoji { display: block; font-size: 26px; line-height: 1; }
 .menu.sheet .menu-tiles + .menu-sep { display: none; }
 .menu.sheet .menu-item:not(.tile) { padding: 11px 12px; font-size: 15.5px; }
+.menu.sheet .menu-item.tile:disabled { opacity: .4; }

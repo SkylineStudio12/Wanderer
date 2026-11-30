@@ -1545,10 +1545,10 @@ export class TripView {
   dayMenu(anchor, day) {
     const pts = day.items.filter(hasLL);
     openMenu(anchor, [
-      { label: 'Show only this day on the map', icon: 'map', onClick: () => this.setMapFocus(day.date) },
-      { label: 'Optimize the route', icon: 'route', disabled: pts.length < 3, onClick: () => this.optimizeDay(day.date) },
-      { label: 'Open the route in Google Maps', icon: 'external', disabled: pts.length < 2, onClick: () => window.open(routeUrl(pts.slice(0, 10)), '_blank', 'noopener') },
-      { label: 'Add a note', icon: 'note', onClick: () => this.addNote(day.date) },
+      { label: 'Show only this day on the map', short: 'Map', icon: 'map', emoji: '🗺️', tile: true, onClick: () => { this.setMapFocus(day.date); if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); } },
+      { label: 'Optimize the route', short: 'Optimize', icon: 'route', emoji: '🔀', tile: true, disabled: pts.length < 3, onClick: () => this.optimizeDay(day.date) },
+      { label: 'Open the route in Google Maps', short: 'Route', icon: 'external', emoji: '🧭', tile: true, disabled: pts.length < 2, onClick: () => window.open(routeUrl(pts.slice(0, 10)), '_blank', 'noopener') },
+      { label: 'Add a note', short: 'Note', icon: 'note', emoji: '📝', tile: true, onClick: () => this.addNote(day.date) },
       null,
       { label: 'Move all places to “To visit”', icon: 'list', disabled: !day.items.length, onClick: () => this.store.mutate((t) => { const d = t.days.find((x) => x.date === day.date); t.places.push(...d.items); d.items = []; }) },
       { label: 'Clear the day', icon: 'trash', danger: true, disabled: !day.items.length, onClick: () => { if (confirm('Delete all places from this day?')) this.store.mutate((t) => { t.days.find((x) => x.date === day.date).items = []; }); } },
