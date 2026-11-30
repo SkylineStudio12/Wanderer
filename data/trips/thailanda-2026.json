@@ -3157,7 +3157,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/nap-krabi-hotel_2/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/2175593/0/8921d0ee403300ebfee58587c52a9955.jpg?ce=4",
-      "id": "h_7wmsvp2"
+      "id": "h_7wmsvp2",
+      "lat": 8.11863,
+      "lng": 98.96236
     },
     {
       "pricePerNight": 132,
