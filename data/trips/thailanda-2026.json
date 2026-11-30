@@ -2950,7 +2950,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/just-fine-krabi-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/546/546662/546662_14032811020018890839.jpg?ca=2&ce=1",
-      "id": "h_2wjup0w"
+      "id": "h_2wjup0w",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 314,
