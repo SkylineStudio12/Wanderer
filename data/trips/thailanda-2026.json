@@ -6,7 +6,7 @@
   "endDate": "2027-04-30",
   "currency": "THB",
   "budget": null,
-  "notes": "Locuri vizitate, importate din jurnalul de progres. Călătorie 2 nov 2026 - 30 apr 2027. Bangkok (3-7 nov) → Chiang Mai (7-21 nov) → Chiang Rai (21-28 nov) → San Sai (28 nov - 5 dec) → în continuare de planificat.\nUnele locuri au poziție aproximativă pe hartă (scrie în notițele lor); le poți corecta din aplicație căutând locul exact.",
+  "notes": "",
   "reservations": [
     {
       "id": "r_tk1040",
@@ -1713,5 +1713,6 @@
       "subtitle": "",
       "items": []
     }
-  ]
+  ],
+  "compare": []
 }
