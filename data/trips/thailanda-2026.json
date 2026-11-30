@@ -1074,7 +1074,17 @@
     {
       "date": "2026-11-30",
       "subtitle": "Just relax and work",
-      "items": []
+      "items": [
+        {
+          "id": "i_fgu01a3",
+          "type": "place",
+          "name": "a Place on earth",
+          "lat": 40.545217,
+          "lng": -74.1596782,
+          "address": "Hair On Earth, Saint Albans Place, Woods of Arden, Staten Island, Richmond County, New York, 10312, United States",
+          "kind": "other"
+        }
+      ]
     },
     {
       "date": "2026-12-01",
