@@ -59,7 +59,13 @@ export class TripView {
     this.statusEl = h('div', { class: 'status' });
     this.undoBtn = h('button', { class: 'hist-btn', onclick: () => this.store.undo(), title: 'Anulează (Ctrl+Z)' }, icon('undo', 16), h('span', null, 'Anulează'));
     this.redoBtn = h('button', { class: 'hist-btn', onclick: () => this.store.redo(), title: 'Refă (Ctrl+Shift+Z)' }, icon('redo', 16), h('span', null, 'Refă'));
-    this.topTitle = h('div', { class: 'top-title' });
+    // The trip name lives only in the top bar, where it can be edited in place.
+    this.topTitle = h('input', {
+      class: 'top-title', 'aria-label': 'Numele călătoriei', title: 'Redenumește călătoria', spellcheck: false,
+      oninput: (e) => this.setTrip({ title: e.target.value }, 'title'),
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); },
+      onblur: (e) => { if (!e.target.value.trim()) { e.target.value = 'Călătorie'; this.setTrip({ title: 'Călătorie' }, 'title', false); } },
+    });
     this.saveBtn = h('button', { class: 'btn', onclick: () => this.ctrl.save() }, icon('cloud', 16), h('span', null, 'Salvează'));
 
     const top = h('header', { class: 'topbar' },
@@ -107,7 +113,7 @@ export class TripView {
   updateChrome() {
     this.undoBtn.disabled = !this.store.past.length;
     this.redoBtn.disabled = !this.store.future.length;
-    this.topTitle.textContent = this.trip.title;
+    if (document.activeElement !== this.topTitle) this.topTitle.value = this.trip.title;
     document.title = `${this.trip.title} · Hoinar`;
     this.updateStatus(this.ctrl.status);
   }
@@ -321,7 +327,7 @@ export class TripView {
       this.tabs().map((tb) => h('button', {
         class: `tab${this.tab === tb.key ? ' on' : ''}`, role: 'tab', 'aria-selected': String(this.tab === tb.key),
         onclick: () => this.setTab(tb.key),
-      }, icon(tb.icon, 18), h('span', { class: 'tab-label' }, tb.label), tb.count ? h('span', { class: 'tab-count' }, tb.count) : null)));
+      }, h('span', { class: 'tab-icon' }, icon(tb.icon, 26), tb.count ? h('span', { class: 'tab-count' }, tb.count) : null), h('span', { class: 'tab-label' }, tb.label))));
   }
 
   editNotes() {
@@ -343,17 +349,9 @@ export class TripView {
     });
     const start = dateInput(t.startDate, 'Data de început', (v) => this.setDates(v, t.endDate));
     const end = dateInput(t.endDate, 'Data de sfârșit', (v) => this.setDates(t.startDate, v));
-    // The title input sizes itself to its text so the dates can sit on the same line.
-    const fit = (el) => { el.size = Math.max(4, [...el.value].length + 1); };
-    const title = h('input', {
-      class: 'trip-title', value: t.title, 'aria-label': 'Titlul călătoriei',
-      oninput: (e) => { fit(e.target); this.setTrip({ title: e.target.value }, 'title'); },
-    });
-    fit(title);
     const n = t.days.length;
     return h('section', { class: 'hero', id: 'sec-overview' },
       h('div', { class: 'hero-row' },
-        title,
         h('div', { class: 'date-chip', title: 'Perioada călătoriei' }, start, h('span', { class: 'dash' }, '–'), end,
           n ? h('span', { class: 'days-count' }, `${n} ${n === 1 ? 'zi' : 'zile'}`) : null)),
       t.notes && h('div', { class: 'trip-desc', title: 'Clic pentru a edita nota', onclick: () => this.editNotes() }, t.notes));

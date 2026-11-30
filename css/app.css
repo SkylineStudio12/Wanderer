@@ -771,3 +771,38 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
 .budget-foreign-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 .foreign-title { color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .apt-hint { font-size: 12px; color: var(--muted); min-height: 1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Trip name in the top bar; Airbnb-style tabs ---------- */
+input.top-title {
+  border: 0; background: none; text-align: center; font: inherit; font-weight: 700; font-size: 16px; color: var(--text);
+  padding: 6px 10px; border-radius: 8px; min-width: 0; text-overflow: ellipsis;
+}
+input.top-title:hover { background: var(--panel); }
+input.top-title:focus { outline: none; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--border); }
+.hero { padding-top: 16px; margin-bottom: 4px; }
+.tabs { gap: 28px; padding-top: 6px; margin-bottom: 18px; }
+.tab {
+  flex-direction: column; gap: 6px; padding: 8px 2px 12px; font-size: 12.5px; font-weight: 600; color: var(--muted);
+  border-bottom: 2px solid transparent; opacity: .75; transition: opacity .15s, border-color .15s;
+}
+.tab:hover { opacity: 1; color: var(--text); border-bottom-color: var(--border); }
+.tab.on { opacity: 1; color: var(--text); border-bottom-color: var(--text); }
+.tab-icon { position: relative; display: grid; place-items: center; }
+.tab-icon svg { stroke-width: 1.5; }
+.tab .tab-count {
+  position: absolute; top: -6px; right: -14px; font-size: 10.5px; padding: 0 5px; min-width: 18px; line-height: 16px; text-align: center;
+}
+.tab:not(.on) .tab-label { display: inline; }
+:root { --tabs-h: 74px; }
+@container (max-width: 720px) {
+  .tab:not(.on) .tab-label { display: inline; }
+  .tabs { gap: 18px; }
+  .tab { padding: 8px 2px 12px; }
+}
+@media (max-width: 900px) {
+  .tab:not(.on) .tab-label { display: inline; }
+  .tab { padding: 8px 2px 12px; font-size: 12px; }
+  .hero { padding-top: 12px; }
+  input.top-title { text-align: left; font-size: 15px; }
+}
+.content { scroll-padding-top: 96px; }
