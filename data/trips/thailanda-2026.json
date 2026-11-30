@@ -1781,5 +1781,112 @@
       "items": []
     }
   ],
-  "compare": []
+  "compare": [
+    {
+      "pricePerNight": 60,
+      "totalPrice": 421,
+      "rating": 8.6,
+      "reviews": 175,
+      "sizeSqm": 31,
+      "maxGuests": 2,
+      "name": "Thip Thip Hotel",
+      "group": "Krabi 5-12 dec",
+      "badge": "Recomandat",
+      "address": "39 Hutangkoun, Pak Nam, Mueang Krabi, Krabi 81000",
+      "area": "Krabi Town",
+      "currency": "EUR",
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-12",
+      "description": "Hotel mic în Krabi Town, cu piscină și camere spațioase cu birou. Cel mai bun pentru lucrat 7 ore pe zi în cameră, dacă wifi-ul din cameră se confirmă. Merită întrebat pe Agoda înainte de plată.",
+      "source": "Agoda, 29 nov 2026; preț total de la Andra (WhatsApp, 30 nov 2026); Hotels.com și Travelocity pentru suprafață și renovare",
+      "url": "https://www.agoda.com/sh-app/KpLrpwCVZdA",
+      "amenities": [
+        "piscină",
+        "wifi",
+        "parcare gratuită",
+        "birou în cameră"
+      ],
+      "pros": [
+        "Renovat complet în decembrie 2022",
+        "Camere mari, cu balcon și birou",
+        "Curățenie 9.0, raport calitate-preț 9.1",
+        "KhoeiYai, local deschis până la 03:00, e la 6 minute de mers"
+      ],
+      "cons": [
+        "Cel mai scump: cu 97 EUR mai mult decât Riverside pe săptămână",
+        "Nicio recenzie găsită despre wifi; Traveloka zice că e doar în spațiile comune",
+        "Doar 15 camere și fără lift",
+        "Cam 15 minute pe jos până în centru"
+      ],
+      "id": "h_stpn2wu"
+    },
+    {
+      "pricePerNight": 55,
+      "totalPrice": 384,
+      "rating": 8.3,
+      "reviews": 1056,
+      "beds": 2,
+      "maxGuests": 2,
+      "name": "The White Pearl Hotel",
+      "group": "Krabi 5-12 dec",
+      "address": "28/5 Krabi Road, Krabi Town, Krabi 81000",
+      "area": "Krabi Town",
+      "currency": "EUR",
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-12",
+      "description": "Hotel curat și central, cu multe recenzii bune. Camera twin și confortul mediu al camerei îl fac mai slab pentru lucrat din cameră.",
+      "source": "Agoda, 29 nov 2026; preț total de la Andra (WhatsApp, 30 nov 2026)",
+      "url": "https://www.agoda.com/sh-app/29dheBgl9zw",
+      "amenities": [
+        "wifi",
+        "parcare",
+        "recepție 24h",
+        "depozitare bagaje"
+      ],
+      "pros": [
+        "Multe recenzii, deci nota e de încredere",
+        "Curățenie 8.8",
+        "La 340 m de centru, aproape de piața de weekend"
+      ],
+      "cons": [
+        "Prețul e pentru cameră twin, cu două paturi separate",
+        "Confortul camerei doar 7.8, slab pentru 7 ore de lucru pe zi",
+        "Fără piscină"
+      ],
+      "id": "h_53yz1k7"
+    },
+    {
+      "pricePerNight": 46,
+      "totalPrice": 324,
+      "rating": 7.8,
+      "reviews": 3998,
+      "name": "Riverside Hotel",
+      "group": "Krabi 5-12 dec",
+      "address": "287/11 Uttarakit Road, Krabi Town, Krabi 81000",
+      "area": "Krabi Town",
+      "currency": "EUR",
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-12",
+      "description": "Hotel ieftin lângă râu, bun pentru câteva nopți. Pentru o săptămână de lucrat din cameră, confortul slab e o problemă reală.",
+      "source": "Agoda, 29 nov 2026; preț total de la Andra (WhatsApp, 30 nov 2026)",
+      "url": "https://www.agoda.com/sh-app/Ea5l1bvhkQe",
+      "amenities": [
+        "wifi",
+        "parcare gratuită",
+        "recepție 24h",
+        "transfer aeroport"
+      ],
+      "pros": [
+        "Cel mai ieftin",
+        "Aproape de râu și de piața de noapte Chao Fa",
+        "Curățenie și servicii 8.0"
+      ],
+      "cons": [
+        "Confortul camerei 6.6, cel mai slab din listă",
+        "Tariful ieftin de pe Agoda are camera alocată la sosire",
+        "Dotări 7.4"
+      ],
+      "id": "h_gdopepk"
+    }
+  ]
 }
