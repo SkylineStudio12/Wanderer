@@ -38,6 +38,7 @@ export class TripView {
     this.collapsed = new Set();
     this.resFilter = 'all';
     this.placeFilter = 'all';
+    this.tab = 'itinerary';
     this.sidebarHidden = localStorage.getItem('hoinar:sidebar') === 'hidden';
     this.compare = new CompareView(this);
     this.build();
@@ -163,6 +164,9 @@ export class TripView {
   }
 
   scrollTo(id) {
+    const tab = { 'sec-res': 'res', 'sec-places': 'places', 'sec-compare': 'compare', 'sec-budget': 'budget' }[id] || (id === 'sec-itinerary' || id.startsWith('day-') ? 'itinerary' : null);
+    if (tab && tab !== this.tab) { this.tab = tab; this.renderContent(); this.renderSidebar(); }
+    if (id.startsWith('sec-')) { this.scrollToTabs(); return; }
     const el = this.content.querySelector(`#${CSS.escape(id)}`);
     if (!el) return;
     if (this.layout.classList.contains('show-map')) this.toggleMobileMap();
@@ -170,6 +174,11 @@ export class TripView {
   }
 
   revealItem(id) {
+    const where = (this.trip.compare || []).some((x) => x.id === id) ? 'compare' : findItem(this.trip, id)?.day ? 'itinerary' : findItem(this.trip, id) ? 'places' : null;
+    if (where && where !== this.tab) {
+      if (where === 'places') this.placeFilter = 'all';
+      this.tab = where; this.renderContent(); this.renderSidebar();
+    }
     if (id.startsWith('h_') || (this.trip.compare || []).some((x) => x.id === id)) {
       const hotel = this.trip.compare.find((x) => x.id === id);
       if (hotel?.group && this.compare.group && this.compare.group !== hotel.group) { this.compare.group = null; this.renderContent(); }
@@ -193,30 +202,25 @@ export class TripView {
   }
 
   // ---------------- Sidebar ----------------
+  // The sidebar lists the itinerary days. In "Locuri de vizitat" it shows only today and
+  // future days, since those are where a place can be dropped.
   renderSidebar() {
     const t = this.trip;
-    const link = (label, target, cls = '') => h('button', { class: `side-link ${cls}`, onclick: () => this.scrollTo(target) }, label);
+    const futureOnly = this.tab === 'places';
+    const days = t.days.map((d, i) => ({ d, i })).filter(({ d }) => !futureOnly || !isPastDay(d.date));
     this.sidebar.replaceChildren(
       h('nav', { class: 'side-nav' },
-        h('div', { class: 'side-group' },
-          h('button', { class: 'side-head', onclick: () => this.scrollTo('sec-overview') }, icon('home', 18), 'Prezentare'),
-          link('Note', 'sec-notes', 'sub'),
-          link(`Rezervări${t.reservations.length ? ` (${t.reservations.length})` : ''}`, 'sec-res', 'sub'),
-          link(`Locuri de vizitat${t.places.length ? ` (${t.places.length})` : ''}`, 'sec-places', 'sub')),
-        h('div', { class: 'side-group' },
-          h('button', { class: 'side-head active', onclick: () => this.scrollTo('sec-itinerary') }, icon('calendar', 18), 'Itinerar'),
-          t.days.map((d, i) => {
-            const names = d.items.filter((x) => x.type !== 'note').map((x) => x.name).filter(Boolean);
-            return h('button', {
-              class: `side-day${this.map.focus === d.date ? ' focused' : ''}`, 'data-key': d.date,
-              onclick: () => { this.scrollTo(`day-${d.date}`); this.setMapFocus(d.date); },
-            },
-            h('span', { class: 'side-day-title' }, h('span', { class: 'dot', style: { background: DAY_COLORS[i % DAY_COLORS.length] } }), fmtShort(d.date)),
-            (d.subtitle || names.length) ? h('span', { class: 'side-day-sub' }, d.subtitle || names.join(' • ')) : null);
-          })),
-        h('div', { class: 'side-group' },
-          h('button', { class: 'side-head', onclick: () => this.scrollTo('sec-compare') }, icon('bed', 18), `Compară cazări${t.compare?.length ? ` (${t.compare.length})` : ''}`),
-          h('button', { class: 'side-head', onclick: () => this.scrollTo('sec-budget') }, icon('wallet', 18), 'Buget'))),
+        h('div', { class: 'side-title' }, icon('calendar', 16), futureOnly ? 'Zilele următoare' : 'Zile'),
+        futureOnly && h('p', { class: 'side-hint' }, days.length ? 'Trage un loc pe o zi ca să-l programezi.' : 'Nu mai sunt zile viitoare în această călătorie.'),
+        days.map(({ d, i }) => {
+          const names = d.items.filter((x) => x.type !== 'note').map((x) => x.name).filter(Boolean);
+          return h('button', {
+            class: `side-day${this.map.focus === d.date ? ' focused' : ''}${isPastDay(d.date) ? ' past' : ''}`, 'data-key': d.date,
+            onclick: () => { this.scrollTo(`day-${d.date}`); this.setMapFocus(d.date); },
+          },
+          h('span', { class: 'side-day-title' }, h('span', { class: 'dot', style: { background: DAY_COLORS[i % DAY_COLORS.length] } }), fmtShort(d.date)),
+          (d.subtitle || names.length) ? h('span', { class: 'side-day-sub' }, d.subtitle || names.join(' • ')) : null);
+        })),
       h('div', { class: 'side-foot' },
         h('button', { class: 'side-link', onclick: () => this.ctrl.openSettings() }, icon('settings', 16), 'Setări'),
         h('button', { class: 'side-link', onclick: () => this.toggleSidebar(true) }, icon('left2', 16), 'Ascunde bara laterală')),
@@ -229,10 +233,8 @@ export class TripView {
     this.sortables?.forEach((s) => s.destroy());
     this.content.replaceChildren(
       this.renderHero(),
-      this.renderOverview(),
-      this.renderItinerary(),
-      this.compare.render(),
-      this.renderBudget(),
+      this.renderTabs(),
+      h('div', { class: 'tab-panel', role: 'tabpanel' }, this.renderPanel()),
       h('div', { class: 'content-end' }),
     );
     this.content.scrollTop = scroll;
@@ -246,6 +248,52 @@ export class TripView {
 
   setTrip(patch, key, soft = true) {
     this.store.mutate((t) => Object.assign(t, patch), { soft, coalesce: soft ? `trip:${key}` : null });
+  }
+
+  tabs() {
+    const t = this.trip;
+    return [
+      { key: 'res', label: 'Rezervări', icon: 'ticket', count: t.reservations.length },
+      { key: 'places', label: 'Locuri de vizitat', icon: 'pin', count: t.places.filter((x) => x.type !== 'note').length },
+      { key: 'itinerary', label: 'Itinerar', icon: 'calendar' },
+      { key: 'compare', label: 'Compară cazări', icon: 'bed', count: (t.compare || []).length },
+      { key: 'budget', label: 'Buget', icon: 'wallet' },
+    ];
+  }
+
+  setTab(key, { scroll = true } = {}) {
+    if (this.tab === key) return;
+    this.tab = key;
+    this.renderContent();
+    this.renderSidebar();
+    if (scroll) this.scrollToTabs();
+  }
+
+  // Keep the tab bar at the top: scroll so the panel starts right under it.
+  scrollToTabs() {
+    // The bar is sticky, so its own offset moves with the scroll; measure from the header above it.
+    const hero = this.content.querySelector('.hero');
+    if (!hero) return;
+    const mb = parseFloat(getComputedStyle(hero).marginBottom) || 0;
+    const target = this.content.scrollTop + hero.getBoundingClientRect().bottom + mb - this.content.getBoundingClientRect().top;
+    if (this.content.scrollTop > target) this.content.scrollTop = target;
+  }
+
+  renderTabs() {
+    return h('nav', { class: 'tabs', role: 'tablist', 'aria-label': 'Secțiunile călătoriei' },
+      this.tabs().map((tb) => h('button', {
+        class: `tab${this.tab === tb.key ? ' on' : ''}`, role: 'tab', 'aria-selected': String(this.tab === tb.key),
+        onclick: () => this.setTab(tb.key),
+      }, icon(tb.icon, 18), h('span', { class: 'tab-label' }, tb.label), tb.count ? h('span', { class: 'tab-count' }, tb.count) : null)));
+  }
+
+  editNotes() {
+    const ta = h('textarea', { class: 'notes-area', rows: 8, value: this.trip.notes || '', placeholder: 'Idei, sfaturi, liste de bagaje… Apare sub titlul călătoriei.' });
+    openDialog({
+      title: 'Nota călătoriei', wide: true, body: ta,
+      actions: [{ label: 'Renunță' }, { label: 'Salvează', primary: true, onClick: () => { this.setTrip({ notes: ta.value.trim() }, 'notes', false); } }],
+    });
+    setTimeout(() => { autosize(ta); ta.focus(); }, 50);
   }
 
   renderHero() {
@@ -263,6 +311,7 @@ export class TripView {
         class: 'trip-title', value: t.title, 'aria-label': 'Titlul călătoriei',
         oninput: (e) => { this.setTrip({ title: e.target.value }, 'title'); },
       }),
+      t.notes && h('div', { class: 'trip-desc', title: 'Clic pentru a edita nota', onclick: () => this.editNotes() }, t.notes),
       h('div', { class: 'date-chip' }, icon('calendar', 16), start, h('span', null, '–'), end),
       h('div', { class: 'hero-sub' }, t.startDate && t.endDate ? `${t.days.length} ${t.days.length === 1 ? 'zi' : 'zile'} · ${fmtDM(t.startDate)} – ${fmtDM(t.endDate)}` : 'Alege datele călătoriei'));
   }
@@ -280,27 +329,23 @@ export class TripView {
     this.store.mutate((t) => { t.startDate = a; t.endDate = b; normalizeTrip(t); });
   }
 
-  section(id, title, body, { actions = null, collapsible = true } = {}) {
-    const collapsed = this.collapsed.has(id);
-    return h('section', { class: `sec${collapsed ? ' collapsed' : ''}`, id },
-      h('div', { class: 'sec-head' },
-        collapsible && h('button', { class: 'icon-btn chev', 'aria-label': collapsed ? 'Extinde' : 'Restrânge', onclick: () => { collapsed ? this.collapsed.delete(id) : this.collapsed.add(id); this.renderContent(); } }, icon(collapsed ? 'right' : 'down', 20)),
-        h('h2', null, title), actions),
-      !collapsed && body);
+  // Each section lives in its own tab, so the tab is its title; only the actions remain.
+  section(id, title, body, { actions = null } = {}) {
+    return h('section', { class: 'sec', id, 'aria-label': title },
+      actions && h('div', { class: 'sec-head' }, actions),
+      body);
   }
 
-  renderOverview() {
-    const t = this.trip;
-    const notes = h('textarea', {
-      class: 'notes-area', rows: 2, placeholder: 'Scrie sau lipește note generale: idei, sfaturi, liste de bagaje…', value: t.notes,
-      oninput: (e) => { autosize(e.target); this.setTrip({ notes: e.target.value }, 'notes'); },
-    });
-    return h('div', { class: 'overview' },
-      this.section('sec-notes', 'Note', notes),
-      this.section('sec-res', 'Rezervări', this.renderReservations(), {
+  renderPanel() {
+    switch (this.tab) {
+      case 'res': return this.section('sec-res', 'Rezervări', this.renderReservations(), {
         actions: h('button', { class: 'btn small', onclick: (e) => this.addReservationMenu(e.currentTarget) }, icon('plus', 16), 'Adaugă'),
-      }),
-      this.section('sec-places', 'Locuri de vizitat', this.renderPlaces()));
+      });
+      case 'places': return this.section('sec-places', 'Locuri de vizitat', this.renderPlaces());
+      case 'compare': return this.compare.render();
+      case 'budget': return this.renderBudget();
+      default: return this.renderItinerary();
+    }
   }
 
   renderPlaces() {
@@ -414,9 +459,9 @@ export class TripView {
   // ---------------- Itinerary ----------------
   renderItinerary() {
     const t = this.trip;
-    if (!t.days.length) return h('section', { class: 'sec', id: 'sec-itinerary' }, h('h2', { class: 'big' }, 'Itinerar'), h('p', { class: 'hint' }, 'Alege datele călătoriei ca să apară zilele.'));
+    if (!t.days.length) return h('section', { class: 'sec', id: 'sec-itinerary' }, h('p', { class: 'hint' }, 'Alege datele călătoriei ca să apară zilele.'));
     return h('section', { id: 'sec-itinerary', class: 'itinerary' },
-      h('div', { class: 'itin-head' }, h('h2', { class: 'big' }, 'Itinerar'),
+      h('div', { class: 'itin-head' },
         h('div', { class: 'gap' },
           h('button', { class: 'btn small ghost', onclick: () => { t.days.forEach((d) => this.collapsed.add(`day-${d.date}`)); this.renderContent(); } }, 'Restrânge tot'),
           h('button', { class: 'btn small ghost', onclick: () => { t.days.forEach((d) => this.collapsed.delete(`day-${d.date}`)); this.renderContent(); } }, 'Extinde tot'))),
@@ -827,7 +872,8 @@ export class TripView {
   tripMenu(anchor) {
     openMenu(anchor, [
       { label: 'Reîncarcă de pe GitHub', icon: 'refresh', onClick: () => this.ctrl.reloadRemote() },
-      { label: 'Importă cazări de la Claude', icon: 'bed', onClick: () => this.compare.openImport() },
+      { label: this.trip.notes ? 'Editează nota călătoriei' : 'Adaugă o notă', icon: 'note', onClick: () => this.editNotes() },
+      { label: 'Importă cazări de la Claude', icon: 'bed', onClick: () => { this.setTab('compare'); this.compare.openImport(); } },
       { label: 'Exportă JSON', icon: 'download', onClick: () => this.ctrl.exportJSON() },
       { label: 'Importă JSON (înlocuiește)', icon: 'upload', onClick: () => this.ctrl.importJSON() },
       { label: 'Exportă locurile pentru Google My Maps (KML)', icon: 'map', onClick: () => this.ctrl.exportKML() },
