@@ -45,7 +45,8 @@ function sheetSwipe(sheet, scroller, onClose) {
 }
 
 // items: [{label, icon, onClick, danger, header, disabled}] or null for a divider
-export function openMenu(anchor, items) {
+// grid: on phones, show the items as a grid of tiles (emoji + label) in the bottom sheet.
+export function openMenu(anchor, items, { grid = false } = {}) {
   closeMenu();
   const el = h('div', { class: 'menu', role: 'menu' },
     items.map((it) => {
@@ -56,11 +57,12 @@ export function openMenu(anchor, items) {
         role: 'menuitem',
         disabled: it.disabled,
         onclick: (e) => { e.stopPropagation(); closeMenu(); it.onClick?.(); },
-      }, it.icon && icon(it.icon, 16), it.swatch && h('span', { class: 'swatch', style: { background: it.swatch } }), h('span', null, it.label));
+      }, it.icon && icon(it.icon, 16), it.emoji && h('span', { class: 'menu-emoji', 'aria-hidden': 'true' }, it.emoji), it.swatch && h('span', { class: 'swatch', style: { background: it.swatch } }), h('span', null, grid && isPhone() && it.short ? it.short : it.label));
     }));
   if (isPhone()) {
     // Phones: a bottom sheet over a dimmed page; tap outside (or swipe it down) to close.
     el.classList.add('sheet');
+    if (grid) el.classList.add('grid');
     menuBackdrop = h('div', { class: 'menu-backdrop' });
     document.body.append(menuBackdrop, el);
     sheetSwipe(el, el, closeMenu);

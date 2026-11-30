@@ -1155,3 +1155,17 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 }
 
 .field.plain-label > span { text-transform: none; letter-spacing: 0; font-size: 13px; }
+
+/* Menu items: emoji only in the phone grid; the desktop menu keeps its line icons */
+.menu-emoji { display: none; }
+.menu.sheet.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 24px 14px calc(16px + env(safe-area-inset-bottom)); }
+.menu.sheet.grid .menu-sep { display: none; }
+.menu.sheet.grid .menu-item {
+  flex-direction: column; justify-content: center; gap: 6px; padding: 14px 4px; border-radius: 16px;
+  background: var(--panel); text-align: center; font-size: 13px; line-height: 1.2; min-height: 84px;
+}
+.menu.sheet.grid .menu-item .ic { display: none; }
+.menu.sheet.grid .menu-emoji { display: block; font-size: 28px; line-height: 1; }
+.scard-loc:has(.scard-loc-text) { flex-wrap: nowrap; align-items: center; }
+.scard-loc-text { flex: 1 1 auto; min-width: 0; }
+.scard-airline { flex: none; }

@@ -612,7 +612,7 @@ export class TripView {
         h('div', { class: 'scard-title' }, title),
         h('div', { class: 'scard-loc' },
           logo && h('img', { src: logo, alt: '', class: 'scard-airline' }),
-          [number, r.airline].filter(Boolean).join(' · ') || 'Flight'),
+          h('span', { class: 'scard-loc-text' }, [number, r.airline].filter(Boolean).join(' · ') || 'Flight')),
         h('div', { class: 'scard-dates' }, [r.start ? fmtRange(r.start) : 'No date yet', times, dur && fmtDuration(dur * 60)].filter(Boolean).join(' · '))),
       h('div', { class: 'scard-aside' },
         r.cost != null ? h('div', { class: 'scard-price' }, fmtMoney(r.cost, r.currency || this.cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
@@ -976,7 +976,7 @@ export class TripView {
 
   // ---------------- Reservations ----------------
   addReservationMenu(anchor) {
-    openMenu(anchor, Object.entries(RES_TYPES).map(([k, v]) => ({ label: v.label, icon: v.icon, onClick: () => this.reservationDialog(k) })));
+    openMenu(anchor, Object.entries(RES_TYPES).map(([k, v]) => ({ label: v.label, short: k === 'hotel' ? 'Stay' : null, icon: v.icon, emoji: v.emoji, onClick: () => this.reservationDialog(k) })), { grid: true });
   }
 
   // Validates and saves a list of { type, v }. Returns an error message, or null when saved.
@@ -1337,7 +1337,7 @@ export class TripView {
         h('div', { class: 'scard-img' }, img ? h('img', { src: img, alt: '', loading: 'lazy', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
         h('div', { class: 'scard-main' },
           h('div', { class: 'scard-title' }, `${place(R1.from, airport(R1.from))} → ${place(R2.to, airport(R2.to))}`),
-          h('div', { class: 'scard-loc' }, logo && h('img', { src: logo, alt: '', class: 'scard-airline' }), [legs.map(numberOf).join(' + '), airlines].filter(Boolean).join(' · ')),
+          h('div', { class: 'scard-loc' }, logo && h('img', { src: logo, alt: '', class: 'scard-airline' }), h('span', { class: 'scard-loc-text' }, [legs.map(numberOf).join(' + '), airlines].filter(Boolean).join(' · '))),
           h('div', { class: 'scard-dates' }, [first.start ? fmtRange(first.start) : 'No date yet', times, stops].filter(Boolean).join(' · '))),
         h('div', { class: 'scard-aside' },
           price ? h('div', { class: 'scard-price' }, price) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
