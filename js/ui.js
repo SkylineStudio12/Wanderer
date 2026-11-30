@@ -62,7 +62,12 @@ export function openMenu(anchor, items, { grid = false } = {}) {
   if (isPhone()) {
     // Phones: a bottom sheet over a dimmed page; tap outside (or swipe it down) to close.
     el.classList.add('sheet');
-    if (grid) el.classList.add('grid');
+    if (grid) {
+      el.classList.add('grid');
+      // Up to 4 per row; fewer items share the row instead of leaving empty columns.
+      const n = items.filter((it) => it && !it.header).length;
+      el.style.gridTemplateColumns = `repeat(${Math.min(4, Math.max(1, n))}, minmax(0, 1fr))`;
+    }
     menuBackdrop = h('div', { class: 'menu-backdrop' });
     document.body.append(menuBackdrop, el);
     sheetSwipe(el, el, closeMenu);

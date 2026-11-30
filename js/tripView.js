@@ -821,11 +821,11 @@ export class TripView {
 
   tabs() {
     return [
-      { key: 'res', label: 'Bookings', icon: 'ticket' },
-      { key: 'places', label: 'To visit', icon: 'pin' },
-      { key: 'itinerary', label: 'Itinerary', icon: 'calendar' },
-      { key: 'compare', label: 'Compare stays', short: 'Stays', icon: 'bed' },
-      { key: 'budget', label: 'Budget', icon: 'wallet' },
+      { key: 'res', label: 'Bookings', icon: 'ticket', emoji: '🎫' },
+      { key: 'places', label: 'To visit', icon: 'pin', emoji: '📍' },
+      { key: 'itinerary', label: 'Itinerary', icon: 'calendar', emoji: '🗓️' },
+      { key: 'compare', label: 'Compare stays', short: 'Stays', icon: 'bed', emoji: '🏨' },
+      { key: 'budget', label: 'Budget', icon: 'wallet', emoji: '💰' },
     ];
   }
 
@@ -852,7 +852,7 @@ export class TripView {
     const more = h('button', {
       class: 'rail-btn rail-more', 'aria-label': 'More sections', hidden: true,
       onclick: (e) => openMenu(e.currentTarget, tabs.filter((tb) => btns.find((b) => b.dataset.key === tb.key).hidden)
-        .map((tb) => ({ label: tb.label, icon: tb.icon, onClick: () => this.setTab(tb.key) }))),
+        .map((tb) => ({ label: tb.label, short: tb.short, icon: tb.icon, emoji: tb.emoji, onClick: () => this.setTab(tb.key) })), { grid: true }),
     }, icon('menu', 22));
     this.rail.replaceChildren(...btns, more);
     this.layout?.classList.toggle('no-add', !this.fabAction());
