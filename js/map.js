@@ -294,8 +294,11 @@ export class TripMap {
   }
 
   highlight(id, on) {
-    const el = (this.overlayMarkers?.get(id) || this.markers.get(id))?.getElement();
-    if (el) el.classList.toggle('hl', on);
+    const m = this.overlayMarkers?.get(id) || this.markers.get(id);
+    const el = m?.getElement();
+    if (!el) return;
+    el.classList.toggle('hl', on);
+    m.setZIndexOffset(on ? 10000 : 0);
   }
 
   reveal(id) {

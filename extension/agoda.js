@@ -40,7 +40,11 @@
       const cur = text($(card, '[data-selenium="hotel-currency"]'));
       const price = parsePrice(`${cur} ${text($(card, '[data-selenium="display-price"]'))}`);
       const all = text(card);
-      const isTotal = /total (?:stay|price)|for \d+ nights|pentru \d+ nopți/i.test(all);
+      // Agoda can show the price per night or for the whole stay. Per night only when the card says so
+      // ("per night", "/night"); a card that mentions the nights or a total shows the stay's price.
+      const perNightLabel = /per night|\/\s*night|a night|pe noapte|night avg|avg\.? per night/i.test(all);
+      const totalLabel = /total|for \d+ nights|\d+ nights|pentru \d+ nopți|\d+ nopți|entire stay|whole stay/i.test(all);
+      const isTotal = totalLabel && !perNightLabel ? true : !perNightLabel && !!s.nights;
       const rv = text($(card, '[data-element-name="property-card-review"], [data-selenium="review-score"], [data-component="review-score"]')) || all;
       const score = (rv.match(/\b(10(?:[.,]0)?|\d[.,]\d)\b/) || [])[1];
       const reviews = (rv.match(/([\d.,\s]+)\s*(?:reviews?|recenzii)/i) || [])[1];
