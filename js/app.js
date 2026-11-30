@@ -275,8 +275,8 @@ async function showHome() {
     h('header', { class: 'home-top' },
       h('a', { class: 'logo', href: '#/', html: LOGO_SVG }), h('span', { class: 'brand' }, 'Wanderer'),
       h('div', { class: 'spacer' }),
-      h('button', { class: 'btn', onclick: openSettings }, icon('settings', 16), h('span', null, 'Settings')),
-      h('button', { class: 'btn primary', onclick: newTripDialog }, icon('plus', 16), h('span', null, 'New trip'))),
+      h('button', { class: 'btn', onclick: openSettings, title: 'Settings', 'aria-label': 'Settings' }, icon('settings', 16), h('span', null, 'Settings')),
+      h('button', { class: 'btn primary', onclick: newTripDialog, title: 'New trip', 'aria-label': 'New trip' }, icon('plus', 16), h('span', null, 'New trip'))),
     h('main', { class: 'home-main' }, h('h1', null, 'My trips'),
       !sync.hasRemote() && h('div', { class: 'banner' }, h('div', null, 'Read-only: connect GitHub in Settings to save changes to the repository.')),
       grid)));

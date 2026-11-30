@@ -39,6 +39,8 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+/* No sideways movement on phones: clip anything wider than the screen, no horizontal bounce. */
+html, body { overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
 body {
   background: var(--bg); color: var(--text);
   font: 15px/1.45 "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -1025,3 +1027,10 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .fd-code-val { letter-spacing: .04em; }
 .fd-extra { color: var(--muted); display: flex; align-items: center; gap: 12px; }
 .fd-extra a { display: inline-flex; align-items: center; gap: 4px; color: var(--link); }
+
+/* Home header on phones: icon-only buttons so the header fits the screen */
+@media (max-width: 520px) {
+  .home-top { padding: 0 16px; }
+  .home-top .btn > span { display: none; }
+  .home-top .btn { padding: 0 11px; }
+}
