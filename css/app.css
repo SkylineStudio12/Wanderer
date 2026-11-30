@@ -891,3 +891,19 @@ input.top-title:focus { outline: none; background: var(--panel); box-shadow: ins
   .day-strip { margin: 0; }
   .side-day { width: 48px; height: 52px; }
 }
+
+/* Top bar: logo + trip name on the left; status, undo/redo, save, share and menu on the right */
+input.top-title { flex: 1 1 auto; text-align: left; font-size: 17px; margin-left: -4px; max-width: 520px; }
+.topbar { gap: 12px; }
+.topbar .top-actions { margin-left: auto; gap: 6px; }
+.topbar .history { flex-direction: row; align-items: center; gap: 4px; margin-right: 6px; }
+.topbar .status { margin-right: 6px; }
+.topbar .hist-btn { padding: 6px 8px; border-radius: 8px; }
+.topbar .hist-btn:hover:not(:disabled) { background: var(--panel); }
+.share-btn { border: 1px solid var(--border); border-radius: 50%; width: 38px; height: 38px; color: var(--text); }
+.share-btn:hover { background: var(--panel); }
+@media (max-width: 1180px) { .topbar .hist-btn > span:not(.ic) { display: none; } }
+@media (max-width: 900px) {
+  input.top-title { font-size: 15px; }
+  .topbar .status { display: none; }
+}

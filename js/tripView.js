@@ -134,11 +134,11 @@ export class TripView {
 
     const top = h('header', { class: 'topbar' },
       h('a', { class: 'logo', href: '#/', title: 'All trips', html: LOGO_SVG }),
-      h('div', { class: 'history' }, this.statusEl, h('div', { class: 'hist-btns' }, this.undoBtn, this.redoBtn)),
       this.topTitle,
       h('div', { class: 'top-actions' },
+        h('div', { class: 'history' }, this.statusEl, this.undoBtn, this.redoBtn),
         this.saveBtn,
-        h('button', { class: 'btn dark', onclick: () => this.share() }, icon('share', 16), h('span', null, 'Share')),
+        h('button', { class: 'icon-btn share-btn', title: 'Share', 'aria-label': 'Share', onclick: () => this.share() }, icon('share', 18)),
         h('button', { class: 'icon-btn', title: 'More', onclick: (e) => this.tripMenu(e.currentTarget) }, icon('more'))));
 
     this.content = h('main', { class: 'content', tabindex: '-1' });
