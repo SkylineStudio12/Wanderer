@@ -43,7 +43,7 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
     h('div', { class: 'dialog-head' }, h('h2', null, title), h('button', { class: 'icon-btn', 'aria-label': 'Close', onclick: close }, icon('x'))),
     h('div', { class: 'dialog-body' }, body),
     h('div', { class: 'dialog-actions' }, actions.map((a) => h('button', {
-      class: `btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}`,
+      class: `btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}${a.left ? ' left' : ''}`,
       onclick: async (e) => {
         if (a.onClick) {
           const btn = e.currentTarget;

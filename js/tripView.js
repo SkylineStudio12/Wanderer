@@ -124,7 +124,6 @@ const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 const ratingOptions = (cur) => [h('option', { value: '' }, 'No rating'),
   ...[5, 4, 3, 2, 1].map((n) => h('option', { value: String(n), selected: Number(cur) === n }, `${stars(n)}  ${n}/5`))];
 const vehicleOptions = (cur) => Object.entries(VEHICLE_TYPES).map(([k, x]) => h('option', { value: k, selected: k === cur }, `${x.emoji} ${x.label}`));
-const groupTitle = (text) => h('div', { class: 'form-group-title' }, text);
 // "6 days · 250 THB/day" for a rental, from start/end/cost.
 function rentalSummary(r, cur) {
   const n = rentalDays(r);
@@ -871,9 +870,10 @@ export class TripView {
   // Validates and saves a list of { type, v }. Returns an error message, or null when saved.
   addReservations(list) {
     const made = [];
-    for (const [i, { type: ty, v }] of list.entries()) {
+    for (const [i, { type: ty, v, id }] of list.entries()) {
       const r = buildReservation(ty, { ...v }, this.cur);
       if (typeof r === 'string') return list.length > 1 ? `Booking ${i + 1}: ${r}` : r;
+      if (id) r.id = id;
       made.push(r);
     }
     this.store.mutate((t) => t.reservations.push(...made));
@@ -911,101 +911,23 @@ export class TripView {
     });
   }
 
-  // New bookings are filled in a modal; nothing is saved until "Add".
-  reservationDialog(type) {
+  // Add a booking: the shared booking form (Manual) or a reply from Claude (JSON).
+  // `draft` keeps the typed values when the booking type is changed.
+  reservationDialog(type, draft = null) {
     const T = RES_TYPES[type] || RES_TYPES.other;
     let mode = 'manual';
     let pending = null; // bookings parsed from JSON, waiting for "Add"
-
-    const fields = {};
-    const f = (label, el, hint) => h('label', { class: 'field' }, h('span', null, label), el, hint);
-    const inp = (key, attrs = {}) => (fields[key] = h('input', { ...attrs }));
-    const upper = (key, ph) => inp(key, { maxlength: 3, placeholder: ph, style: { textTransform: 'uppercase' }, autocomplete: 'off' });
-    const err = h('p', { class: 'hint err-text' });
-
-    // Airport codes: show the airport name as you type (needs the airport list).
-    const aptHint = (key) => {
-      const el = h('small', { class: 'apt-hint' });
-      const show = () => {
-        const a = airport(fields[key].value.trim());
-        el.textContent = fields[key].value.trim().length === 3 ? (a ? `${a.name}, ${a.city}` : 'Unknown code') : '';
-      };
-      loadAirports().then(() => { fields[key].addEventListener('input', show); show(); });
-      return el;
-    };
-
-    const dateType = type === 'hotel' ? 'date' : 'datetime-local';
-    const rental = type === 'rental';
-    const calc = h('small', { class: 'hint' });
-    const recalc = () => {
-      const cur = (fields.currency?.value.trim().toUpperCase() || this.cur);
-      calc.textContent = rentalSummary({ start: fields.start.value, end: fields.end.value, cost: fields.cost.value }, validCurrency(cur) ? cur : this.cur);
-    };
-    const pair = (key) => { const x = dateTimeInput('', recalc); fields[key] = x; return x.el; };
-    const manual = h('div', { class: 'form' },
-      rental && [
-        groupTitle('What & where'),
-        h('div', { class: 'row3' },
-          f('Vehicle type', (fields.vehicleType = h('select', null, vehicleOptions('scooter')))),
-          f('Vehicle', inp('vehicle', { placeholder: 'Honda Click 160' })),
-          f('Company', inp('company', { placeholder: 'Nice Rental' }))),
-        h('div', { class: 'row2' },
-          f('City', inp('city', { placeholder: 'Chiang Rai' })),
-          f('Link', inp('url', { type: 'url', placeholder: 'https://' }))),
-        h('div', { class: 'row2' },
-          f('Title (optional)', inp('title', { placeholder: 'Built from the vehicle and company when empty' })),
-          f('Photo link', inp('image', { type: 'url', placeholder: 'https://…/photo.jpg' }))),
-        groupTitle('When'),
-        h('div', { class: 'row2' }, f('Pick-up (time optional)', pair('start')), f('Return (time optional)', pair('end'))),
-        groupTitle('Money'),
-        h('div', { class: 'row2' },
-          f('Total cost', inp('cost', { type: 'number', min: 0, step: 'any', oninput: recalc })),
-          f('Currency', inp('currency', { maxlength: 3, placeholder: this.cur, style: { textTransform: 'uppercase' }, oninput: recalc }))),
-        h('div', { class: 'row2' },
-          f('Deposit', inp('deposit', { type: 'number', min: 0, step: 'any' })),
-          f('Deposit type', inp('depositType', { placeholder: 'cash, passport, passport copy…' }))),
-        calc,
-        groupTitle('Verdict'),
-        f('Rating', (fields.rating = h('select', null, ratingOptions('')))),
-        f('Notes', (fields.notes = h('textarea', { rows: 2, placeholder: 'One short line about the vehicle or the shop' }))),
-        err],
-      !rental && [
-      type === 'flight' && [
-        h('div', { class: 'row3' },
-          f('Flight', inp('flightNumber', { placeholder: 'TK 1040', autocomplete: 'off' })),
-          f('From (IATA)', upper('from', 'OTP'), aptHint('from')),
-          f('To (IATA)', upper('to', 'IST'), aptHint('to'))),
-        h('div', { class: 'row2' }, f('Departure (local time)', inp('start', { type: dateType })), f('Arrival (local time)', inp('end', { type: dateType }))),
-        h('div', { class: 'row3' },
-          f('Airline', inp('airline', { placeholder: 'Turkish Airlines' })),
-          f('Aircraft', inp('aircraft', { placeholder: 'Airbus A330' })),
-          f('Aircraft code (ICAO)', inp('aircraftCode', { placeholder: 'A333', style: { textTransform: 'uppercase' } }))),
-        h('div', { class: 'row3' },
-          f('Seats', inp('seat', { placeholder: '11A, 11B' })),
-          f('Cabin', inp('cabin', { placeholder: 'Economy' })),
-          f('Duration (min)', inp('durationMin', { type: 'number', min: 0, placeholder: 'e.g. 90' })))],
-      type !== 'flight' && [
-        f(type === 'hotel' ? 'Property name' : 'Title', inp('title', { placeholder: T.label })),
-        h('div', { class: 'row2' },
-          f(type === 'hotel' ? 'Check-in' : 'Start', inp('start', { type: dateType })),
-          f(type === 'hotel' ? 'Check-out' : 'End', inp('end', { type: dateType })))],
-      type === 'hotel' && f('Platform', inp('platform', { list: 'res-platforms', placeholder: 'Booking.com, Agoda…' })),
-      type === 'hotel' && h('datalist', { id: 'res-platforms' }, PLATFORMS.map((p) => h('option', { value: p }))),
-      h('div', { class: 'row3' },
-        f('Booking code', inp('confirmation', { autocomplete: 'off' })),
-        f('Cost', inp('cost', { type: 'number', min: 0, step: 'any' })),
-        f('Currency', inp('currency', { maxlength: 3, placeholder: this.cur, style: { textTransform: 'uppercase' } }))),
-      f('Price note', inp('priceNote', { placeholder: 'e.g. for 2 people' })),
-      f('Link', inp('url', { type: 'url', placeholder: 'https://' })),
-      f('Notes', (fields.notes = h('textarea', { rows: 2 }))),
-      err]);
+    const newId = uid('r');
+    let dlg = null;
+    const form = this.reservationForm(type, newId, (t, v) => { dlg?.close(); dlg?.remove(); this.reservationDialog(t, v); });
+    if (draft) form.fill(draft);
 
     // ---- "From Claude (JSON)" tab ----
     const ta = h('textarea', { class: 'import-text', rows: 9, placeholder: 'Paste Claude’s reply here (the JSON block)…' });
     const jerr = h('p', { class: 'hint err-text' });
     const jlist = h('ul', { class: 'import-plan', hidden: true });
     const json = h('div', { class: 'form' },
-      h('p', { class: 'hint' }, 'Give Claude the booking confirmation (email, PDF, screenshot) together with the instructions below, then paste the reply here. It can contain one or more bookings.'),
+      h('p', { class: 'hint' }, 'Give Claude the instructions below in the conversation where you discussed the booking, then paste the reply here. It can contain one or more bookings.'),
       h('div', { class: 'gap' },
         h('button', { type: 'button', class: 'btn small', onclick: () => copyText(reservationPrompt(type, this.trip), 'Instructions copied. Paste them into a conversation with Claude.') }, icon('copy', 14), 'Copy instructions for Claude'),
         h('button', { type: 'button', class: 'btn small', onclick: async () => { try { ta.value = await navigator.clipboard.readText(); readJson(); } catch { toast('The browser does not allow reading the clipboard; paste with Ctrl+V.'); } } }, icon('download', 14), 'Paste from clipboard')),
@@ -1027,22 +949,13 @@ export class TripView {
     };
     ta.addEventListener('input', () => readJson());
 
-    const fill = (v) => {
-      for (const [k, el] of Object.entries(fields)) {
-        if (v[k] == null) continue;
-        el.value = el.type === 'date' ? String(v[k]).slice(0, 10) : el.type === 'datetime-local' && String(v[k]).length === 10 ? `${v[k]}T00:00` : v[k];
-        el.dispatchEvent(new Event('input'));
-      }
-    };
     const tabs = modeTabs([
-      { key: 'manual', label: 'Manual', icon: 'edit', el: manual },
+      { key: 'manual', label: 'Manual', icon: 'edit', el: form.el },
       { key: 'json', label: 'From Claude (JSON)', icon: 'copy', el: json },
     ], (k) => { mode = k; });
 
-    const add = (list) => this.addReservations(list);
-
-    openDialog({
-      title: `Add: ${T.label.toLowerCase()}`,
+    dlg = openDialog({
+      title: `Add ${T.label.toLowerCase()}`,
       wide: true,
       body: tabs.el,
       actions: [{ label: 'Cancel' }, {
@@ -1052,19 +965,137 @@ export class TripView {
             const items = pending || readJson();
             if (!items) { jerr.textContent ||= 'Paste the JSON from Claude first.'; return false; }
             // One booking of this type: fill the form so you can check it before saving.
-            if (items.length === 1 && items[0].type === type) { fill(items[0].v); tabs.set('manual'); toast('The form has been filled in. Check it and press “Add”.'); return false; }
-            const e = add(items);
+            if (items.length === 1 && items[0].type === type) { form.fill(items[0].v); tabs.set('manual'); toast('The form has been filled in. Check it and press “Add”.'); return false; }
+            const e = this.addReservations(items);
             if (e) { jerr.textContent = e; return false; }
             return true;
           }
-          const v = Object.fromEntries(Object.entries(fields).map(([k, el]) => [k, el.value.trim()]));
-          const e = add([{ type, v: cleanReservation(v) }]);
-          if (e) { err.textContent = e; return false; }
+          const e = this.addReservations([{ type, v: cleanReservation(form.values()), id: newId }]);
+          if (e) { form.error(e); return false; }
           return true;
         },
       }],
     });
-    setTimeout(() => manual.querySelector('input')?.focus(), 50);
+    setTimeout(() => form.el.querySelector('input')?.focus(), 50);
+  }
+
+  // The booking form shared by "Add" and "Edit": the main fields in sections, the less
+  // used ones in collapsible rows with a one-line summary. Values are buffered; nothing is
+  // saved until the dialog's button. `onType(newType, values)` rebuilds it for another type.
+  reservationForm(type, id, onType) {
+    const T = RES_TYPES[type] || RES_TYPES.other;
+    const fields = {};
+    const summaries = [];
+    let calc = null;
+    const refresh = () => {
+      for (const fn of summaries) fn();
+      if (calc) calc.textContent = rentalSummary({ start: fields.start.value, end: fields.end.value, cost: fields.cost.value }, cur());
+    };
+    const cur = () => { const c = fields.currency?.value.trim().toUpperCase(); return c && validCurrency(c) ? c : this.cur; };
+    const f = (label, el, hint) => h('label', { class: 'field' }, h('span', null, label), el, hint);
+    const inp = (key, attrs = {}) => (fields[key] = h('input', { autocomplete: 'off', oninput: refresh, ...attrs }));
+    const upper = (key, ph, len = 3) => inp(key, { maxlength: len, placeholder: ph, style: { textTransform: 'uppercase' } });
+    const area = (key, ph = '') => (fields[key] = h('textarea', { rows: 3, placeholder: ph, oninput: refresh }));
+    const sel = (key, opts) => (fields[key] = h('select', { onchange: refresh }, opts));
+    const pair = (key) => { const x = dateTimeInput('', refresh); fields[key] = x; return x.el; };
+    const row = (n, ...kids) => h('div', { class: `row${n}` }, ...kids);
+    const sec = (title, ...kids) => h('section', { class: 'rf-sec' }, title && h('h3', null, title), ...kids);
+    const more = (title, summary, ...kids) => {
+      const sum = h('span', { class: 'rf-sum' });
+      summaries.push(() => { sum.textContent = summary(); });
+      return h('details', { class: 'rf-more' },
+        h('summary', null, h('span', { class: 'rf-more-title' }, title), sum, h('span', { class: 'rf-chev' }, icon('right', 18))),
+        h('div', { class: 'rf-more-body' }, ...kids));
+    };
+    const val = (k) => fields[k]?.value.trim() || '';
+    // Airport codes: show the airport name as you type (needs the airport list).
+    const aptHint = (key) => {
+      const el = h('small', { class: 'apt-hint' });
+      const show = () => { const c = val(key); const a = airport(c); el.textContent = c.length === 3 ? (a ? `${a.name}, ${a.city}` : 'Unknown code') : ''; };
+      loadAirports().then(() => { fields[key].addEventListener('input', show); show(); });
+      summaries.push(show);
+      return el;
+    };
+    const priceNotes = (withNote = true) => more('Price and notes',
+      () => [val('cost') && Number.isFinite(parseAmount(val('cost'))) ? fmtMoney(parseAmount(val('cost')), cur()) : '', withNote && val('priceNote'), val('notes') && 'Notes added'].filter(Boolean).join(' · '),
+      row(2, f('Cost', inp('cost', { type: 'number', min: 0, step: 'any' })), f('Currency', upper('currency', this.cur))),
+      withNote && f('Price note', inp('priceNote', { placeholder: 'e.g. for 2 people' })),
+      f('Link', inp('url', { type: 'url', placeholder: 'https://' })),
+      f('Notes', area('notes')));
+    const photo = () => more('Photo', () => (val('image') ? 'Photo added' : DEFAULT_IMAGES[type] ? 'Default image' : ''), this.imageField(type, id, fields, refresh));
+    const typeRow = more('Booking type', () => T.label,
+      f('Type', h('select', { onchange: (e) => onType(e.target.value, values()) },
+        Object.entries(RES_TYPES).map(([k, x]) => h('option', { value: k, selected: k === type }, `${x.emoji} ${x.label}`)))));
+    const moving = ['train', 'bus', 'boat'].includes(type);
+    let body;
+    if (type === 'flight') {
+      body = [
+        sec(null, f('Title', inp('title', { placeholder: 'Built from the flight number and airports when empty' }))),
+        sec('Flight and schedule',
+          row(3, f('Flight number', inp('flightNumber', { placeholder: 'TK 1040' })), f('From', upper('from', 'OTP'), aptHint('from')), f('To', upper('to', 'IST'), aptHint('to'))),
+          row(2, f('Departure (local time)', pair('start')), f('Arrival (local time)', pair('end')))),
+        sec('Booking', row(2, f('Booking code', inp('confirmation')), f('Seats', inp('seat', { placeholder: '11A, 11B' })))),
+        h('div', { class: 'rf-rows' },
+          priceNotes(),
+          more('Additional flight info', () => [val('airline'), val('aircraft'), val('durationMin') && `${val('durationMin')} min`].filter(Boolean).join(' · '),
+            row(2, f('Airline', inp('airline', { placeholder: 'Turkish Airlines' })), f('Cabin', inp('cabin', { placeholder: 'Economy' }))),
+            row(2, f('Aircraft', inp('aircraft', { placeholder: 'Airbus A330' })), f('Aircraft code (ICAO)', upper('aircraftCode', 'A333', 4))),
+            f('Flight time (min)', inp('durationMin', { type: 'number', min: 0, placeholder: 'e.g. 90' }))),
+          typeRow),
+      ];
+    } else if (type === 'hotel') {
+      body = [
+        sec(null, f('Property name', inp('title', { placeholder: 'e.g. Tamarind Village (Chiang Mai)' }))),
+        sec('Stay',
+          row(2, f('Check-in', inp('start', { type: 'date' })), f('Check-out', inp('end', { type: 'date' }))),
+          f('Platform', inp('platform', { list: 'res-platforms', placeholder: 'Booking.com, Agoda…' })),
+          h('datalist', { id: 'res-platforms' }, PLATFORMS.map((x) => h('option', { value: x })))),
+        sec('Booking', row(2, f('Booking code', inp('confirmation')), f('Room', inp('room', { placeholder: 'e.g. Deluxe King Room' })))),
+        h('div', { class: 'rf-rows' }, priceNotes(), photo(), typeRow),
+      ];
+    } else if (type === 'rental') {
+      calc = h('small', { class: 'hint' });
+      body = [
+        sec(null, f('Title (optional)', inp('title', { placeholder: 'Built from the vehicle and company when empty' }))),
+        sec('Vehicle',
+          row(3, f('Type', sel('vehicleType', vehicleOptions('scooter'))), f('Vehicle', inp('vehicle', { placeholder: 'Honda Click 160' })), f('Company', inp('company', { placeholder: 'Nice Rental' }))),
+          row(2, f('City', inp('city', { placeholder: 'Chiang Rai' })), f('Link', inp('url', { type: 'url', placeholder: 'https://' })))),
+        sec('When', row(2, f('Pick-up (time optional)', pair('start')), f('Return (time optional)', pair('end')))),
+        sec('Money',
+          row(2, f('Total cost', inp('cost', { type: 'number', min: 0, step: 'any' })), f('Currency', upper('currency', this.cur))),
+          row(2, f('Deposit', inp('deposit', { type: 'number', min: 0, step: 'any' })), f('Deposit type', inp('depositType', { placeholder: 'cash, passport, passport copy…' }))),
+          calc),
+        h('div', { class: 'rf-rows' },
+          more('Verdict and notes', () => [val('rating') && stars(+val('rating')), val('notes') && 'Notes added'].filter(Boolean).join(' · '),
+            f('Rating', sel('rating', ratingOptions(''))),
+            f('Notes', area('notes', 'One short line about the vehicle or the shop'))),
+          photo(), typeRow),
+      ];
+    } else {
+      body = [
+        sec(null, f('Title', inp('title', { placeholder: moving ? 'e.g. Bangkok to Chiang Mai' : T.label }))),
+        sec(moving ? 'Schedule' : 'When', row(2, f(moving ? 'Departure (time optional)' : 'Start (time optional)', pair('start')), f(moving ? 'Arrival (time optional)' : 'End (time optional)', pair('end')))),
+        sec('Booking', f('Booking code', inp('confirmation'))),
+        h('div', { class: 'rf-rows' }, priceNotes(), photo(), typeRow),
+      ];
+    }
+    const err = h('p', { class: 'hint err-text' });
+    const el = h('div', { class: 'form rform' }, body, err);
+    const values = () => Object.fromEntries(Object.entries(fields).map(([k, x]) => [k, String(x.value ?? '').trim()]));
+    const fill = (v) => {
+      for (const [k, x] of Object.entries(fields)) {
+        let nv = v[k] == null ? '' : String(v[k]);
+        if (x.type === 'date') nv = nv.slice(0, 10);
+        x.value = nv;
+      }
+      if (fields.vehicleType && !VEHICLE_TYPES[fields.vehicleType.value]) fields.vehicleType.value = 'scooter';
+      if (type === 'rental' && v.priceNote) {
+        err.before(h('div', { class: 'field' }, h('span', null, 'Earlier price note'), h('div', { class: 'readonly-note' }, v.priceNote)));
+      }
+      refresh();
+    };
+    refresh();
+    return { el, fields, values, fill, error: (m) => { err.textContent = m; } };
   }
 
   renderReservations() {
@@ -1133,143 +1164,91 @@ export class TripView {
       h('button', { class: 'icon-btn rd-edit', type: 'button', title: 'Edit booking', 'aria-label': 'Edit booking', onclick: () => this.editReservation(r.id) }, icon('edit', 18)));
   }
 
-  // Photo of a booking in the Edit modal: preview, "Change image" (upload), photo link, remove.
-  imageField(r, upd) {
-    const def = DEFAULT_IMAGES[r.type];
+  // Photo of a booking in the booking form: preview, "Change image" (upload), photo link, remove.
+  // The value lives in fields.image (buffered with the rest of the form).
+  imageField(type, id, fields, refresh) {
+    const def = DEFAULT_IMAGES[type];
+    const T = RES_TYPES[type] || RES_TYPES.other;
+    const state = (fields.image = { value: '' });
     const preview = h('div', { class: 'img-field-preview' });
-    const link = h('input', { type: 'url', value: r.image && !r.image.startsWith('data:') ? r.image : '', placeholder: 'or paste a photo link: https://…/photo.jpg' });
+    const link = h('input', { type: 'url', placeholder: 'or paste a photo link: https://…/photo.jpg' });
+    const note = h('small', { class: 'hint' });
+    const emoji = () => (type === 'rental' ? VEHICLE_TYPES[fields.vehicleType?.value]?.emoji || '🛵' : T.emoji);
     const show = () => {
-      const src = r.image || def;
+      const src = state.value || def;
       preview.replaceChildren(src
-        ? h('img', { src: imgSrc(src), alt: '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('span', { class: 'img-field-ph' }, (RES_TYPES[r.type] || RES_TYPES.other).emoji)) })
-        : h('span', { class: 'img-field-ph' }, r.type === 'rental' ? VEHICLE_TYPES[vehicleOf(r)].emoji : (RES_TYPES[r.type] || RES_TYPES.other).emoji));
-      remove.hidden = !r.image;
-      note.textContent = !r.image && def ? `Default ${RES_TYPES[r.type].label.toLowerCase()} image` : '';
+        ? h('img', { src: imgSrc(src), alt: '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('span', { class: 'img-field-ph' }, emoji())) })
+        : h('span', { class: 'img-field-ph' }, emoji()));
+      remove.hidden = !state.value;
+      if (document.activeElement !== link) link.value = state.value.startsWith('data:') ? '' : state.value;
+      note.textContent = !state.value && def ? `Default ${T.label.toLowerCase()} image` : '';
     };
-    const set = (v) => { upd({ image: v || undefined }, 'image', true); r.image = v || undefined; show(); };
-    const asDefault = def ? h('label', { class: 'check' }, h('input', { type: 'checkbox' }), `Use it for all ${RES_TYPES[r.type].plural.toLowerCase()} without their own image`) : null;
+    const set = (v) => { state.value = v || ''; show(); refresh(); };
+    const asDefault = def ? h('label', { class: 'check' }, h('input', { type: 'checkbox' }), `Use it for all ${T.plural.toLowerCase()} without their own image`) : null;
     const change = h('button', { class: 'btn small', type: 'button', onclick: async () => {
       let img;
       try { img = await pickImage(720); } catch { toast('This image could not be read.'); return; }
       if (!img) return;
       const forAll = asDefault?.querySelector('input').checked;
       if (!hasRemote()) {
-        if (forAll) toast('Connect GitHub (Settings) to change the default image. Saved for this booking only.', 5000);
+        if (forAll) toast('Connect GitHub (Settings) to change the default image. Used for this booking only.', 5000);
         set(img.dataUrl);
         return;
       }
-      const path = forAll ? def : `assets/uploads/${r.id}-${Date.now().toString(36)}.webp`;
+      const path = forAll ? def : `assets/uploads/${id}-${Date.now().toString(36)}.webp`;
       change.disabled = true;
       try {
-        await writeRemoteFile(path, img.base64, forAll ? `Default ${r.type} image` : `Image for ${r.title || r.id}`);
+        await writeRemoteFile(path, img.base64, forAll ? `Default ${type} image` : `Image for booking ${id}`);
         freshImages.set(path, img.dataUrl);
-        set(forAll ? undefined : path);
-        toast(forAll ? 'Default image saved. It shows everywhere in about a minute.' : 'Image saved.');
+        set(forAll ? '' : path);
+        toast(forAll ? 'Default image saved. It shows everywhere in about a minute.' : 'Image uploaded. Save the booking to keep it.');
       } catch (e) { toast(`Upload failed: ${e.message}`, 5000); }
       change.disabled = false;
     } }, icon('upload', 14), 'Change image');
-    const remove = h('button', { class: 'btn small ghost', type: 'button', onclick: () => { link.value = ''; set(undefined); } }, icon('trash', 14), 'Remove');
-    const note = h('small', { class: 'hint' });
+    const remove = h('button', { class: 'btn small ghost', type: 'button', onclick: () => set('') }, icon('trash', 14), 'Remove');
     link.addEventListener('change', () => { const v = link.value.trim(); if (v && !/^https?:\/\//i.test(v)) { toast('The link must start with https://'); return; } set(v); });
+    // fill() assigns state.value directly; redraw the preview when that happens.
+    Object.defineProperty(fields, 'image', { value: { get value() { return state.value; }, set value(v) { state.value = v || ''; show(); } }, enumerable: true, configurable: true });
     show();
     return h('div', { class: 'img-field' }, preview,
       h('div', { class: 'img-field-side' }, h('div', { class: 'gap' }, change, remove), asDefault, link, note));
   }
 
-  // Edit a booking in a modal. Changes apply as you type; the list re-renders on close.
-  editReservation(id) {
+  // Edit a booking in a modal; nothing changes until "Save changes".
+  editReservation(id, typeOverride = null, draft = null) {
     const r = this.trip.reservations.find((x) => x.id === id);
     if (!r) return;
-    let dlg = null, reopening = false;
-    const rebuild = () => { reopening = true; dlg?.close(); dlg?.remove(); this.editReservation(id); };
+    const type = typeOverride || (RES_TYPES[r.type] ? r.type : 'other');
+    let dlg = null;
+    const form = this.reservationForm(type, id, (t, v) => { dlg?.close(); dlg?.remove(); this.editReservation(id, t, v); });
+    form.fill(draft ? { ...draft, priceNote: draft.priceNote ?? r.priceNote } : r);
     dlg = openDialog({
-      title: `Edit: ${(RES_TYPES[r.type] || RES_TYPES.other).label.toLowerCase()}`,
+      title: `Edit ${(RES_TYPES[type] || RES_TYPES.other).label.toLowerCase()}`,
       wide: true,
-      body: this.reservationEditor(r, rebuild),
+      body: form.el,
       actions: [
-        { label: 'Delete', danger: true, onClick: () => {
+        { label: 'Delete', danger: true, left: true, onClick: () => {
           if (!confirm('Delete this booking?')) return false;
           this.open.delete(id);
           this.store.mutate((t) => { t.reservations = t.reservations.filter((y) => y.id !== id); });
           return true;
         } },
-        { label: 'Done', primary: true },
+        { label: 'Cancel' },
+        { label: 'Save changes', primary: true, onClick: () => {
+          const built = buildReservation(type, cleanReservation(form.values()), this.cur);
+          if (typeof built === 'string') { form.error(built); return false; }
+          const managed = [...Object.keys(form.fields), 'currency', 'title'];
+          this.store.mutate((t) => {
+            const x = t.reservations.find((y) => y.id === id);
+            if (!x) return;
+            for (const k of managed) delete x[k];
+            const { id: _id, ...rest } = built;
+            Object.assign(x, rest, { type });
+          });
+          return true;
+        } },
       ],
     });
-    dlg.addEventListener('close', () => { if (!reopening) this.renderContent(); });
-  }
-
-  reservationEditor(r, rebuild) {
-    const type = RES_TYPES[r.type] || RES_TYPES.other;
-    const upd = (patch, key, soft = true) => this.store.mutate((t) => { const x = t.reservations.find((y) => y.id === r.id); if (x) Object.assign(x, patch); }, { soft, coalesce: soft ? `${r.id}:${key}` : null });
-    const inp = (key, type2 = 'text', extra = {}) => h('input', {
-      type: type2, value: r[key] ?? '', ...extra,
-      oninput: (e) => upd({ [key]: type2 === 'number' ? (e.target.value === '' ? null : +e.target.value) : e.target.value }, key),
-    });
-    // Accommodation uses whole dates; everything else (flights, trains…) a date and time.
-    // Values may be stored either way ("2026-11-28" or "2026-11-28T14:00"), so adapt them to the input.
-    const dateOnly = r.type === 'hotel';
-    const whenInp = (key) => {
-      const v = r[key] || '';
-      return h('input', {
-        type: dateOnly ? 'date' : 'datetime-local',
-        value: dateOnly ? v.slice(0, 10) : (v.length === 10 ? `${v}T00:00` : v),
-        onchange: (e) => {
-          const nv = e.target.value;
-          if (nv && !(nv.slice(0, 4) >= '1950' && nv.slice(0, 4) <= '2150')) return;
-          upd({ [key]: nv }, key);
-        },
-      });
-    };
-    const f = (label, el) => h('label', { class: 'field' }, h('span', null, label), el);
-    const curInp = () => h('input', {
-      value: r.currency || '', maxlength: 3, placeholder: this.cur, style: { textTransform: 'uppercase' },
-      onchange: (e) => {
-        const v = e.target.value.trim().toUpperCase();
-        if (v && !validCurrency(v)) { toast('Invalid currency code (e.g. EUR, USD, THB).'); e.target.value = r.currency || ''; return; }
-        upd({ currency: v && v !== this.cur ? v : undefined }, 'currency');
-      },
-    });
-    const rental = r.type === 'rental';
-    const flight = r.type === 'flight';
-    const up = (key) => h('input', { value: r[key] || '', maxlength: 3, placeholder: 'OTP', style: { textTransform: 'uppercase' }, oninput: (e) => upd({ [key]: e.target.value.toUpperCase() }, key) });
-    const stay = r.type === 'hotel';
-    return h('div', { class: 'editor res-editor' },
-        h('div', { class: 'row2' },
-          f('Type', h('select', { onchange: (e) => { upd({ type: e.target.value }, 'type', false); rebuild(); } },
-            Object.entries(RES_TYPES).map(([k, v]) => h('option', { value: k, selected: k === r.type }, v.label)))),
-          f('Title', inp('title', 'text', { placeholder: type.label }))),
-        !flight && this.imageField(r, upd),
-        rental && [
-          groupTitle('What & where'),
-          h('div', { class: 'row3' },
-            f('Vehicle type', h('select', { onchange: (e) => upd({ vehicleType: e.target.value }, 'vehicleType', true) }, vehicleOptions(vehicleOf(r)))),
-            f('Vehicle', inp('vehicle', 'text', { placeholder: 'Honda Click 160' })),
-            f('Company', inp('company', 'text', { placeholder: 'Nice Rental' }))),
-          h('div', { class: 'row2' }, f('City', inp('city', 'text', { placeholder: 'Chiang Rai' })), f('Link', inp('url', 'url', { placeholder: 'https://' }))),
-          groupTitle('When'),
-          h('div', { class: 'row2' },
-            f('Pick-up (time optional)', dateTimeInput(r.start, (v) => upd({ start: v }, 'start', false)).el),
-            f('Return (time optional)', dateTimeInput(r.end, (v) => upd({ end: v }, 'end', false)).el)),
-          groupTitle('Money'),
-          h('div', { class: 'row2' }, f('Total cost', inp('cost', 'number', { min: 0, step: 'any' })), f('Currency', curInp())),
-          h('div', { class: 'row2' }, f('Deposit', inp('deposit', 'number', { min: 0, step: 'any' })), f('Deposit type', inp('depositType', 'text', { placeholder: 'cash, passport, passport copy…' }))),
-          r.priceNote && h('div', { class: 'field' }, h('span', null, 'Earlier price note'), h('div', { class: 'readonly-note' }, r.priceNote)),
-          groupTitle('Verdict'),
-          f('Rating', h('select', { onchange: (e) => upd({ rating: e.target.value ? +e.target.value : undefined }, 'rating') }, ratingOptions(r.rating)))],
-        flight && [
-          h('div', { class: 'row3' }, f('Flight', inp('flightNumber', 'text', { placeholder: 'TK 1040' })), f('From (IATA)', up('from')), f('To (IATA)', up('to'))),
-          h('div', { class: 'row3' }, f('Airline', inp('airline', 'text', { placeholder: 'Turkish Airlines' })), f('Aircraft', inp('aircraft', 'text', { placeholder: 'Airbus A330' })), f('Aircraft code (ICAO)', inp('aircraftCode', 'text', { placeholder: 'A333' }))),
-          h('div', { class: 'row2' }, f('Seats', inp('seat', 'text', { placeholder: '11A, 11B' })), f('Duration (min)', inp('durationMin', 'number', { min: 0 })))],
-        !rental && [
-          h('div', { class: 'row2' }, f(dateOnly ? 'Check-in' : 'Start', whenInp('start')), f(dateOnly ? 'Check-out' : 'End', whenInp('end'))),
-          h('div', { class: 'row3' }, f('Booking code', inp('confirmation')), f('Cost', inp('cost', 'number', { min: 0, step: 'any' })), f('Currency', curInp())),
-          f('Price note', inp('priceNote', 'text', { placeholder: 'e.g. for 2 people, includes the connecting flight' })),
-          f('Link', inp('url', 'url', { placeholder: 'https://' }))],
-        stay && f('Platform', inp('platform', 'text', { list: 'res-platforms-edit', placeholder: 'Booking.com, Agoda…' })),
-        stay && h('datalist', { id: 'res-platforms-edit' }, PLATFORMS.map((x) => h('option', { value: x }))),
-        stay && f('Room', inp('room', 'text', { placeholder: 'e.g. Capsule cabin, 1 double bed' })),
-        f('Notes', h('textarea', { rows: 2, value: r.notes || '', oninput: (e) => { autosize(e.target); upd({ notes: e.target.value }, 'notes'); } })));
   }
 
   // ---------------- Itinerary ----------------

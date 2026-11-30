@@ -910,8 +910,6 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .scard-emoji { width: 100%; height: 100%; display: grid; place-items: center; font-size: 44px; line-height: 1; background: var(--panel); }
 
 /* Form groups (rental form) and the date + optional time pair */
-.form-group-title { font-size: 13px; font-weight: 500; color: var(--text); border-top: 1px solid var(--border); margin-top: 2px; padding-top: 10px; }
-.form-group-title:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
 .dt-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 132px); gap: 6px; }
 .dt-pair input { width: 100%; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 8px 10px; min-height: 38px; }
 .readonly-note { color: var(--muted); font-size: 14px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; }
@@ -957,3 +955,25 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 /* Flight cards: airline logo next to the flight number, logo as the tile fallback */
 .scard-airline { width: 16px; height: 16px; object-fit: contain; border-radius: 3px; align-self: center; }
 .scard .scard-img .scard-logo { width: 44px; height: 44px; padding: 0; object-fit: contain; border-radius: 8px; }
+
+/* ---------- Booking form (Add / Edit) ---------- */
+.dialog-actions .btn.left { margin-right: auto; }
+.rform { gap: 0; }
+.rform .field > span { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--muted); }
+.rform .row2, .rform .row3 { margin: 0; }
+.rf-sec { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; border-top: 1px solid var(--border); }
+.rf-sec:first-child { border-top: 0; padding-top: 4px; }
+.rf-sec h3 { margin: 0; font-size: 16px; font-weight: 500; }
+.rf-rows { border-top: 1px solid var(--border); }
+.rf-more { border-bottom: 1px solid var(--border); }
+.rf-more > summary {
+  list-style: none; display: flex; align-items: center; gap: 12px; padding: 13px 2px; cursor: pointer; user-select: none;
+}
+.rf-more > summary::-webkit-details-marker { display: none; }
+.rf-more-title { font-size: 15px; font-weight: 500; flex: none; }
+.rf-sum { flex: 1; min-width: 0; font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-chev { display: grid; place-items: center; color: var(--muted); transition: transform .15s; }
+.rf-more[open] .rf-chev { transform: rotate(90deg); }
+.rf-more-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 16px; }
+.rform .err-text:empty { display: none; }
+.rform .err-text { margin: 12px 0 0; }
