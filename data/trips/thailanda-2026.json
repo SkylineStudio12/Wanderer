@@ -153,17 +153,6 @@
       "kind": "temple"
     },
     {
-      "id": "p_wat_chiang_man",
-      "type": "place",
-      "name": "Wat Chiang Man",
-      "lat": 18.79356,
-      "lng": 98.98938,
-      "address": "Chiang Mai, Thailanda",
-      "notes": "Old City; visited (exact date unknown)",
-      "category": "activities",
-      "kind": "temple"
-    },
-    {
       "id": "p_wat_inthakhin_sadue_muang",
       "type": "place",
       "name": "Wat Inthakhin Sadue Muang",
@@ -1108,7 +1097,19 @@
     {
       "date": "2026-12-04",
       "subtitle": "",
-      "items": []
+      "items": [
+        {
+          "id": "p_wat_chiang_man",
+          "type": "place",
+          "name": "Wat Chiang Man",
+          "lat": 18.79356,
+          "lng": 98.98938,
+          "address": "Chiang Mai, Thailanda",
+          "notes": "Old City; visited (exact date unknown)",
+          "category": "activities",
+          "kind": "temple"
+        }
+      ]
     },
     {
       "date": "2026-12-05",
