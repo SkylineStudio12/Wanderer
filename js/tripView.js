@@ -3,7 +3,7 @@ import {
   h, icon, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
   hasLL, uid, autosize, toast, LOGO_SVG,
 } from './utils.js';
-import { DAY_COLORS, IDEA_COLOR, CATEGORIES, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
+import { DAY_COLORS, IDEA_COLOR, CATEGORIES, CATEGORY_ICONS, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode } from './ui.js';
@@ -29,6 +29,7 @@ export class TripView {
     this.open = new Set();
     this.collapsed = new Set();
     this.resFilter = 'all';
+    this.placeFilter = 'all';
     this.sidebarHidden = localStorage.getItem('hoinar:sidebar') === 'hidden';
     this.compare = new CompareView(this);
     this.build();
@@ -291,10 +292,25 @@ export class TripView {
       this.section('sec-res', 'Rezervări', this.renderReservations(), {
         actions: h('button', { class: 'btn small', onclick: (e) => this.addReservationMenu(e.currentTarget) }, icon('plus', 16), 'Adaugă'),
       }),
-      this.section('sec-places', 'Locuri de vizitat', h('div', null,
-        h('p', { class: 'hint' }, 'Idei încă neprogramate. Trage-le într-o zi din itinerar.'),
-        this.renderList('places', t.places, IDEA_COLOR, false),
-        this.addRow('places'))));
+      this.section('sec-places', 'Locuri de vizitat', this.renderPlaces()));
+  }
+
+  renderPlaces() {
+    const t = this.trip;
+    const PLACE_TYPES = {
+      ...Object.fromEntries(Object.entries(CATEGORIES).map(([k, label]) => [k, { label, icon: CATEGORY_ICONS[k] }])),
+      none: { label: 'Fără categorie', icon: 'pin' },
+    };
+    const { bar, shown } = this.typeFilters({
+      state: 'placeFilter', items: t.places,
+      typeOf: (x) => (x.type === 'note' ? 'note' : CATEGORIES[x.category] ? x.category : 'none'),
+      types: PLACE_TYPES, allIcon: 'list', allLabel: 'Toate', ariaLabel: 'Filtrează locurile',
+    });
+    return h('div', null,
+      h('p', { class: 'hint' }, 'Idei încă neprogramate. Trage-le într-o zi din itinerar.'),
+      bar,
+      this.renderList('places', shown, IDEA_COLOR, false),
+      this.addRow('places'));
   }
 
   // ---------------- Reservations ----------------
@@ -313,23 +329,27 @@ export class TripView {
     const t = this.trip;
     if (!t.reservations.length) return h('p', { class: 'hint' }, 'Zboruri, cazări, mașini închiriate, bilete. Adaugă-le ca să le ai la îndemână și în buget.');
     const sorted = [...t.reservations].sort((a, b) => (a.start || '9').localeCompare(b.start || '9'));
-    const typeOf = (r) => (RES_TYPES[r.type] ? r.type : 'other');
-    const present = Object.keys(RES_TYPES).filter((k) => sorted.some((r) => typeOf(r) === k));
-    if (this.resFilter !== 'all' && !present.includes(this.resFilter)) this.resFilter = 'all';
-    const setFilter = (k) => {
-      this.resFilter = k;
-      this.renderContent();
-    };
-    const btn = (k, ic, label, n) => h('button', {
-      class: `res-filter${this.resFilter === k ? ' on' : ''}`, title: `${label} (${n})`, 'aria-label': `${label} (${n})`,
-      'aria-pressed': String(this.resFilter === k), onclick: () => setFilter(k),
-    }, icon(ic, 18));
-    const shown = this.resFilter === 'all' ? sorted : sorted.filter((r) => typeOf(r) === this.resFilter);
-    return h('div', null,
-      present.length > 1 && h('div', { class: 'res-filters', role: 'toolbar', 'aria-label': 'Filtrează rezervările' },
-        btn('all', 'calendar', 'Toate, în ordine cronologică', sorted.length),
-        present.map((k) => btn(k, RES_TYPES[k].icon, RES_TYPES[k].label, sorted.filter((r) => typeOf(r) === k).length))),
+    const { bar, shown } = this.typeFilters({
+      state: 'resFilter', items: sorted, typeOf: (r) => (RES_TYPES[r.type] ? r.type : 'other'),
+      types: RES_TYPES, allIcon: 'calendar', allLabel: 'Toate, în ordine cronologică', ariaLabel: 'Filtrează rezervările',
+    });
+    return h('div', null, bar,
       h('div', { class: 'res-list' }, shown.map((r) => this.renderReservation(r))));
+  }
+
+  // Icon-only filter buttons: "all" plus one per type that is present.
+  typeFilters({ state, items, typeOf, types, allIcon, allLabel, ariaLabel }) {
+    const present = Object.keys(types).filter((k) => items.some((x) => typeOf(x) === k));
+    if (this[state] !== 'all' && !present.includes(this[state])) this[state] = 'all';
+    const btn = (k, ic, label, n) => h('button', {
+      class: `res-filter${this[state] === k ? ' on' : ''}`, title: `${label} (${n})`, 'aria-label': `${label} (${n})`,
+      'aria-pressed': String(this[state] === k), onclick: () => { this[state] = k; this.renderContent(); },
+    }, icon(ic, 18));
+    const shown = this[state] === 'all' ? items : items.filter((x) => typeOf(x) === this[state]);
+    const bar = items.length > 1 && h('div', { class: 'res-filters', role: 'toolbar', 'aria-label': ariaLabel },
+      btn('all', allIcon, allLabel, items.length),
+      present.map((k) => btn(k, types[k].icon, types[k].label, items.filter((x) => typeOf(x) === k).length)));
+    return { bar, shown };
   }
 
   renderReservation(r) {
@@ -662,15 +682,21 @@ export class TripView {
       fallbackTolerance: 4,
       ghostClass: 'ghost',
       chosenClass: 'chosen',
+      // Uses ids and the dropped item's visible neighbours, so it also works when a list is filtered.
       onEnd: (evt) => {
         const from = evt.from.dataset.list, to = evt.to.dataset.list;
-        const oi = evt.oldDraggableIndex, ni = evt.newDraggableIndex;
-        if (from === to && oi === ni) return;
+        if (from === to && evt.oldIndex === evt.newIndex) return;
+        const sib = (el, dir) => { let n = el[dir]; while (n && !n.classList?.contains('item')) n = n[dir]; return n?.dataset.id; };
+        const id = evt.item.dataset.id, nextId = sib(evt.item, 'nextElementSibling'), prevId = sib(evt.item, 'previousElementSibling');
         this.store.mutate((t) => {
-          const a = listById(t, from), b = listById(t, to);
-          const [x] = a.splice(oi, 1);
+          const f = findItem(t, id);
+          if (!f) return;
+          const [x] = f.list.splice(f.index, 1);
           if (from !== to) delete x.travelMode;
-          b.splice(ni, 0, x);
+          const b = listById(t, to);
+          let i = nextId ? b.findIndex((y) => y.id === nextId) : -1;
+          if (i < 0 && prevId) { const p = b.findIndex((y) => y.id === prevId); i = p < 0 ? -1 : p + 1; }
+          if (i < 0) b.push(x); else b.splice(i, 0, x);
         });
       },
     }));

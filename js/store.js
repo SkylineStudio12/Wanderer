@@ -8,6 +8,11 @@ export const CATEGORIES = {
   activities: 'Activități', shopping: 'Cumpărături', other: 'Altele',
 };
 
+// Icons for place categories (filters in "Locuri de vizitat").
+export const CATEGORY_ICONS = {
+  food: 'food', transport: 'bus', lodging: 'bed', activities: 'ticket', shopping: 'bag', other: 'tag',
+};
+
 export const RES_TYPES = {
   flight: { label: 'Zbor', icon: 'plane', cat: 'transport' },
   hotel: { label: 'Cazare', icon: 'bed', cat: 'lodging' },
