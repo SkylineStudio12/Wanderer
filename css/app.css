@@ -1003,14 +1003,25 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .move-label small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .move-here { color: var(--muted); font-size: 12.5px; flex: none; }
 
-/* Connecting flights: legs in the expanded card */
-.flight-legs { flex-direction: column; align-items: stretch; gap: 14px; }
-.legs { display: flex; flex-direction: column; gap: 8px; }
-.leg { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
-.leg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.leg-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 500; }
-.leg-route { font-weight: 400; color: var(--muted); }
-.leg-meta { font-size: 13.5px; color: var(--muted); }
-.leg-notes { font-size: 13.5px; white-space: pre-wrap; }
-.leg .rd-edit { width: 32px; height: 32px; }
-.leg-connection { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); padding: 0 12px; }
+/* Expanded flight card: legs on a timeline */
+.flight-details { flex-direction: column; align-items: stretch; gap: 0; padding-top: 16px; }
+.timeline { display: flex; flex-direction: column; }
+.tl-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 0 12px; align-items: start; position: relative; padding-bottom: 14px; }
+.tl-row:last-child { padding-bottom: 6px; }
+/* the line joining the marks */
+.timeline.multi .tl-row:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 14px; bottom: -6px; width: 2px; background: var(--border); }
+.tl-mark { position: relative; z-index: 1; display: grid; place-items: center; height: 22px; color: var(--muted); background: var(--bg); }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.tl-stop { padding-bottom: 14px; }
+.tl-stop .tl-body { color: var(--muted); font-size: 14px; line-height: 22px; }
+.tl-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tl-title { font-size: 15px; font-weight: 500; line-height: 22px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.tl-num { font-weight: 400; color: var(--muted); font-size: 14px; }
+.tl-when { font-size: 14px; }
+.tl-meta { font-size: 13.5px; color: var(--muted); }
+.tl-row .rd-edit { width: 34px; height: 34px; }
+.fd-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; font-size: 14px; }
+.fd-code { display: flex; align-items: center; gap: 10px; }
+.fd-code-val { letter-spacing: .04em; }
+.fd-extra { color: var(--muted); display: flex; align-items: center; gap: 12px; }
+.fd-extra a { display: inline-flex; align-items: center; gap: 4px; color: var(--link); }

@@ -1134,6 +1134,50 @@ export class TripView {
     return out;
   }
 
+  // Expanded flight card: the legs on a timeline (route, times, aircraft, seats, each with
+  // its own Edit button), connections between them, and the booking code at the bottom.
+  flightDetails(legs) {
+    const cityOf = (c) => airport(c)?.city || c || '?';
+    const place = (c) => (airport(c)?.city ? `${airport(c).city} (${c})` : c || '?');
+    const numberOf = (r) => r.flightNumber || (r.title || '').match(/^[A-Z0-9]{2}\s?\d{1,4}/)?.[0] || '';
+    const time = (x) => (x && x.length > 10 ? x.slice(11, 16) : '');
+    const day = (x) => (x ? `${+x.slice(8, 10)} ${MON[+x.slice(5, 7) - 1]}` : '');
+    const mins = (x) => (x && x.length > 10 ? Date.parse(`${x}:00Z`) / 60000 : NaN);
+    const when = (l) => {
+      if (!l.start) return '';
+      const sameDay = !l.end || l.end.slice(0, 10) === l.start.slice(0, 10);
+      const t1 = time(l.start), t2 = time(l.end);
+      if (sameDay) return `${day(l.start)} · ${[t1, t2].filter(Boolean).join(' → ')}`.replace(/ · $/, '');
+      return `${day(l.start)}${t1 ? `, ${t1}` : ''} → ${day(l.end)}${t2 ? `, ${t2}` : ''}`;
+    };
+    const code = legs[0].confirmation;
+    const notes = [...new Set(legs.map((l) => l.priceNote).filter(Boolean))].join(' · ');
+    const link = legs.find((l) => l.url)?.url;
+    const items = [];
+    legs.forEach((l, i) => {
+      const R = flightRoute(l), d = durationMin(l);
+      if (i > 0) {
+        const lay = mins(l.start) - mins(legs[i - 1].end);
+        items.push(h('div', { class: 'tl-row tl-stop' },
+          h('span', { class: 'tl-mark' }, icon('clock', 16)),
+          h('div', { class: 'tl-body' }, `${lay >= 0 ? `${fmtDuration(lay * 60)} layover` : 'Layover'} in ${place(R.from)}`)));
+      }
+      items.push(h('div', { class: 'tl-row' },
+        h('span', { class: 'tl-mark' }, h('span', { class: 'tl-dot' })),
+        h('div', { class: 'tl-body' },
+          h('div', { class: 'tl-title' }, `${place(R.from)} → ${place(R.to)}`, numberOf(l) && h('span', { class: 'tl-num' }, numberOf(l))),
+          h('div', { class: 'tl-when' }, [when(l), d && fmtDuration(d * 60)].filter(Boolean).join(' · ')),
+          [l.aircraft, l.cabin, l.seat && `Seats ${l.seat}`].some(Boolean) && h('div', { class: 'tl-meta' }, [l.aircraft, l.cabin, l.seat && `Seats ${l.seat}`].filter(Boolean).join(' · '))),
+        h('button', { class: 'icon-btn rd-edit', type: 'button', title: `Edit ${numberOf(l) || 'flight'}`, 'aria-label': `Edit ${numberOf(l) || 'flight'}`, onclick: () => this.editReservation(l.id) }, icon('edit', 16))));
+    });
+    return h('div', { class: 'res-details flight-details', onclick: (e) => e.stopPropagation() },
+      h('div', { class: `timeline${legs.length > 1 ? ' multi' : ''}` }, items),
+      (code || notes || link) && h('div', { class: 'fd-foot' },
+        code && h('div', { class: 'fd-code' }, h('span', { class: 'rd-label' }, 'Booking code'), h('span', { class: 'fd-code-val' }, code),
+          h('button', { class: 'icon-btn rd-copy', type: 'button', title: 'Copy', 'aria-label': 'Copy', onclick: () => copyText(code, 'Copied.') }, icon('copy', 15))),
+        h('div', { class: 'fd-extra' }, notes, link && h('a', { href: link, target: '_blank', rel: 'noopener' }, 'Booking', icon('external', 13)))));
+  }
+
   // One card for connecting flights: the whole journey, one total price; the legs and
   // connections are listed when expanded, each leg with its own Edit button.
   renderFlightGroup(legs) {
@@ -1171,26 +1215,7 @@ export class TripView {
     const logo = logoUrl(airlineCode(first));
     const ph = () => h('div', { class: 'scard-emoji', 'aria-hidden': 'true' }, logo ? h('img', { src: logo, alt: '', class: 'scard-logo' }) : '✈️');
 
-    const details = isOpen && h('div', { class: 'res-details flight-legs', onclick: (e) => e.stopPropagation() },
-      h('div', { class: 'legs' }, legs.map((l, i) => {
-        const R = flightRoute(l), d = durationMin(l);
-        const lg = logoUrl(airlineCode(l));
-        return [
-          i > 0 && h('div', { class: 'leg-connection' }, icon('clock', 14),
-            layovers[i - 1] >= 0 ? `${fmtDuration(layovers[i - 1] * 60)} connection in ${cityOf(R.from)}` : `Connection in ${cityOf(R.from)}`),
-          h('div', { class: 'leg' },
-            h('div', { class: 'leg-main' },
-              h('div', { class: 'leg-title' }, lg && h('img', { src: lg, alt: '', class: 'scard-airline' }), numberOf(l),
-                h('span', { class: 'leg-route' }, `${place(R.from, airport(R.from))} → ${place(R.to, airport(R.to))}`)),
-              h('div', { class: 'leg-meta' }, [l.start && fmtDateTime(l.start), time(l.end) && `arrives ${time(l.end)}`, d && fmtDuration(d * 60), l.seat && `Seats ${l.seat}`, l.cabin].filter(Boolean).join(' · ')),
-              l.notes && h('div', { class: 'leg-notes' }, l.notes)),
-            h('button', { class: 'icon-btn rd-edit', type: 'button', title: `Edit ${numberOf(l)}`, 'aria-label': `Edit ${numberOf(l)}`, onclick: () => this.editReservation(l.id) }, icon('edit', 16))),
-        ];
-      })),
-      h('div', { class: 'rd-grid' },
-        h('div', { class: 'rd-label' }, 'Booking code'),
-        h('div', { class: 'rd-value' }, first.confirmation, h('button', { class: 'icon-btn rd-copy', type: 'button', title: 'Copy', 'aria-label': 'Copy', onclick: () => copyText(first.confirmation, 'Copied.') }, icon('copy', 15))),
-        legs.map((l) => l.priceNote).filter(Boolean).length > 0 && [h('div', { class: 'rd-label' }, 'Price note'), h('div', { class: 'rd-value' }, legs.map((l) => l.priceNote).filter(Boolean).join(' · '))]));
+    const details = isOpen && this.flightDetails(legs);
 
     return h('div', { class: `res is-card is-flight${isOpen ? ' open' : ''}` },
       h('div', { class: `scard is-vehicle is-transit${isOpen ? ' open' : ''}`, onclick: toggle },
@@ -1215,7 +1240,7 @@ export class TripView {
       else { this.open.add(r.id); if (flight) this.focusFlight = r.id; }
       this.renderContent();
     };
-    const details = isOpen ? this.resDetails(r) : null;
+    const details = isOpen ? (flight ? this.flightDetails([r]) : this.resDetails(r)) : null;
     const opts = { toggle, open: isOpen, details };
     return h('div', { class: `res is-card${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}` },
       flight && this.flightCard(r, opts),
