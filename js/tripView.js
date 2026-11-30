@@ -6,6 +6,7 @@ import {
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { findAreas } from './areas.js';
+import { parseGoogleList, placeKey, sameEnough } from './gmaps.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
@@ -175,6 +176,7 @@ function platformField(input) {
 function cleanPlace(x) {
   if (!x || typeof x !== 'object' || !String(x.name || '').trim()) return null;
   const p = { name: String(x.name).trim() };
+  if (typeof x.id === 'string' && /^[\w-]{1,40}$/.test(x.id)) p.id = x.id;
   const num = (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.')));
   const lat = num(x.lat), lng = num(x.lng);
   if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng)) { p.lat = +lat.toFixed(6); p.lng = +lng.toFixed(6); }
@@ -1038,7 +1040,10 @@ export class TripView {
     const seg = (k, label) => h('button', { type: 'button', class: `seg-btn${this.placesView === k ? ' on' : ''}`, 'aria-pressed': String(this.placesView === k),
       onclick: () => { this.placesView = k; try { localStorage.setItem('wanderer:placesView', k); } catch { /* private mode */ } this.renderContent(); } }, label);
     const areasMode = this.placesView === 'areas';
+    const noPin = places.filter((x) => !hasLL(x));
     return h('div', null,
+      noPin.length > 0 && h('p', { class: 'hint fix-hint' }, `${noPin.length} ${noPin.length === 1 ? 'place has' : 'places have'} no location on the map. `,
+        h('button', { type: 'button', class: 'link-btn', onclick: () => this.copyPlacesFixPrompt(noPin) }, icon('crosshair', 14), 'Copy prompt to fix locations')),
       h('div', { class: 'places-head' },
         h('p', { class: 'hint' }, areasMode ? 'Places grouped by where they are. Use the areas to choose where to stay.' : 'Ideas not scheduled yet. Drag them onto a day of the itinerary.'),
         places.length > 1 && h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, seg('list', 'List'), seg('areas', 'Areas'))),
@@ -1916,7 +1921,7 @@ export class TripView {
     const touched = new Set();
 
     // "From Claude (JSON)": one or more places from another conversation.
-    let mode = 'manual', tabs = null, readPlaces = null;
+    let mode = 'manual', tabs = null, readPlaces = null, readGoogle = null;
     const jerr = h('p', { class: 'hint err-text' });
     if (adding && withClaude) {
       const ta = h('textarea', { class: 'import-text', rows: 9, placeholder: 'Paste Claude’s reply here (the JSON block)…' });
@@ -1932,8 +1937,11 @@ export class TripView {
           if (data && !Array.isArray(data)) data = Array.isArray(data.places) ? data.places : [data];
           const items = data.map(cleanPlace).filter(Boolean);
           if (!items.length) throw new Error('The JSON contains no places with a name.');
-          jlist.replaceChildren(...items.map((x) => h('li', { class: 'add' }, h('strong', null, '+'), ' ', `${KINDS[x.kind].emoji} ${x.name}`,
-            h('span', { class: 'muted' }, hasLL(x) ? ' · on the map' : x.address ? ' · placed from the address' : ' · no location'))));
+          jlist.replaceChildren(...items.map((x) => {
+            const old = x.id && findItem(t0, x.id);
+            return h('li', { class: old ? 'upd' : 'add' }, h('strong', null, old ? '~' : '+'), ' ', `${KINDS[x.kind].emoji} ${x.name}`,
+              h('span', { class: 'muted' }, old ? (hasLL(x) ? ' · new location' : ' · update') : hasLL(x) ? ' · on the map' : x.address ? ' · placed from the address' : ' · no location'));
+          }));
           jlist.hidden = false;
           return { items, to: jtarget.value };
         } catch (e) { jerr.textContent = e.message; return null; }
@@ -1945,9 +1953,46 @@ export class TripView {
           h('button', { type: 'button', class: 'btn small', onclick: () => copyText(placesPrompt(t0), 'Instructions copied. Paste them into a conversation with Claude.') }, icon('copy', 14), 'Copy instructions for Claude'),
           h('button', { type: 'button', class: 'btn small', onclick: async () => { try { ta.value = await navigator.clipboard.readText(); readPlaces(); } catch { toast('The browser does not allow reading the clipboard; paste with Ctrl+V.'); } } }, icon('download', 14), 'Paste from clipboard')),
         ta, h('label', { class: 'field plain-label' }, h('span', null, 'Add to'), jtarget), jlist, jerr);
+      // "Google Maps list": the CSV of a saved list from Google Takeout.
+      let gm = [];
+      const gskip = new Set();
+      const glist = h('ul', { class: 'import-plan', hidden: true });
+      const gerr = h('p', { class: 'hint err-text' });
+      const gtarget = jtarget.cloneNode(true);
+      const known = [...t0.places, ...t0.days.flatMap((d) => d.items)].filter((x) => x.type !== 'note');
+      // Same Google place: skipped. Same name only: listed, marked (two "Wat Pho" can be 700 km apart).
+      const isKnown = (x) => !!x.placeKey && known.some((k) => placeKey(k.gmapsUrl) === x.placeKey);
+      const sameName = (x) => known.some((k) => foldText(k.name) === foldText(x.name));
+      const showList = () => {
+        const fresh = gm.filter((x) => !x.known);
+        glist.replaceChildren(
+          ...fresh.map((x) => { const li = h('li', { class: 'add plan-row' },
+            h('span', { class: 'plan-text' }, h('strong', null, '+'), ' ', `${KINDS[x.kind].emoji} ${x.name}`, x.notes ? h('span', { class: 'muted' }, ` · ${x.notes}`) : null,
+              sameName(x) ? h('span', { class: 'warn-text' }, ' · you already have a place with this name') : null),
+            h('button', { type: 'button', class: 'icon-btn plan-x', title: 'Leave out', onclick: () => { gskip.add(x); li.remove(); count(); } }, icon('x', 16))); return li; }),
+          gm.some((x) => x.known) && h('li', { class: 'muted' }, `Already in your places, skipped: ${gm.filter((x) => x.known).map((x) => x.name).join(', ')}`));
+        glist.hidden = !gm.length;
+        count();
+      };
+      const count = () => { gerr.textContent = gm.length ? `${gm.filter((x) => !x.known && !gskip.has(x)).length} new places. Their positions are looked up by name after adding (about one per second).` : ''; gerr.className = 'hint'; };
+      const readCsv = (text) => {
+        gskip.clear();
+        try {
+          gm = parseGoogleList(text).map((x) => ({ ...x, kind: guessKind({ name: x.name }), known: false }));
+          gm.forEach((x) => { x.known = isKnown(x); });
+          if (!gm.length) throw new Error('No places found in this file.');
+          showList();
+        } catch (e) { gm = []; glist.hidden = true; gerr.className = 'hint err-text'; gerr.textContent = e.message; }
+      };
+      const file = h('input', { type: 'file', accept: '.csv,text/csv', onchange: async (e) => { const f = e.target.files[0]; if (f) readCsv(await f.text()); } });
+      const gpanel = h('div', { class: 'form' },
+        h('p', { class: 'hint' }, 'Export your saved lists with Google Takeout (takeout.google.com → only “Saved”), unzip, and pick a list’s CSV file here.'),
+        file, glist, h('label', { class: 'field plain-label' }, h('span', null, 'Add to'), gtarget), gerr);
+      readGoogle = () => ({ items: gm.filter((x) => !x.known && !gskip.has(x)).map(({ known, placeKey: _k, ...x }) => x), to: gtarget.value });
       tabs = modeTabs([
         { key: 'manual', label: 'Manual', icon: 'edit', el: body },
         { key: 'json', label: 'From Claude (JSON)', icon: 'copy', el: json },
+        { key: 'gmaps', label: 'Google Maps list', icon: 'map', el: gpanel },
       ], (k) => { mode = k; });
     }
     body.addEventListener('input', (e) => { for (const [k, x] of Object.entries(fields)) if (x === e.target) touched.add(k); });
@@ -1959,11 +2004,17 @@ export class TripView {
         !adding && { label: 'Delete', danger: true, left: true, onClick: () => { if (!confirm('Delete this place?')) return false; this.removeItem(id); return true; } },
         { label: 'Cancel' },
         { label: adding ? 'Add' : 'Save changes', primary: true, onClick: () => {
+          if (mode === 'gmaps') {
+            const r = readGoogle();
+            if (!r.items.length) { toast('Pick a Google Maps list (CSV) first.'); return false; }
+            this.addPlaces(r.items, r.to);
+            return true;
+          }
           if (mode === 'json') {
             const r = readPlaces();
             if (!r) { jerr.textContent ||= 'Paste the JSON from Claude first.'; return false; }
             // One place: fill the form so it can be checked before adding.
-            if (r.items.length === 1) {
+            if (r.items.length === 1 && !(r.items[0].id && findItem(t0, r.items[0].id))) {
               const x = r.items[0];
               if (hasLL(x)) { it.lat = x.lat; it.lng = x.lng; }
               for (const [k, el] of Object.entries(fields)) if (x[k] != null) el.value = x[k];
@@ -2024,14 +2075,47 @@ export class TripView {
   }
 
   // Several places at once (from Claude). Those with only an address are looked up one by one.
+  // Several places at once (from Claude, or a Google Maps list). An item whose id is already a
+  // place updates it (e.g. coordinates from "fix locations"); the others are added. Places without
+  // coordinates are looked up, one per second: by address, else by name (kept only if it matches).
   async addPlaces(items, to) {
-    const made = items.map((x) => ({ id: uid(), type: 'place', ...x }));
-    this.store.mutate((t) => listById(t, to).push(...made));
-    toast(`${made.length} places added to ${to === 'places' ? '“To visit”' : fmtLong(to)}.`);
-    for (const x of made.filter((y) => !hasLL(y) && y.address)) {
-      await this.placeFromAddress(x.id, x.address);
+    const exists = (x) => x.id && findItem(this.trip, x.id);
+    const upd = items.filter(exists), add = items.filter((x) => !exists(x));
+    const made = add.map((x) => ({ type: 'place', ...x, id: uid() }));
+    this.store.mutate((t) => {
+      listById(t, to).push(...made);
+      for (const x of upd) {
+        const f = findItem(t, x.id);
+        for (const [k, v] of Object.entries(x)) if (k !== 'id' && k !== 'name' && v != null && v !== '') f.item[k] = v;
+      }
+    });
+    toast([made.length && `${made.length} places added to ${to === 'places' ? '“To visit”' : fmtLong(to)}`, upd.length && `${upd.length} updated`].filter(Boolean).join(', ') + '.');
+    const R = this.tripRegion();
+    const box = R ? [R.w - 2, R.n + 2, R.e + 2, R.s - 2] : null;
+    let found = 0, tried = 0;
+    for (const x of made.filter((y) => !hasLL(y))) {
+      if (x.address) { await this.placeFromAddress(x.id, x.address); await new Promise((r) => setTimeout(r, 1100)); continue; }
+      tried++;
+      const hit = (await geocode(x.name, box, { bounded: !!box }).catch(() => [])).find((g) => sameEnough(x.name, g.address));
       await new Promise((r) => setTimeout(r, 1100)); // the geocoder allows one request per second
+      if (hit) { found++; this.store.mutate((t) => { const f = findItem(t, x.id); if (f) { f.item.lat = +hit.lat.toFixed(5); f.item.lng = +hit.lng.toFixed(5); if (!f.item.address) f.item.address = hit.address.split(',').slice(1, 4).join(',').trim(); } }, { soft: true }); }
     }
+    if (tried) toast(`Found ${found} of ${tried} on the map. For the rest: “Copy prompt to fix locations” in To visit.`, 7000);
+  }
+
+  // Places in "To visit" without a pin: a prompt for Claude/GPT that returns their coordinates.
+  copyPlacesFixPrompt(list) {
+    const rows = list.map((x) => Object.fromEntries(Object.entries({ id: x.id, name: x.name, address: x.address, notes: x.notes, google_maps: x.gmapsUrl }).filter(([, v]) => v)));
+    const text = `Find the exact location of these places in Thailand (trip "${this.trip.title}"). For each one, look it up (web search, Google Maps; the google_maps link opens the exact place) and give its coordinates in decimal degrees with 5 decimals.
+Reply with ONE \`\`\`json code block in exactly this format, one object per place, keeping each "id" and "name" as given:
+
+[ { "id": "i_x", "name": "…", "lat": 13.74372, "lng": 100.48881, "address": "district, province" } ]
+
+If you can't find the exact spot, give your best estimate and add "approx": true. Don't add other fields.
+
+The places:
+${JSON.stringify(rows, null, 1)}`;
+    copyText(text, `Prompt copied for ${list.length} ${list.length === 1 ? 'place' : 'places'}. Paste it into Claude or GPT, then import the reply in To visit → Add → From Claude (JSON).`);
   }
 
   itemMenu(anchor, it, key) {
