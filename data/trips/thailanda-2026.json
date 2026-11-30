@@ -2698,7 +2698,9 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/farm-bungalow.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/631701903.webp?k=805188edb2608cd759a8da871c65d90ae6b9e29f1735b9d04729b32f4d28043b&o=",
-      "id": "h_tdhzbcr"
+      "id": "h_tdhzbcr",
+      "lat": 53.33114,
+      "lng": -2.6259
     },
     {
       "pricePerNight": 31,
@@ -2714,7 +2716,9 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/the-hangout-hostel-ao-nang.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/790393418.webp?k=780fab97363b65d2b9acc3fcb1fc245b250d921987b45afd37cc4dde083bc847&o=",
-      "id": "h_gmny89y"
+      "id": "h_gmny89y",
+      "lat": 8.03863,
+      "lng": 98.8334
     },
     {
       "pricePerNight": 21,
