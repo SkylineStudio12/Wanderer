@@ -381,7 +381,8 @@
           "lng": 99.0257,
           "address": "Chiang Mai, Thailanda",
           "notes": "Hotel 7-14 nov; scump pentru ce oferă",
-          "category": "lodging"
+          "category": "lodging",
+          "time": "13:00"
         },
         {
           "id": "p_khaosudsoi",
