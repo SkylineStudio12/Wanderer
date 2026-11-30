@@ -1974,7 +1974,11 @@ export class TripView {
         glist.hidden = !gm.length;
         count();
       };
-      const count = () => { gerr.textContent = gm.length ? `${gm.filter((x) => !x.known && !gskip.has(x)).length} new places, placed exactly where Google shows them.` : ''; gerr.className = 'hint'; };
+      const count = () => {
+        const n = gm.filter((x) => !x.known && !gskip.has(x)).length;
+        gerr.textContent = !gm.length ? '' : n ? `${n} new places, placed exactly where Google shows them.` : 'All the places of this list are already in your trip: nothing to add.';
+        gerr.className = 'hint';
+      };
       const readCsv = (text) => {
         gskip.clear();
         try {
@@ -1988,7 +1992,7 @@ export class TripView {
       const gpanel = h('div', { class: 'form' },
         h('p', { class: 'hint' }, 'Export your saved lists with Google Takeout (takeout.google.com → only “Saved”), unzip, and pick a list’s CSV file here.'),
         file, glist, h('label', { class: 'field plain-label' }, h('span', null, 'Add to'), gtarget), gerr);
-      readGoogle = () => ({ items: gm.filter((x) => !x.known && !gskip.has(x)).map(({ known, placeKey: _k, ...x }) => x), to: gtarget.value });
+      readGoogle = () => ({ items: gm.filter((x) => !x.known && !gskip.has(x)).map(({ known, placeKey: _k, ...x }) => x), to: gtarget.value, total: gm.length, known: gm.filter((x) => x.known).length });
       tabs = modeTabs([
         { key: 'manual', label: 'Manual', icon: 'edit', el: body },
         { key: 'json', label: 'From Claude (JSON)', icon: 'copy', el: json },
@@ -2006,7 +2010,10 @@ export class TripView {
         { label: adding ? 'Add' : 'Save changes', primary: true, onClick: () => {
           if (mode === 'gmaps') {
             const r = readGoogle();
-            if (!r.items.length) { toast('Pick a Google Maps list (CSV) first.'); return false; }
+            if (!r.items.length) {
+              toast(r.total ? (r.known === r.total ? 'All the places of this list are already in your trip.' : 'Nothing left to add: you left out all the new places.') : 'Pick a Google Maps list (CSV) first.', 5000);
+              return false;
+            }
             this.addPlaces(r.items, r.to);
             return true;
           }
