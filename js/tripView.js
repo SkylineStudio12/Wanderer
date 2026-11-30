@@ -9,7 +9,7 @@ import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
 import { CompareView, parsePayload, parseBookingsPayload } from './compare.js';
-import { flightCard, loadAirports, airportsReady, airport, airportsList, route as flightRoute } from './flights.js';
+import { loadAirports, airportsReady, airport, airportsList, route as flightRoute, airlineCode, logoUrl, aircraftUrl, durationMin } from './flights.js';
 
 const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct with the hotel'];
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
@@ -505,6 +505,38 @@ export class TripView {
       h('div', { class: 'scard-aside' },
         r.cost != null ? h('div', { class: 'scard-price' }, fmtMoney(r.cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
         r.cost != null && n > 1 && h('div', { class: 'scard-sub' }, `${fmtMoney(r.cost / n, cur)} per day`),
+        chevBtn(open, toggle)),
+      details);
+  }
+
+  // Flight, same layout as the stay cards: aircraft, route, flight number and airline,
+  // date, times and duration, price. Booking code, seats and notes live in the details.
+  flightCard(r, { toggle, open, details = null }) {
+    const { from, to } = flightRoute(r);
+    const A = airport(from), B = airport(to);
+    const code = airlineCode(r);
+    const logo = logoUrl(code);
+    const img = aircraftUrl(r);
+    const dur = durationMin(r);
+    const number = r.flightNumber || (r.title || '').match(/^[A-Z0-9]{2}\s?\d{1,4}/)?.[0] || '';
+    const place = (c, ap) => (ap?.city ? `${ap.city} (${c})` : c);
+    const title = from && to ? `${place(from, A)} → ${place(to, B)}` : (r.title || number || 'Flight');
+    const time = (x) => (x && x.length > 10 ? x.slice(11, 16) : '');
+    const t1 = time(r.start), t2 = time(r.end);
+    const days = r.start && r.end ? Math.round((Date.parse(r.end.slice(0, 10)) - Date.parse(r.start.slice(0, 10))) / 864e5) : 0;
+    const times = t1 && t2 ? `${t1} → ${t2}${days > 0 ? ` (+${days})` : ''}` : t1 || '';
+    const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+    const ph = () => h('div', { class: 'scard-emoji', 'aria-hidden': 'true' }, logo ? h('img', { src: logo, alt: '', class: 'scard-logo' }) : '✈️');
+    return h('div', { class: `scard is-vehicle is-transit${open ? ' open' : ''}`, onclick: toggle },
+      h('div', { class: 'scard-img' }, img ? h('img', { src: img, alt: r.aircraft || '', loading: 'lazy', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
+      h('div', { class: 'scard-main' },
+        h('div', { class: 'scard-title' }, title),
+        h('div', { class: 'scard-loc' },
+          logo && h('img', { src: logo, alt: '', class: 'scard-airline' }),
+          [number, r.airline].filter(Boolean).join(' · ') || 'Flight'),
+        h('div', { class: 'scard-dates' }, [r.start ? fmtRange(r.start) : 'No date yet', times, dur && fmtDuration(dur * 60)].filter(Boolean).join(' · '))),
+      h('div', { class: 'scard-aside' },
+        r.cost != null ? h('div', { class: 'scard-price' }, fmtMoney(r.cost, r.currency || this.cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
         chevBtn(open, toggle)),
       details);
   }
@@ -1065,8 +1097,8 @@ export class TripView {
     };
     const details = isOpen ? this.resDetails(r) : null;
     const opts = { toggle, open: isOpen, details };
-    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ' is-card'}` },
-      flight && flightCard(r, { money: (v) => fmtMoney(v, r.currency || this.cur), onToggle: toggle, open: isOpen, details }),
+    return h('div', { class: `res is-card${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}` },
+      flight && this.flightCard(r, opts),
       stay && this.stayCard(r, opts),
       rental && this.rentalCard(r, opts),
       other && this.transitCard(r, opts));
@@ -1079,6 +1111,7 @@ export class TripView {
     const row = (label, ...value) => { if (value[0] == null || value[0] === '') return; rows.push(h('div', { class: 'rd-label' }, label), h('div', { class: 'rd-value' }, ...value)); };
     const copyBtn = (text) => h('button', { class: 'icon-btn rd-copy', type: 'button', title: 'Copy', 'aria-label': 'Copy', onclick: () => copyText(text, 'Copied.') }, icon('copy', 15));
     row('Booking code', r.confirmation, r.confirmation && copyBtn(r.confirmation));
+    if (r.type === 'flight') { row('Seats', r.seat); row('Cabin', r.cabin); row('Aircraft', r.aircraft); }
     if (r.type === 'hotel') {
       const p = this.bookedStays().find((x) => x.id === r.id)?.place || {};
       row('Platform', r.platform || p.platform);
