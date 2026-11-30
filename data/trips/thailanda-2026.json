@@ -841,7 +841,9 @@
       "notes": "Traditional fishing village built on stilts over the water.",
       "duration": 90,
       "category": "activities",
-      "kind": "village"
+      "kind": "village",
+      "lat": 8.50583,
+      "lng": 98.56803
     },
     {
       "id": "i_96i09m9",
@@ -852,7 +854,9 @@
       "duration": 240,
       "cost": 0,
       "category": "activities",
-      "kind": "historic"
+      "kind": "historic",
+      "lat": 7.86664,
+      "lng": 98.33732
     },
     {
       "id": "i_wn0q2jx",
@@ -862,7 +866,9 @@
       "notes": "Optional day trip from Phuket for swimming and snorkeling.",
       "duration": 360,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 7.77581,
+      "lng": 98.32772
     },
     {
       "id": "i_0drzm9e",
@@ -872,7 +878,9 @@
       "notes": "Optional snorkeling excursion. Combine with Racha Yai.",
       "duration": 180,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 7.50489,
+      "lng": 98.32493
     }
   ],
   "days": [
