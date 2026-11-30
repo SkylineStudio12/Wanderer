@@ -1659,7 +1659,7 @@ export class TripView {
       if (it.platform) meta.push(it.platform);
     } else {
       if (it.time) meta.push(it.time);
-      if (it.duration) meta.push(fmtDuration(it.duration * 60));
+      if (it.duration) meta.push(`⏱ ${fmtDuration(it.duration * 60)} visit`);
     }
     if (it.cost) meta.push(fmtMoney(it.cost, this.cur));
     // The kind emoji before the name; in "To visit" the pin already shows it.
