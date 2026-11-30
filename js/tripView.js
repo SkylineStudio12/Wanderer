@@ -73,7 +73,7 @@ function buildReservation(type, v, tripCur) {
 
 function reservationPrompt(type, trip) {
   const T = RES_TYPES[type] || RES_TYPES.other;
-  const head = `Extract the booking details (${T.label.toLowerCase()}) from what I send you below (confirmation email, PDF, screenshot, chat with the shop) for my trip "${trip.title}" (${trip.startDate} – ${trip.endDate}, currency ${trip.currency}).
+  const head = `Extract the booking details (${T.label.toLowerCase()}) from what we discussed above or in this project, in any other chat.
 Reply with ONE \`\`\`json code block containing a list with one object per booking, in this format:`;
   if (type === 'rental') {
     return `${head}
