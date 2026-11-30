@@ -218,14 +218,19 @@ export class CompareView {
     const all = this.trip.compare || [];
     const groups = [...new Set(all.map((x) => x.group).filter(Boolean))];
     if (this.group && !groups.includes(this.group)) this.group = null;
-    let list = all.filter((x) => (!this.group || x.group === this.group) && this.isNear(x));
     // "To visit" places, for the "Near you" row.
     const ideas = (this.trip.places || []).filter((x) => x.type !== 'note' && Number.isFinite(x.lat) && Number.isFinite(x.lng));
     const ideaAreas = findAreas(ideas);
+    let list = all.filter((x) => (!this.group || x.group === this.group) && this.isNear(x));
     const cur = this.trip.currency;
     if (this.sort === 'price') list = [...list].sort((a, b) => (a.pricePerNight ?? 1e12) - (b.pricePerNight ?? 1e12));
     if (this.sort === 'rating') list = [...list].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
     if (this.sort === 'fav') list = [...list].sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0));
+    if (this.sort === 'near') {
+      // Most of your "To visit" places nearby first (ties: more hours of visits, then cheaper).
+      const score = new Map(list.map((x) => [x, Number.isFinite(x.lat) && Number.isFinite(x.lng) ? nearby(x, ideas, ideaAreas) : { count: -1, hours: 0 }]));
+      list = [...list].sort((a, b) => score.get(b).count - score.get(a).count || score.get(b).hours - score.get(a).hours || (a.pricePerNight ?? 1e12) - (b.pricePerNight ?? 1e12));
+    }
 
     const actions = h('div', { class: 'gap' },
       h('button', { class: 'btn small primary', onclick: () => this.openImport() }, icon('download', 16), 'Import from Claude'),
@@ -259,7 +264,7 @@ export class CompareView {
         h('button', { class: `chip${this.group ? '' : ' on'}`, onclick: () => { this.group = null; this.v.renderContent(); } }, `All (${all.length})`),
         groups.map((g) => h('button', { class: `chip${this.group === g ? ' on' : ''}`, onclick: () => { this.group = g; this.v.renderContent(); } }, `${g} (${all.filter((x) => x.group === g).length})`)),
         h('label', { class: 'cmp-sort' }, 'Sort: ', h('select', { onchange: (e) => { this.sort = e.target.value; this.v.renderContent(); } },
-          [['manual', 'my order'], ['price', 'price'], ['rating', 'rating'], ['fav', 'favourites']].map(([k, l]) => h('option', { value: k, selected: this.sort === k }, l))))));
+          [['manual', 'my order'], ['near', 'most places nearby'], ['price', 'price'], ['rating', 'rating'], ['fav', 'favourites']].map(([k, l]) => h('option', { value: k, selected: this.sort === k }, l))))));
     }
 
     // Best values (only among hotels priced in the most common currency).

@@ -532,7 +532,8 @@ export class TripView {
     try {
       for (const x of todo) {
         this.geoTried.add(x.id);
-        const queries = [x.address, `${x.name}, ${x.area || ''}`].filter(Boolean);
+        // Name first (exact spot), then the address; the area alone as a last resort (approximate).
+        const queries = [...new Set([`${x.name}, ${x.area || ''}`.replace(/,\s*$/, ''), x.address, x.area && `${x.area}, ${x.address?.split(',').slice(-1)[0] || ''}`.replace(/,\s*$/, '')].filter(Boolean))];
         let hit = null;
         for (const q of queries) {
           hit = (await geocode(q).catch(() => []))[0];
