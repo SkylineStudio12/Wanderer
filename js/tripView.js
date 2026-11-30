@@ -1724,7 +1724,7 @@ export class TripView {
   itemMenu(anchor, it, key) {
     openMenu(anchor, [
       { label: 'Edit', icon: 'edit', onClick: () => this.editPlace(it.id) },
-      hasLL(it) && { label: 'Show on map', icon: 'crosshair', onClick: () => this.map.reveal(it.id) },
+      hasLL(it) && { label: 'Show on map', icon: 'crosshair', onClick: () => { if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); this.map.reveal(it.id); } },
       { label: 'Open in Google Maps', icon: 'external', onClick: () => window.open(placeUrl(it), '_blank', 'noopener') },
       { label: 'Duplicate', icon: 'copy', onClick: () => this.store.mutate((tr) => { const f = findItem(tr, it.id); f.list.splice(f.index + 1, 0, { ...structuredClone(f.item), id: uid() }); }) },
       { label: 'Move…', icon: 'right', onClick: () => this.moveDialog(it, key) },

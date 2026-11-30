@@ -2,8 +2,9 @@
 import { h, icon, debounce } from './utils.js';
 
 // ---------- Menu ----------
-let openMenuEl = null;
-function closeMenu() { openMenuEl?.remove(); openMenuEl = null; }
+let openMenuEl = null, menuBackdrop = null;
+function closeMenu() { openMenuEl?.remove(); openMenuEl = null; menuBackdrop?.remove(); menuBackdrop = null; }
+const isPhone = () => matchMedia('(max-width: 640px)').matches;
 document.addEventListener('pointerdown', (e) => { if (openMenuEl && !openMenuEl.contains(e.target)) closeMenu(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
@@ -21,6 +22,22 @@ export function openMenu(anchor, items) {
         onclick: (e) => { e.stopPropagation(); closeMenu(); it.onClick?.(); },
       }, it.icon && icon(it.icon, 16), it.swatch && h('span', { class: 'swatch', style: { background: it.swatch } }), h('span', null, it.label));
     }));
+  if (isPhone()) {
+    // Phones: a bottom sheet over a dimmed page; tap outside (or swipe it down) to close.
+    el.classList.add('sheet');
+    menuBackdrop = h('div', { class: 'menu-backdrop' });
+    document.body.append(menuBackdrop, el);
+    let y0 = null, dy = 0;
+    el.addEventListener('touchstart', (e) => { if (el.scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; el.style.transition = 'none'; }, { passive: true });
+    el.addEventListener('touchmove', (e) => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); el.style.transform = `translateY(${dy}px)`; }, { passive: true });
+    el.addEventListener('touchend', () => {
+      if (y0 == null) return;
+      y0 = null; el.style.transition = 'transform .2s ease';
+      if (dy > 80) closeMenu(); else el.style.transform = '';
+    });
+    openMenuEl = el;
+    return;
+  }
   document.body.append(el);
   const r = anchor.getBoundingClientRect();
   const mw = el.offsetWidth, mh = el.offsetHeight;
