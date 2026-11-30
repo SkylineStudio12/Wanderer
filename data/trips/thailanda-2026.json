@@ -4172,7 +4172,10 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/islandmansion.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/845232016.webp?k=ea2ea812d0e640be745af4831be52b64cc00dd01476c692cdf499da467ec3a0f&o=",
-      "id": "h_j3twsw9"
+      "id": "h_j3twsw9",
+      "lat": 8.03357,
+      "lng": 98.816,
+      "approxLocation": true
     },
     {
       "pricePerNight": 27,
@@ -4188,7 +4191,10 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/farm-bungalow.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/631701903.webp?k=805188edb2608cd759a8da871c65d90ae6b9e29f1735b9d04729b32f4d28043b&o=",
-      "id": "h_tdhzbcr"
+      "id": "h_tdhzbcr",
+      "lat": 8.03357,
+      "lng": 98.816,
+      "approxLocation": true
     },
     {
       "pricePerNight": 21,
