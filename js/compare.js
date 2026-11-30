@@ -83,7 +83,7 @@ export function parsePayload(text) {
       };
     } catch { /* try next form */ }
   }
-  throw new Error('Nu am găsit date de cazări în textul lipit. Verifică să fie JSON-ul primit de la Claude.');
+  throw new Error('No accommodation data found in the pasted text. Make sure it is the JSON you got from Claude.');
 }
 
 export function planImport(trip, payload) {
@@ -127,46 +127,46 @@ export function appBaseUrl() { return `${location.origin}${location.pathname}`; 
 export function claudePrompt(trip, group) {
   const existing = (trip.compare || []).filter((x) => !group || x.group === group)
     .map(({ id, name, group: g, pricePerNight, currency, url }) => ({ id, name, group: g, pricePerNight, currency, url }));
-  return `Ajută-mă să compar cazări pentru călătoria mea „${trip.title}” (${trip.startDate} – ${trip.endDate}, moneda ${trip.currency}).
-${group ? `Grupul de comparat: „${group}”.\n` : ''}
-Caută și analizează cazările, apoi răspunde-mi cu UN SINGUR bloc de cod \`\`\`json, în exact acest format (câmpurile lipsă le omiți, nu inventa valori):
+  return `Help me compare places to stay for my trip "${trip.title}" (${trip.startDate} – ${trip.endDate}, currency ${trip.currency}).
+${group ? `Group to compare: "${group}".\n` : ''}
+Research and analyse the options, then reply with ONE \`\`\`json code block in exactly this format (leave out fields you don't know, never invent values):
 
 {
   "trip": "${trip.id}",
-  "group": "${group || 'ex.: Chiang Mai 5-12 dec'}",
+  "group": "${group || 'e.g. Chiang Mai 5-12 Dec'}",
   "hotels": [
     {
-      "name": "Numele exact al cazării",
-      "badge": "o etichetă scurtă, opțional (ex.: Recomandat)",
-      "url": "https://link de rezervare sau pagina oficială",
-      "image": "https://URL direct către o fotografie (.jpg/.webp), opțional",
-      "address": "adresa", "area": "cartierul / zona",
+      "name": "Exact name of the property",
+      "badge": "a short label, optional (e.g. Recommended)",
+      "url": "https://booking link or official page",
+      "image": "https://direct URL of a photo (.jpg/.webp), optional",
+      "address": "address", "area": "neighbourhood / area",
       "lat": 18.79, "lng": 98.98,
       "pricePerNight": 1200, "currency": "${trip.currency}", "totalPrice": 8400,
       "checkIn": "YYYY-MM-DD", "checkOut": "YYYY-MM-DD",
       "rating": 9.1, "reviews": 850,
       "sizeSqm": 35, "bedrooms": 1, "beds": 1, "bathrooms": 1, "maxGuests": 2,
-      "breakfast": true, "cancellation": "Anulare gratuită până la ...",
-      "amenities": ["piscină", "wifi", "parcare"],
+      "breakfast": true, "cancellation": "Free cancellation until ...",
+      "amenities": ["pool", "wifi", "parking"],
       "pros": ["..."], "cons": ["..."],
-      "description": "2-3 propoziții în română",
-      "source": "de unde ai luat datele (ex.: Booking.com, 30 nov 2026)"
+      "description": "2-3 sentences in English",
+      "source": "where the data comes from (e.g. Booking.com, 30 Nov 2026)"
     }
   ],
   "remove": []
 }
 
-Reguli: „rating” pe scara 0-10; prețurile ca numere, fără simboluri; coordonatele reale ale cazării; descrieri, pro și contra în română.
-Ca să actualizezi o cazare existentă, trimite același „name” (sau „id”) doar cu câmpurile schimbate. Ca să ștergi, pune numele în „remove”.
-${existing.length ? `Cazările pe care le am deja:\n${JSON.stringify(existing)}\n` : ''}
-Dacă poți rula cod, adaugă sub bloc și un link: ${appBaseUrl()}#/import/ urmat de encodeURIComponent(JSON-ul de mai sus).`;
+Rules: "rating" on a 0-10 scale; prices as plain numbers, no symbols; the property's real coordinates; descriptions, pros and cons in English.
+To update a property I already have, send the same "name" (or "id") with only the changed fields. To delete one, put its name in "remove".
+${existing.length ? `Properties I already have:\n${JSON.stringify(existing)}\n` : ''}
+If you can run code, also add a link under the block: ${appBaseUrl()}#/import/ followed by encodeURIComponent(the JSON above).`;
 }
 
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
   catch {
     const ta = h('textarea', { class: 'import-text', rows: 12, value: text, readonly: true });
-    openDialog({ title: 'Copiază textul', body: ta, wide: true });
+    openDialog({ title: 'Copy the text', body: ta, wide: true });
     setTimeout(() => ta.select(), 50);
   }
 }
@@ -196,33 +196,33 @@ export class CompareView {
     if (this.sort === 'fav') list = [...list].sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0));
 
     const actions = h('div', { class: 'gap' },
-      h('button', { class: 'btn small primary', onclick: () => this.openImport() }, icon('download', 16), 'Importă de la Claude'),
-      h('button', { class: 'icon-btn', title: 'Mai multe', onclick: (e) => openMenu(e.currentTarget, [
-        { label: 'Copiază instrucțiunile pentru Claude', icon: 'copy', onClick: () => this.copyPrompt() },
-        { label: 'Adaugă manual o cazare', icon: 'plus', onClick: () => this.editDialog(null) },
-        { label: 'Copiază datele ca JSON', icon: 'copy', disabled: !all.length, onClick: () => copyText(JSON.stringify({ trip: this.trip.id, hotels: list }, null, 2), 'JSON copiat.') },
-        { label: this.v.layout.classList.contains('no-map') ? 'Arată harta' : 'Ascunde harta (tabel lat)', icon: 'expand', onClick: () => this.v.toggleMapPane() },
+      h('button', { class: 'btn small primary', onclick: () => this.openImport() }, icon('download', 16), 'Import from Claude'),
+      h('button', { class: 'icon-btn', title: 'More', onclick: (e) => openMenu(e.currentTarget, [
+        { label: 'Copy instructions for Claude', icon: 'copy', onClick: () => this.copyPrompt() },
+        { label: 'Add a place manually', icon: 'plus', onClick: () => this.editDialog(null) },
+        { label: 'Copy data as JSON', icon: 'copy', disabled: !all.length, onClick: () => copyText(JSON.stringify({ trip: this.trip.id, hotels: list }, null, 2), 'JSON copied.') },
+        { label: this.v.layout.classList.contains('no-map') ? 'Show the map' : 'Hide the map (wide table)', icon: 'expand', onClick: () => this.v.toggleMapPane() },
         null,
-        { label: this.group ? `Șterge toate din „${this.group}”` : 'Șterge toate cazările', icon: 'trash', danger: true, disabled: !list.length, onClick: () => this.removeMany(list) },
+        { label: this.group ? `Delete all in “${this.group}”` : 'Delete all places', icon: 'trash', danger: true, disabled: !list.length, onClick: () => this.removeMany(list) },
       ]) }, icon('more')));
 
     const body = h('div', { class: 'cmp-wrap' });
     if (!all.length) {
       body.append(h('div', { class: 'cmp-empty' },
-        h('p', null, 'Compară cazări una lângă alta: preț, notă, suprafață, paturi, facilități, pro și contra.'),
+        h('p', null, 'Compare places to stay side by side: price, rating, size, beds, amenities, pros and cons.'),
         h('ol', { class: 'cmp-steps' },
-          h('li', null, h('button', { class: 'link-btn', onclick: () => this.copyPrompt() }, icon('copy', 14), 'Copiază instrucțiunile'), ' și lipește-le în orice conversație cu Claude, împreună cu ce cauți (zonă, buget, perioadă).'),
-          h('li', null, 'Copiază răspunsul lui Claude (blocul JSON) sau deschide linkul primit.'),
-          h('li', null, h('button', { class: 'link-btn', onclick: () => this.openImport() }, icon('download', 14), 'Importă'), ' și confirmă. Aplicația salvează singură pe GitHub.'))));
-      return this.v.section('sec-compare', 'Compară cazări', body, { actions });
+          h('li', null, h('button', { class: 'link-btn', onclick: () => this.copyPrompt() }, icon('copy', 14), 'Copy the instructions'), ' and paste them into any conversation with Claude, along with what you are looking for (area, budget, dates).'),
+          h('li', null, 'Copy Claude’s reply (the JSON block) or open the link it gives you.'),
+          h('li', null, h('button', { class: 'link-btn', onclick: () => this.openImport() }, icon('download', 14), 'Import'), ' and confirm. The app saves to GitHub by itself.'))));
+      return this.v.section('sec-compare', 'Compare stays', body, { actions });
     }
 
     if (groups.length) {
       body.append(h('div', { class: 'cmp-groups' },
-        h('button', { class: `chip${this.group ? '' : ' on'}`, onclick: () => { this.group = null; this.v.renderContent(); } }, `Toate (${all.length})`),
+        h('button', { class: `chip${this.group ? '' : ' on'}`, onclick: () => { this.group = null; this.v.renderContent(); } }, `All (${all.length})`),
         groups.map((g) => h('button', { class: `chip${this.group === g ? ' on' : ''}`, onclick: () => { this.group = g; this.v.renderContent(); } }, `${g} (${all.filter((x) => x.group === g).length})`)),
-        h('label', { class: 'cmp-sort' }, 'Ordonează: ', h('select', { onchange: (e) => { this.sort = e.target.value; this.v.renderContent(); } },
-          [['manual', 'ordinea mea'], ['price', 'preț'], ['rating', 'notă'], ['fav', 'favorite']].map(([k, l]) => h('option', { value: k, selected: this.sort === k }, l))))));
+        h('label', { class: 'cmp-sort' }, 'Sort: ', h('select', { onchange: (e) => { this.sort = e.target.value; this.v.renderContent(); } },
+          [['manual', 'my order'], ['price', 'price'], ['rating', 'rating'], ['fav', 'favourites']].map(([k, l]) => h('option', { value: k, selected: this.sort === k }, l))))));
     }
 
     // Best values (only among hotels priced in the most common currency).
@@ -243,37 +243,37 @@ export class CompareView {
     const money = (x, v) => fmtMoney(v, x.currency || cur);
     const listCell = (arr, cls) => (arr?.length ? h('ul', { class: `cmp-list ${cls || ''}` }, arr.map((a) => h('li', null, a))) : null);
     const ROWS = [
-      ['Zonă', 'pin', (x) => [x.area, x.address && x.address !== x.area ? h('div', { class: 'muted small' }, x.address) : null, x.distanceKm != null ? h('div', { class: 'muted small' }, `${x.distanceKm} km de centru`) : null]],
-      ['Perioadă', 'calendar', (x) => (x.checkIn && x.checkOut ? `${fmtDayMonthYear(x.checkIn)} – ${fmtDayMonthYear(x.checkOut)} (${nights(x)} nopți)` : null)],
-      ['Preț total', 'wallet', (x) => (totalOf(x) != null ? h('strong', null, money(x, totalOf(x))) : null)],
-      ['Notă', 'check', (x) => (x.rating != null ? h('span', { class: x.rating === bestRating ? 'best' : '' }, `${x.rating}/10`, x.reviews ? h('span', { class: 'muted' }, ` · ${x.reviews} recenzii`) : null) : null)],
-      ['Suprafață', 'expand', (x) => (x.sizeSqm != null ? h('span', { class: x.sizeSqm === bestSize ? 'best' : '' }, `${x.sizeSqm} m²`) : null)],
-      ['Dormitoare', 'bed', (x) => [x.bedrooms != null ? `${x.bedrooms} ${x.bedrooms === 1 ? 'dormitor' : 'dormitoare'}` : null, x.beds != null || x.bedsText ? h('div', null, x.bedsText || `${x.beds} ${x.beds === 1 ? 'pat' : 'paturi'}`) : null]],
-      ['Băi', 'home', (x) => x.bathroomsText || (x.bathrooms != null ? `${x.bathrooms} ${x.bathrooms === 1 ? 'baie' : 'băi'}` : null)],
-      ['Persoane', 'walk', (x) => (x.maxGuests != null ? `max. ${x.maxGuests}` : null)],
-      ['Mic dejun', 'clock', (x) => (x.breakfast == null ? null : x.breakfast ? 'Inclus' : 'Nu')],
-      ['Anulare', 'note', (x) => x.cancellation],
-      ['Facilități', 'list', (x) => listCell(x.amenities, 'tags-list')],
-      ['Pro', 'plus', (x) => listCell(x.pros, 'pros')],
-      ['Contra', 'x', (x) => listCell(x.cons, 'cons')],
-      ['Note', 'edit', (x) => (x.notes ? h('div', { class: 'pre' }, x.notes) : null)],
-      ['Sursă', 'link', (x) => (x.source ? h('span', { class: 'muted small' }, x.source) : null)],
+      ['Area', 'pin', (x) => [x.area, x.address && x.address !== x.area ? h('div', { class: 'muted small' }, x.address) : null, x.distanceKm != null ? h('div', { class: 'muted small' }, `${x.distanceKm} km from the centre`) : null]],
+      ['Dates', 'calendar', (x) => (x.checkIn && x.checkOut ? `${fmtDayMonthYear(x.checkIn)} – ${fmtDayMonthYear(x.checkOut)} (${nights(x)} nights)` : null)],
+      ['Total price', 'wallet', (x) => (totalOf(x) != null ? h('strong', null, money(x, totalOf(x))) : null)],
+      ['Rating', 'check', (x) => (x.rating != null ? h('span', { class: x.rating === bestRating ? 'best' : '' }, `${x.rating}/10`, x.reviews ? h('span', { class: 'muted' }, ` · ${x.reviews} reviews`) : null) : null)],
+      ['Size', 'expand', (x) => (x.sizeSqm != null ? h('span', { class: x.sizeSqm === bestSize ? 'best' : '' }, `${x.sizeSqm} m²`) : null)],
+      ['Bedrooms', 'bed', (x) => [x.bedrooms != null ? `${x.bedrooms} ${x.bedrooms === 1 ? 'bedroom' : 'bedrooms'}` : null, x.beds != null || x.bedsText ? h('div', null, x.bedsText || `${x.beds} ${x.beds === 1 ? 'bed' : 'beds'}`) : null]],
+      ['Bathrooms', 'home', (x) => x.bathroomsText || (x.bathrooms != null ? `${x.bathrooms} ${x.bathrooms === 1 ? 'bathroom' : 'bathrooms'}` : null)],
+      ['Guests', 'walk', (x) => (x.maxGuests != null ? `up to ${x.maxGuests}` : null)],
+      ['Breakfast', 'clock', (x) => (x.breakfast == null ? null : x.breakfast ? 'Included' : 'No')],
+      ['Cancellation', 'note', (x) => x.cancellation],
+      ['Amenities', 'list', (x) => listCell(x.amenities, 'tags-list')],
+      ['Pros', 'plus', (x) => listCell(x.pros, 'pros')],
+      ['Cons', 'x', (x) => listCell(x.cons, 'cons')],
+      ['Notes', 'edit', (x) => (x.notes ? h('div', { class: 'pre' }, x.notes) : null)],
+      ['Source', 'link', (x) => (x.source ? h('span', { class: 'muted small' }, x.source) : null)],
     ];
     const hasVal = (v) => (Array.isArray(v) ? v.some(hasVal) : v != null && v !== '');
 
     const table = h('table', { class: 'cmp' },
-      h('thead', null, h('tr', null, h('th', { class: 'cmp-label' }, h('button', { class: 'cmp-add', title: 'Adaugă cazări (import de la Claude sau manual)', onclick: (e) => openMenu(e.currentTarget, [{ label: 'Importă de la Claude', icon: 'download', onClick: () => this.openImport() }, { label: 'Copiază instrucțiunile pentru Claude', icon: 'copy', onClick: () => this.copyPrompt() }, { label: 'Adaugă manual', icon: 'edit', onClick: () => this.editDialog(null) }]) }, icon('plus', 26))), list.map((x) => h('th', { class: 'cmp-col', 'data-hotel': x.id }, this.card(x, { cheapest: x.pricePerNight === bestPrice && (x.currency || cur) === mainCur, money }))))),
+      h('thead', null, h('tr', null, h('th', { class: 'cmp-label' }, h('button', { class: 'cmp-add', title: 'Add places (import from Claude or manually)', onclick: (e) => openMenu(e.currentTarget, [{ label: 'Import from Claude', icon: 'download', onClick: () => this.openImport() }, { label: 'Copy instructions for Claude', icon: 'copy', onClick: () => this.copyPrompt() }, { label: 'Add manually', icon: 'edit', onClick: () => this.editDialog(null) }]) }, icon('plus', 26))), list.map((x) => h('th', { class: 'cmp-col', 'data-hotel': x.id }, this.card(x, { cheapest: x.pricePerNight === bestPrice && (x.currency || cur) === mainCur, money }))))),
       h('tbody', null, ROWS.map(([label, ic, fn]) => {
         const cells = list.map(fn);
         if (!cells.some(hasVal)) return null;
         return h('tr', null, h('th', { class: 'cmp-label' }, icon(ic, 15), label), cells.map((c) => h('td', null, c)));
       })));
     body.append(h('div', { class: 'cmp-scroll' }, table));
-    return this.v.section('sec-compare', 'Compară cazări', body, { actions });
+    return this.v.section('sec-compare', 'Compare stays', body, { actions });
   }
 
   card(x, { cheapest, money }) {
-    const badges = [x.badge && h('span', { class: 'badge b-custom' }, x.badge), cheapest && h('span', { class: 'badge b-cheap' }, 'Cel mai ieftin'), x.favorite && h('span', { class: 'badge b-fav' }, 'Favorit')].filter(Boolean);
+    const badges = [x.badge && h('span', { class: 'badge b-custom' }, x.badge), cheapest && h('span', { class: 'badge b-cheap' }, 'Cheapest'), x.favorite && h('span', { class: 'badge b-fav' }, 'Favourite')].filter(Boolean);
     const img = x.image
       ? h('img', { src: x.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('div', { class: 'cmp-ph' }, icon('bed', 34))) })
       : h('div', { class: 'cmp-ph' }, icon('bed', 34));
@@ -281,35 +281,35 @@ export class CompareView {
     return h('div', { class: 'cmp-card' },
       h('div', { class: 'cmp-card-head' },
         h('div', { class: 'cmp-name', title: x.name }, x.name),
-        h('button', { class: 'icon-btn', title: 'Opțiuni', onclick: (e) => this.hotelMenu(e.currentTarget, x) }, icon('more'))),
+        h('button', { class: 'icon-btn', title: 'Options', onclick: (e) => this.hotelMenu(e.currentTarget, x) }, icon('more'))),
       h('div', { class: 'badges' }, badges, x.group && !this.group ? h('span', { class: 'badge' }, x.group) : null),
       h('div', { class: 'cmp-img' }, img,
-        h('button', { class: `heart${x.favorite ? ' on' : ''}`, title: x.favorite ? 'Scoate de la favorite' : 'Favorit', onclick: () => this.mutateHotel(x.id, (y) => { y.favorite = !y.favorite; if (!y.favorite) delete y.favorite; }) },
+        h('button', { class: `heart${x.favorite ? ' on' : ''}`, title: x.favorite ? 'Remove from favourites' : 'Favourite', onclick: () => this.mutateHotel(x.id, (y) => { y.favorite = !y.favorite; if (!y.favorite) delete y.favorite; }) },
           h('span', { html: `<svg width="18" height="18" viewBox="0 0 24 24" fill="${x.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>` }))),
       h('div', { class: 'cmp-price' },
-        h('div', null, x.pricePerNight != null ? [h('strong', null, money(x, x.pricePerNight)), h('span', { class: 'muted' }, '/noapte')] : h('span', { class: 'muted' }, 'Preț necunoscut')),
-        x.url && h('a', { class: 'btn small', href: x.url, target: '_blank', rel: 'noopener noreferrer' }, 'Rezervă')),
+        h('div', null, x.pricePerNight != null ? [h('strong', null, money(x, x.pricePerNight)), h('span', { class: 'muted' }, '/night')] : h('span', { class: 'muted' }, 'Price unknown')),
+        x.url && h('a', { class: 'btn small', href: x.url, target: '_blank', rel: 'noopener noreferrer' }, 'Book')),
       desc,
-      desc && h('button', { class: 'link-btn more-btn', onclick: (e) => { desc.classList.toggle('open'); e.target.textContent = desc.classList.contains('open') ? 'Mai puțin' : 'Mai multe detalii'; } }, 'Mai multe detalii'));
+      desc && h('button', { class: 'link-btn more-btn', onclick: (e) => { desc.classList.toggle('open'); e.target.textContent = desc.classList.contains('open') ? 'Less' : 'More details'; } }, 'More details'));
   }
 
   hotelMenu(anchor, x) {
     const hasLL = Number.isFinite(x.lat) && Number.isFinite(x.lng);
     openMenu(anchor, [
-      { label: 'Editează', icon: 'edit', onClick: () => this.editDialog(x) },
-      x.url && { label: 'Deschide pagina de rezervare', icon: 'external', onClick: () => window.open(x.url, '_blank', 'noopener') },
-      hasLL && { label: 'Arată pe hartă', icon: 'crosshair', onClick: () => this.v.map.reveal(x.id) },
-      { label: 'Adaugă la Rezervări', icon: 'bed', onClick: () => this.toReservation(x) },
+      { label: 'Edit', icon: 'edit', onClick: () => this.editDialog(x) },
+      x.url && { label: 'Open the booking page', icon: 'external', onClick: () => window.open(x.url, '_blank', 'noopener') },
+      hasLL && { label: 'Show on map', icon: 'crosshair', onClick: () => this.v.map.reveal(x.id) },
+      { label: 'Add to Bookings', icon: 'bed', onClick: () => this.toReservation(x) },
       null,
-      { label: 'Șterge din comparație', icon: 'trash', danger: true, onClick: () => this.removeMany([x]) },
+      { label: 'Remove from comparison', icon: 'trash', danger: true, onClick: () => this.removeMany([x]) },
     ].filter((i) => i !== false && i !== undefined));
   }
 
   removeMany(list) {
-    if (!list.length || !confirm(list.length === 1 ? `Ștergi „${list[0].name}” din comparație?` : `Ștergi ${list.length} cazări din comparație?`)) return;
+    if (!list.length || !confirm(list.length === 1 ? `Remove “${list[0].name}” from the comparison?` : `Remove ${list.length} places from the comparison?`)) return;
     const ids = new Set(list.map((x) => x.id));
     this.v.store.mutate((t) => { t.compare = (t.compare || []).filter((x) => !ids.has(x.id)); });
-    toast('Șters. Ctrl+Z pentru a anula.');
+    toast('Deleted. Press Ctrl+Z to undo.');
   }
 
   toReservation(x) {
@@ -323,26 +323,26 @@ export class CompareView {
       notes: [x.address, !sameCur && total != null ? `Cost: ${fmtMoney(total, x.currency)}` : null].filter(Boolean).join('\n'),
     };
     this.v.store.mutate((t) => t.reservations.push(r));
-    toast('Adăugată la Rezervări.');
+    toast('Added to Bookings.');
   }
 
-  copyPrompt() { copyText(claudePrompt(this.trip, this.group), 'Instrucțiunile au fost copiate. Lipește-le într-o conversație cu Claude.'); }
+  copyPrompt() { copyText(claudePrompt(this.trip, this.group), 'Instructions copied. Paste them into a conversation with Claude.'); }
 
   openImport(prefill) {
-    const ta = h('textarea', { class: 'import-text', rows: 10, placeholder: 'Lipește aici răspunsul lui Claude (blocul JSON sau linkul de import)…', value: prefill || '' });
+    const ta = h('textarea', { class: 'import-text', rows: 10, placeholder: 'Paste Claude’s reply here (the JSON block or the import link)…', value: prefill || '' });
     const err = h('p', { class: 'hint err-text' });
     openDialog({
-      title: 'Importă cazări de la Claude',
+      title: 'Import places from Claude',
       wide: true,
       body: h('div', { class: 'form' },
-        h('p', { class: 'hint' }, 'Poți lipi tot răspunsul: găsesc singur blocul JSON. Cazările cu același nume se actualizează, cele noi se adaugă.'),
+        h('p', { class: 'hint' }, 'You can paste the whole reply: the app finds the JSON block itself. Places with the same name are updated, new ones are added.'),
         ta,
         h('div', { class: 'gap' },
-          h('button', { class: 'btn small', onclick: async () => { try { ta.value = await navigator.clipboard.readText(); } catch { toast('Browserul nu permite citirea clipboard-ului; lipește cu Ctrl+V.'); } } }, icon('copy', 14), 'Lipește din clipboard'),
-          h('button', { class: 'link-btn', onclick: () => this.copyPrompt() }, 'Copiază instrucțiunile pentru Claude')),
+          h('button', { class: 'btn small', onclick: async () => { try { ta.value = await navigator.clipboard.readText(); } catch { toast('The browser does not allow reading the clipboard; paste with Ctrl+V.'); } } }, icon('copy', 14), 'Paste from clipboard'),
+          h('button', { class: 'link-btn', onclick: () => this.copyPrompt() }, 'Copy instructions for Claude')),
         err),
-      actions: [{ label: 'Renunță' }, {
-        label: 'Continuă', primary: true,
+      actions: [{ label: 'Cancel' }, {
+        label: 'Continue', primary: true,
         onClick: () => {
           try { const p = parsePayload(ta.value); setTimeout(() => this.preview(p), 0); return true; }
           catch (e) { err.textContent = e.message; return false; }
@@ -355,25 +355,25 @@ export class CompareView {
   preview(payload) {
     const plan = planImport(this.trip, payload);
     const n = plan.adds.length + plan.updates.length + plan.removes.length;
-    if (!n) { toast('Nimic de importat: datele sunt deja la zi sau lipsesc numele cazărilor.'); return; }
+    if (!n) { toast('Nothing to import: the data is already up to date or the places have no names.'); return; }
     const row = (sign, cls, name, extra) => h('li', { class: cls }, h('strong', null, sign), ' ', name, extra ? h('span', { class: 'muted' }, ` · ${extra}`) : null);
     openDialog({
-      title: 'Confirmă importul',
+      title: 'Confirm import',
       body: h('div', { class: 'form' },
-        plan.otherTrip && h('p', { class: 'hint warn-text' }, `Datele au fost pregătite pentru călătoria „${plan.otherTrip}”. Le import în „${this.trip.title}”.`),
+        plan.otherTrip && h('p', { class: 'hint warn-text' }, `The data was prepared for the trip “${plan.otherTrip}”. Importing it into “${this.trip.title}”.`),
         h('ul', { class: 'import-plan' },
           plan.adds.map((x) => row('+', 'add', x.name, [x.group, x.pricePerNight != null && fmtMoney(x.pricePerNight, x.currency || this.trip.currency)].filter(Boolean).join(' · '))),
-          plan.updates.map(({ existing, patch }) => row('~', 'upd', existing.name, `se actualizează: ${Object.keys(patch).filter((k) => k !== 'id' && k !== 'name').join(', ') || 'nimic'}`)),
-          plan.removes.map((x) => row('−', 'del', x.name, 'se șterge')))),
-      actions: [{ label: 'Renunță' }, {
-        label: `Aplică (${n})`, primary: true,
+          plan.updates.map(({ existing, patch }) => row('~', 'upd', existing.name, `updates: ${Object.keys(patch).filter((k) => k !== 'id' && k !== 'name').join(', ') || 'nothing'}`)),
+          plan.removes.map((x) => row('−', 'del', x.name, 'removed')))),
+      actions: [{ label: 'Cancel' }, {
+        label: `Apply (${n})`, primary: true,
         onClick: () => {
           this.v.store.mutate((t) => applyImport(t, plan));
           const g = plan.adds[0]?.group;
           if (g) this.group = g;
           this.v.renderContent();
           this.v.scrollTo('sec-compare');
-          toast(this.v.ctrl.remoteConfigured() ? 'Importat. Se salvează pe GitHub…' : 'Importat (doar în acest browser; conectează GitHub în Setări).');
+          toast(this.v.ctrl.remoteConfigured() ? 'Imported. Saving to GitHub…' : 'Imported (in this browser only; connect GitHub in Settings).');
         },
       }],
     });
@@ -389,41 +389,41 @@ export class CompareView {
       return h('label', { class: type === 'checkbox' ? 'check' : 'field' }, type === 'checkbox' ? [el, ` ${label}`] : [h('span', null, label), el]);
     };
     const body = h('div', { class: 'form' },
-      field('name', 'Nume'),
-      h('div', { class: 'row2' }, field('group', 'Grup (ex.: Chiang Mai 5-12 dec)'), field('badge', 'Etichetă')),
-      h('div', { class: 'row3' }, field('pricePerNight', 'Preț / noapte', 'number', { step: 'any', min: 0 }), field('currency', 'Monedă', 'text', { placeholder: this.trip.currency, maxlength: 3 }), field('totalPrice', 'Preț total', 'number', { step: 'any', min: 0 })),
+      field('name', 'Name'),
+      h('div', { class: 'row2' }, field('group', 'Group (e.g. Chiang Mai 5-12 Dec)'), field('badge', 'Label')),
+      h('div', { class: 'row3' }, field('pricePerNight', 'Price / night', 'number', { step: 'any', min: 0 }), field('currency', 'Currency', 'text', { placeholder: this.trip.currency, maxlength: 3 }), field('totalPrice', 'Total price', 'number', { step: 'any', min: 0 })),
       h('div', { class: 'row2' }, field('checkIn', 'Check-in', 'date'), field('checkOut', 'Check-out', 'date')),
-      h('div', { class: 'row2' }, field('url', 'Link rezervare', 'url'), field('image', 'Link fotografie', 'url')),
-      h('div', { class: 'row2' }, field('area', 'Zonă'), field('address', 'Adresă')),
-      h('div', { class: 'row3' }, field('rating', 'Notă (0-10)', 'number', { step: 0.1, min: 0, max: 10 }), field('reviews', 'Nr. recenzii', 'number'), field('sizeSqm', 'Suprafață (m²)', 'number')),
-      h('div', { class: 'row3' }, field('bedrooms', 'Dormitoare', 'number'), field('beds', 'Paturi', 'number'), field('bathrooms', 'Băi', 'number')),
-      h('div', { class: 'row3' }, field('maxGuests', 'Persoane max.', 'number'), field('lat', 'Lat', 'number', { step: 'any' }), field('lng', 'Lng', 'number', { step: 'any' })),
-      field('breakfast', 'Mic dejun inclus', 'checkbox'),
-      field('cancellation', 'Anulare'),
-      field('amenities', 'Facilități (câte una pe rând)', 'textarea'),
-      h('div', { class: 'row2' }, field('pros', 'Pro (câte unul pe rând)', 'textarea'), field('cons', 'Contra (câte unul pe rând)', 'textarea')),
-      field('description', 'Descriere', 'textarea'),
-      field('notes', 'Notițele mele', 'textarea'));
+      h('div', { class: 'row2' }, field('url', 'Booking link', 'url'), field('image', 'Photo link', 'url')),
+      h('div', { class: 'row2' }, field('area', 'Area'), field('address', 'Address')),
+      h('div', { class: 'row3' }, field('rating', 'Rating (0-10)', 'number', { step: 0.1, min: 0, max: 10 }), field('reviews', 'Reviews', 'number'), field('sizeSqm', 'Size (m²)', 'number')),
+      h('div', { class: 'row3' }, field('bedrooms', 'Bedrooms', 'number'), field('beds', 'Beds', 'number'), field('bathrooms', 'Bathrooms', 'number')),
+      h('div', { class: 'row3' }, field('maxGuests', 'Max guests', 'number'), field('lat', 'Lat', 'number', { step: 'any' }), field('lng', 'Lng', 'number', { step: 'any' })),
+      field('breakfast', 'Breakfast included', 'checkbox'),
+      field('cancellation', 'Cancellation'),
+      field('amenities', 'Amenities (one per line)', 'textarea'),
+      h('div', { class: 'row2' }, field('pros', 'Pros (one per line)', 'textarea'), field('cons', 'Cons (one per line)', 'textarea')),
+      field('description', 'Description', 'textarea'),
+      field('notes', 'My notes', 'textarea'));
     // Adding (not editing): a second tab takes the JSON reply from Claude instead.
     let mode = 'manual';
     let tabs = null;
-    const ta = h('textarea', { class: 'import-text', rows: 9, placeholder: 'Lipește aici răspunsul lui Claude (blocul JSON sau linkul de import)…' });
+    const ta = h('textarea', { class: 'import-text', rows: 9, placeholder: 'Paste Claude’s reply here (the JSON block or the import link)…' });
     const jerr = h('p', { class: 'hint err-text' });
     if (!x) {
       tabs = modeTabs([
         { key: 'manual', label: 'Manual', icon: 'edit', el: body },
-        { key: 'json', label: 'Din Claude (JSON)', icon: 'copy', el: h('div', { class: 'form' },
-          h('p', { class: 'hint' }, 'Copiază instrucțiunile, lipește-le într-o conversație cu Claude împreună cu ce cauți (zonă, buget, perioadă), apoi lipește aici răspunsul. Poate conține mai multe cazări.'),
-          h('div', { class: 'gap' }, h('button', { type: 'button', class: 'btn small', onclick: () => this.copyPrompt() }, icon('copy', 14), 'Copiază instrucțiunile pentru Claude')),
+        { key: 'json', label: 'From Claude (JSON)', icon: 'copy', el: h('div', { class: 'form' },
+          h('p', { class: 'hint' }, 'Copy the instructions, paste them into a conversation with Claude along with what you are looking for (area, budget, dates), then paste the reply here. It can contain several places.'),
+          h('div', { class: 'gap' }, h('button', { type: 'button', class: 'btn small', onclick: () => this.copyPrompt() }, icon('copy', 14), 'Copy instructions for Claude')),
           ta, jerr) },
       ], (k) => { mode = k; });
     }
     openDialog({
-      title: x ? 'Editează cazarea' : 'Adaugă o cazare',
+      title: x ? 'Edit place' : 'Add a place to stay',
       wide: true,
       body: tabs ? tabs.el : body,
-      actions: [{ label: 'Renunță' }, {
-        label: x ? 'Salvează' : 'Adaugă', primary: true,
+      actions: [{ label: 'Cancel' }, {
+        label: x ? 'Save' : 'Add', primary: true,
         onClick: () => {
           if (mode === 'json') {
             try { const pl = parsePayload(ta.value); setTimeout(() => this.preview(pl), 0); return true; }
@@ -435,7 +435,7 @@ export class CompareView {
             else if (['amenities', 'pros', 'cons'].includes(k)) raw[k] = el.value.split('\n');
             else raw[k] = el.value === '' ? null : el.value;
           }
-          if (!raw.name) { toast('Numele e obligatoriu.'); return false; }
+          if (!raw.name) { toast('The name is required.'); return false; }
           const patch = cleanHotel(raw, { partial: true });
           if (x) {
             this.mutateHotel(x.id, (y) => { for (const [k, v] of Object.entries(patch)) { if (v == null || (Array.isArray(v) && !v.length)) delete y[k]; else y[k] = v; } });

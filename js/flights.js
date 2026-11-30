@@ -1,16 +1,16 @@
 // Flight helpers: airport lookup, airline logos and aircraft illustrations
-// (both taken from the Airlog flight log), and the flight card in "Rezervări".
+// (both taken from the Airlog flight log), and the flight card in "Bookings".
 import { h, fmtDuration } from './utils.js';
 
 // ---------- Airports (data/airports.json, loaded once on demand) ----------
 let airports = null;
 let loading = null;
-const CITY_RO = { OTP: 'București', BBU: 'București', IST: 'Istanbul', SAW: 'Istanbul' };
+const CITY_FIX = { OTP: 'Bucharest', BBU: 'Bucharest', IST: 'Istanbul', SAW: 'Istanbul' };
 
 export function loadAirports() {
   if (airports) return Promise.resolve(airports);
   loading ||= fetch('data/airports.json').then((r) => r.json()).then((j) => {
-    airports = new Map(j.airports.map(([iata, city, name, country, lat, lng]) => [iata, { iata, city: CITY_RO[iata] || city, name, country, lat, lng }]));
+    airports = new Map(j.airports.map(([iata, city, name, country, lat, lng]) => [iata, { iata, city: CITY_FIX[iata] || city, name, country, lat, lng }]));
     return airports;
   }).catch(() => { airports = new Map(); return airports; });
   return loading;
@@ -55,7 +55,7 @@ export function durationMin(r) {
   return d > 0 ? d : null;
 }
 
-const D = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const D = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 function when(s) {
   if (!s) return '';
   const [d, t] = s.split('T');
@@ -71,7 +71,7 @@ export function flightCard(r, { money, onToggle, open }) {
   const logo = logoUrl(code);
   const img = aircraftUrl(r);
   const dur = durationMin(r);
-  const number = r.flightNumber || (r.title || '').match(/^[A-Z0-9]{2}\s?\d{1,4}/)?.[0] || r.title || 'Zbor';
+  const number = r.flightNumber || (r.title || '').match(/^[A-Z0-9]{2}\s?\d{1,4}/)?.[0] || r.title || 'Flight';
   const tags = [
     r.airline && h('span', { class: 'ftag' }, logo && h('img', { src: logo, alt: '', class: 'ftag-logo' }), r.airline),
     r.aircraft && h('span', { class: 'ftag' }, r.aircraft),
@@ -84,10 +84,10 @@ export function flightCard(r, { money, onToggle, open }) {
   return h('div', { class: `fcard${open ? ' open' : ''}`, onclick: onToggle },
     h('div', { class: 'fmain' },
       h('div', { class: 'ftags' }, tags),
-      h('div', { class: 'fnum' }, number, r.seat && h('span', { class: 'fseat' }, `Loc ${r.seat}`)),
+      h('div', { class: 'fnum' }, number, r.seat && h('span', { class: 'fseat' }, `Seat ${r.seat}`)),
       h('div', { class: 'froute' },
         h('div', { class: 'fplane' }, img
-          ? h('img', { src: img, alt: r.aircraft || 'Avion', loading: 'lazy' })
+          ? h('img', { src: img, alt: r.aircraft || 'Aircraft', loading: 'lazy' })
           : h('div', { class: 'fplane-ph' }, logo ? h('img', { src: logo, alt: '' }) : h('span', { html: PLANE_SVG }))),
         side(from, A, r.start, 'left'),
         h('div', { class: 'farc' },
@@ -96,10 +96,10 @@ export function flightCard(r, { money, onToggle, open }) {
           h('div', { class: 'fdur' }, dur ? fmtDuration(dur * 60) : '')),
         side(to, B, r.end, 'right'))),
     h('div', { class: 'faside' },
-      h('div', { class: 'fprice' }, r.cost ? money(r.cost) : h('span', { class: 'muted' }, r.priceNote ? '' : 'Preț necunoscut'),
+      h('div', { class: 'fprice' }, r.cost ? money(r.cost) : h('span', { class: 'muted' }, r.priceNote ? '' : 'Price unknown'),
         r.priceNote && h('div', { class: 'fprice-note' }, r.priceNote)),
-      r.confirmation && h('div', { class: 'fconf' }, h('span', null, 'Cod rezervare'), h('strong', null, r.confirmation)),
-      h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); onToggle(); } }, open ? 'Închide' : 'Detalii')));
+      r.confirmation && h('div', { class: 'fconf' }, h('span', null, 'Booking code'), h('strong', null, r.confirmation)),
+      h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); onToggle(); } }, open ? 'Close' : 'Details')));
 }
 
 // Points of a gentle arc between two airports (quadratic curve, bent to the left of the route).

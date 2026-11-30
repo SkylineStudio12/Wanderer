@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "thailanda-2026",
-  "title": "Thailanda 2026-2027",
+  "title": "Thailand 2026-2027",
   "startDate": "2026-11-02",
   "endDate": "2027-04-30",
   "currency": "THB",
@@ -11,13 +11,13 @@
     {
       "id": "r_tk1040",
       "type": "flight",
-      "title": "TK 1040 București (OTP) → Istanbul (IST)",
+      "title": "TK 1040 Bucharest (OTP) → Istanbul (IST)",
       "start": "2026-11-02T15:35",
       "end": "2026-11-02T18:05",
       "confirmation": "RXP3EU",
       "cost": 1240,
       "url": "",
-      "notes": "Turkish Airlines, Airbus A330, economy. 2 pasageri, locurile 11A și 11B. Zborul 1 din 2 spre Bangkok. Ore locale.",
+      "notes": "Turkish Airlines, Airbus A330, economy. 2 passengers, seats 11A and 11B. Leg 1 of 2 to Bangkok. Local times.",
       "flightNumber": "TK 1040",
       "airline": "Turkish Airlines",
       "from": "OTP",
@@ -39,7 +39,7 @@
       "confirmation": "RXP3EU",
       "cost": null,
       "url": "",
-      "notes": "Turkish Airlines, Boeing 787-9, economy, 8 h 55 min. 2 pasageri, locurile 16A și 16B. Sosește a doua zi. Ore locale.",
+      "notes": "Turkish Airlines, Boeing 787-9, economy, 8 h 55 min. 2 passengers, seats 16A and 16B. Arrives the next day. Local times.",
       "flightNumber": "TK 64",
       "airline": "Turkish Airlines",
       "from": "IST",
@@ -49,7 +49,7 @@
       "seat": "16A, 16B",
       "durationMin": 535,
       "cabin": "Economy",
-      "priceNote": "Inclus la TK 1040 (aceeași rezervare)"
+      "priceNote": "Included with TK 1040 (same booking)"
     },
     {
       "id": "r_sl510",
@@ -60,7 +60,7 @@
       "confirmation": "IJSFWP",
       "cost": 2450,
       "url": "",
-      "notes": "Thai Lion Air, Boeing 737-900, terminal 2. 2 pasageri, locurile 11A și 11B. Fără bagaj de cală. Ore locale.",
+      "notes": "Thai Lion Air, Boeing 737-900, terminal 2. 2 passengers, seats 11A and 11B. No checked baggage. Local times.",
       "flightNumber": "SL 510",
       "airline": "Thai Lion Air",
       "from": "DMK",
@@ -70,7 +70,7 @@
       "seat": "11A, 11B",
       "durationMin": 75,
       "cabin": "Economy",
-      "priceNote": "2 persoane"
+      "priceNote": "2 people"
     },
     {
       "id": "r_quarter_ari",
@@ -90,7 +90,7 @@
       "end": "2026-11-14",
       "confirmation": "",
       "cost": null,
-      "notes": "Scump pentru ce oferă."
+      "notes": "Expensive for what it offers."
     },
     {
       "id": "r_furama",
@@ -100,7 +100,7 @@
       "end": "2026-11-21",
       "confirmation": "",
       "cost": null,
-      "notes": "Lângă Maya."
+      "notes": "Near Maya."
     },
     {
       "id": "r_space",
@@ -120,7 +120,7 @@
       "end": "2026-12-05",
       "confirmation": "",
       "cost": 177,
-      "notes": "Căsuță.",
+      "notes": "Cottage.",
       "currency": "EUR"
     }
   ],
@@ -132,7 +132,7 @@
       "lat": 18.7891,
       "lng": 98.9988,
       "address": "Chiang Mai, Thailanda",
-      "notes": "Chang Moi; vizitat (data exactă necunoscută)",
+      "notes": "Chang Moi; visited (exact date unknown)",
       "category": "activities",
       "kind": "temple"
     },
@@ -143,7 +143,7 @@
       "lat": 18.79356,
       "lng": 98.98938,
       "address": "Chiang Mai, Thailanda",
-      "notes": "Old City; vizitat (data exactă necunoscută)",
+      "notes": "Old City; visited (exact date unknown)",
       "category": "activities",
       "kind": "temple"
     },
@@ -154,7 +154,7 @@
       "lat": 18.78953,
       "lng": 98.98702,
       "address": "Chiang Mai, Thailanda",
-      "notes": "Old City; vizitat (data exactă necunoscută)",
+      "notes": "Old City; visited (exact date unknown)",
       "category": "activities",
       "kind": "temple"
     },
@@ -165,7 +165,7 @@
       "lat": 18.78776,
       "lng": 98.9955,
       "address": "Chiang Mai, Thailanda",
-      "notes": "Tha Phae Road; vizitat (data exactă necunoscută)",
+      "notes": "Tha Phae Road; visited (exact date unknown)",
       "category": "activities",
       "kind": "temple"
     },
@@ -176,7 +176,7 @@
       "lat": 18.7879,
       "lng": 98.99814,
       "address": "Chiang Mai, Thailanda",
-      "notes": "Tha Phae Road; vizitat (data exactă necunoscută)",
+      "notes": "Tha Phae Road; visited (exact date unknown)",
       "category": "activities",
       "kind": "temple"
     },
@@ -187,7 +187,7 @@
       "lat": 18.78779,
       "lng": 98.98744,
       "address": "Chiang Mai, Thailanda",
-      "notes": "Old City; vizitat (data exactă necunoscută)",
+      "notes": "Old City; visited (exact date unknown)",
       "category": "activities",
       "kind": "temple"
     }
@@ -195,12 +195,12 @@
   "days": [
     {
       "date": "2026-11-02",
-      "subtitle": "Zbor București → Istanbul → Bangkok",
+      "subtitle": "Flight Bucharest → Istanbul → Bangkok",
       "items": []
     },
     {
       "date": "2026-11-03",
-      "subtitle": "Sosire în Bangkok, Ari",
+      "subtitle": "Arrival in Bangkok, Ari",
       "items": [
         {
           "id": "p_bkk_arr",
@@ -211,7 +211,7 @@
           "address": "Bang Phli, Samut Prakan",
           "category": "transport",
           "time": "08:50",
-          "notes": "Sosire cu TK 64 din Istanbul.",
+          "notes": "Arrival on TK 64 from Istanbul.",
           "kind": "airport"
         },
         {
@@ -234,7 +234,7 @@
           "lat": 13.79713,
           "lng": 100.54757,
           "address": "Bangkok, Thailanda",
-          "notes": "Piață de mâncare",
+          "notes": "Food market",
           "cost": 120,
           "category": "food",
           "kind": "market"
@@ -254,7 +254,7 @@
           "id": "p_krua_jiang_mai",
           "type": "place",
           "name": "Krua Jiang Mai",
-          "notes": "Bucătărie nordică; fără locație exactă, adaug-o din aplicație",
+          "notes": "Northern Thai food; no exact location, add it in the app",
           "category": "food",
           "kind": "restaurant"
         }
@@ -271,7 +271,7 @@
           "lat": 13.74635,
           "lng": 100.49274,
           "address": "Bangkok, Thailanda",
-          "notes": "Buddha culcat",
+          "notes": "Reclining Buddha",
           "category": "activities",
           "kind": "temple"
         },
@@ -303,7 +303,7 @@
           "lat": 13.7797,
           "lng": 100.5446,
           "address": "Ari, Bangkok",
-          "notes": "Cină în Ari; poziție aproximativă (Ari)",
+          "notes": "Dinner in Ari; approximate position (Ari)",
           "cost": 430,
           "category": "food",
           "kind": "restaurant"
@@ -312,7 +312,7 @@
     },
     {
       "date": "2026-11-05",
-      "subtitle": "Talat Phlu și Chinatown",
+      "subtitle": "Talat Phlu and Chinatown",
       "items": [
         {
           "id": "p_bameekai_chef_meng",
@@ -321,7 +321,7 @@
           "lat": 13.7145,
           "lng": 100.4766,
           "address": "Talat Phlu, Bangkok",
-          "notes": "Talat Phlu; poziție aproximativă (Talat Phlu)",
+          "notes": "Talat Phlu; approximate position (Talat Phlu)",
           "cost": 120,
           "category": "food",
           "kind": "restaurant"
@@ -333,7 +333,7 @@
           "lat": 13.73949,
           "lng": 100.50921,
           "address": "Bangkok, Thailanda",
-          "notes": "Mâncare de stradă",
+          "notes": "Street food",
           "category": "food",
           "kind": "streetfood"
         },
@@ -344,7 +344,7 @@
           "lat": 13.78173,
           "lng": 100.54378,
           "address": "Lay Lao, 65-67 Soi Ari, Phaya Thai, Bangkok",
-          "notes": "Ari; localul Lay Lao (presupun că e același)",
+          "notes": "Ari; the Lay Lao restaurant (assumed to be the same place)",
           "category": "food",
           "kind": "restaurant"
         }
@@ -352,7 +352,7 @@
     },
     {
       "date": "2026-11-06",
-      "subtitle": "Excursie la Ayutthaya cu trenul",
+      "subtitle": "Day trip to Ayutthaya by train",
       "items": [
         {
           "id": "p_payak_boat_noodles",
@@ -361,7 +361,7 @@
           "lat": 13.7652,
           "lng": 100.5383,
           "address": "Victory Monument, Bangkok",
-          "notes": "Victory Monument; poziție aproximativă (Victory Monument)",
+          "notes": "Victory Monument; approximate position (Victory Monument)",
           "cost": 290,
           "category": "food",
           "kind": "restaurant"
@@ -373,7 +373,7 @@
           "lat": 14.35355,
           "lng": 100.56225,
           "address": "Ayutthaya, Thailanda",
-          "notes": "Excursie de o zi cu trenul",
+          "notes": "Day trip by train",
           "category": "activities",
           "travelMode": "transit",
           "kind": "historic"
@@ -404,7 +404,7 @@
     },
     {
       "date": "2026-11-07",
-      "subtitle": "Mutare la Chiang Mai",
+      "subtitle": "Move to Chiang Mai",
       "items": [
         {
           "id": "p_dmk",
@@ -415,7 +415,7 @@
           "address": "Don Mueang, Bangkok",
           "category": "transport",
           "time": "11:30",
-          "notes": "Plecare cu Thai Lion Air SL 510.",
+          "notes": "Departure on Thai Lion Air SL 510.",
           "kind": "airport"
         },
         {
@@ -428,7 +428,7 @@
           "category": "transport",
           "time": "12:45",
           "travelMode": "flight",
-          "notes": "Sosire.",
+          "notes": "Arrival.",
           "kind": "airport"
         },
         {
@@ -438,7 +438,7 @@
           "lat": 18.80069,
           "lng": 99.0257,
           "address": "137 Moo.5, T. Nong Pa Klang,A.Muang, Nong Pa Khrang, 50000 Chiang Mai, Thailand",
-          "notes": "scump pentru ce oferă",
+          "notes": "expensive for what it offers",
           "category": "lodging",
           "time": "13:00",
           "cost": 34338.92,
@@ -454,7 +454,7 @@
           "lat": 18.7995,
           "lng": 99.023,
           "address": "Nong Pa Khrang, Chiang Mai",
-          "notes": "Nong Pa Khrang; poziție aproximativă (Nong Pa Khrang)",
+          "notes": "Nong Pa Khrang; approximate position (Nong Pa Khrang)",
           "cost": 348,
           "category": "food",
           "kind": "restaurant"
@@ -466,7 +466,7 @@
           "lat": 18.7883,
           "lng": 98.9853,
           "address": "Old City, Chiang Mai",
-          "notes": "Old City; poziție aproximativă (Old City)",
+          "notes": "Old City; approximate position (Old City)",
           "cost": 227,
           "category": "food",
           "kind": "dessert"
@@ -478,7 +478,7 @@
           "lat": 18.78091,
           "lng": 98.98789,
           "address": "Wua Lai Rd, Hai Ya, Chiang Mai",
-          "notes": "Piața de sâmbătă seara; și pe 14 nov",
+          "notes": "Saturday night market; also on 14 Nov",
           "cost": 360,
           "category": "activities",
           "kind": "market"
@@ -487,7 +487,7 @@
     },
     {
       "date": "2026-11-08",
-      "subtitle": "Suthep și Baan Kang Wat",
+      "subtitle": "Suthep and Baan Kang Wat",
       "items": [
         {
           "id": "p_coconut_market",
@@ -496,7 +496,7 @@
           "lat": 18.8436,
           "lng": 99.0119,
           "address": "Ruam Chok, Chiang Mai",
-          "notes": "poziție aproximativă (Ruam Chok)",
+          "notes": "approximate position (Ruam Chok)",
           "category": "food",
           "kind": "market"
         },
@@ -507,7 +507,7 @@
           "lat": 18.77675,
           "lng": 98.94826,
           "address": "Chiang Mai, Thailanda",
-          "notes": "Sat de artiști",
+          "notes": "Artists’ village",
           "category": "activities",
           "kind": "art"
         },
@@ -518,7 +518,7 @@
           "lat": 18.77589,
           "lng": 98.95002,
           "address": "Chiang Mai, Thailanda",
-          "notes": "Suthep; gătit de casă",
+          "notes": "Suthep; home cooking",
           "cost": 245,
           "category": "food",
           "kind": "restaurant"
@@ -530,7 +530,7 @@
           "lat": 18.7765,
           "lng": 98.949,
           "address": "Suthep, Chiang Mai",
-          "notes": "Suthep; poziție aproximativă (Suthep)",
+          "notes": "Suthep; approximate position (Suthep)",
           "category": "food",
           "kind": "dessert"
         },
@@ -541,7 +541,7 @@
           "lat": 18.80048,
           "lng": 98.97829,
           "address": "Santitham Rd, Si Phum, Chiang Mai",
-          "notes": "Santitham; bucătărie nordică",
+          "notes": "Santitham; northern Thai food",
           "cost": 470,
           "category": "food",
           "kind": "restaurant"
@@ -553,7 +553,7 @@
           "lat": 18.788,
           "lng": 98.96,
           "address": "Suthep Road, Chiang Mai",
-          "notes": "Tarabă; poziție aproximativă (Suthep Road)",
+          "notes": "Stall; approximate position (Suthep Road)",
           "cost": 85,
           "category": "food",
           "kind": "dessert"
@@ -571,7 +571,7 @@
           "lat": 18.7905,
           "lng": 99.004,
           "address": "Wat Ket, Chiang Mai",
-          "notes": "Wat Ket; poziție aproximativă (Wat Ket)",
+          "notes": "Wat Ket; approximate position (Wat Ket)",
           "cost": 100,
           "category": "food",
           "kind": "restaurant"
@@ -580,7 +580,7 @@
           "id": "p_ple_mala_grill",
           "type": "place",
           "name": "Ple Mala Grill",
-          "notes": "Tarabă cu frigărui mala; fără locație exactă, adaug-o din aplicație",
+          "notes": "Mala skewer stall; no exact location, add it in the app",
           "category": "food",
           "kind": "streetfood"
         }
@@ -602,7 +602,7 @@
           "lat": 18.7995,
           "lng": 99.023,
           "address": "Nong Pa Khrang, Chiang Mai",
-          "notes": "Nong Pa Khrang; poziție aproximativă (Nong Pa Khrang)",
+          "notes": "Nong Pa Khrang; approximate position (Nong Pa Khrang)",
           "cost": 327,
           "category": "food",
           "kind": "restaurant"
@@ -620,7 +620,7 @@
           "lat": 18.7995,
           "lng": 99.023,
           "address": "Nong Pa Khrang, Chiang Mai",
-          "notes": "Nong Pa Khrang; poziție aproximativă (Nong Pa Khrang)",
+          "notes": "Nong Pa Khrang; approximate position (Nong Pa Khrang)",
           "cost": 734,
           "category": "food",
           "kind": "bar"
@@ -632,7 +632,7 @@
           "lat": 18.7883,
           "lng": 98.9853,
           "address": "Old City, Chiang Mai",
-          "notes": "poziție aproximativă (Old City)",
+          "notes": "approximate position (Old City)",
           "cost": 50,
           "category": "food",
           "kind": "market"
@@ -659,7 +659,7 @@
     },
     {
       "date": "2026-11-14",
-      "subtitle": "Mutare la Furama, Nimman",
+      "subtitle": "Move to Furama, Nimman",
       "items": [
         {
           "id": "p_furama_chiang_mai",
@@ -668,7 +668,7 @@
           "lat": 18.80205,
           "lng": 98.97079,
           "address": "54 huay Kaew Road, T. Chang Puak, Muang Chiang Mai Thailand 50300",
-          "notes": "lângă Maya",
+          "notes": "near Maya",
           "category": "lodging",
           "cost": 8149.29,
           "checkIn": "2026-11-14",
@@ -693,7 +693,7 @@
           "lat": 18.77854,
           "lng": 98.98332,
           "address": "Chiang Mai, Thailanda",
-          "notes": "Templul de argint",
+          "notes": "The silver temple",
           "category": "activities",
           "kind": "temple"
         },
@@ -727,7 +727,7 @@
           "lat": 18.7801,
           "lng": 98.9858,
           "address": "Wua Lai Road, Chiang Mai",
-          "notes": "Wua Lai Road; poziție aproximativă (Wua Lai Road)",
+          "notes": "Wua Lai Road; approximate position (Wua Lai Road)",
           "cost": 90,
           "category": "food",
           "kind": "cafe"
@@ -739,7 +739,7 @@
           "lat": 18.78091,
           "lng": 98.98789,
           "address": "Wua Lai Rd, Hai Ya, Chiang Mai",
-          "notes": "A doua vizită",
+          "notes": "Second visit",
           "category": "activities",
           "kind": "market"
         }
@@ -766,7 +766,7 @@
           "lat": 18.78714,
           "lng": 98.98678,
           "address": "Chiang Mai, Thailanda",
-          "notes": "Seara",
+          "notes": "In the evening",
           "category": "activities",
           "kind": "temple"
         },
@@ -777,7 +777,7 @@
           "lat": 18.77803,
           "lng": 98.95028,
           "address": "Soi 3 Kingphai, Suthep, Chiang Mai",
-          "notes": "Suthep; scump",
+          "notes": "Suthep; expensive",
           "cost": 1289,
           "category": "food",
           "kind": "restaurant"
@@ -828,8 +828,8 @@
           "name": "Night market near Maya",
           "lat": 18.804,
           "lng": 98.968,
-          "address": "lângă Maya, Chiang Mai",
-          "notes": "Mango sticky rice și frigărui; și pe 19 nov; poziție aproximativă (lângă Maya)",
+          "address": "Near Maya, Chiang Mai",
+          "notes": "Mango sticky rice and skewers; also on 19 Nov; approximate position (near Maya)",
           "cost": 200,
           "category": "food",
           "kind": "market"
@@ -846,8 +846,8 @@
           "name": "Night market near Maya",
           "lat": 18.804,
           "lng": 98.968,
-          "address": "lângă Maya, Chiang Mai",
-          "notes": "A doua vizită; poziție aproximativă (lângă Maya)",
+          "address": "Near Maya, Chiang Mai",
+          "notes": "Second visit; approximate position (near Maya)",
           "category": "food",
           "kind": "market"
         },
@@ -858,7 +858,7 @@
           "lat": 18.9145,
           "lng": 98.944,
           "address": "Mae Rim, Mae Rim",
-          "notes": "Supe cu tăiței; poziție aproximativă (Mae Rim)",
+          "notes": "Noodle soups; approximate position (Mae Rim)",
           "cost": 110,
           "category": "food",
           "kind": "restaurant"
@@ -872,7 +872,7 @@
     },
     {
       "date": "2026-11-21",
-      "subtitle": "Mutare la Chiang Rai",
+      "subtitle": "Move to Chiang Rai",
       "items": [
         {
           "id": "p_the_space_hotel",
@@ -905,7 +905,7 @@
           "lat": 19.86021,
           "lng": 99.73138,
           "address": "Chiang Rai, Thailanda",
-          "notes": "Plantație de ceai",
+          "notes": "Tea plantation",
           "category": "activities",
           "kind": "nature"
         },
@@ -916,7 +916,7 @@
           "lat": 19.86346,
           "lng": 99.73007,
           "address": "Chiang Rai, Thailanda",
-          "notes": "Singha Park; scump",
+          "notes": "Singha Park; expensive",
           "cost": 620,
           "category": "food",
           "kind": "restaurant"
@@ -934,7 +934,7 @@
           "lat": 19.9077,
           "lng": 99.83,
           "address": "422/4-5 Banphaprakan Rd, Wiang, Chiang Rai",
-          "notes": "Deserturi thailandeze; poziție aproximativă (pe Banphaprakan Rd)",
+          "notes": "Thai desserts; approximate position (on Banphaprakan Rd)",
           "cost": 190,
           "category": "food",
           "kind": "dessert"
@@ -970,7 +970,7 @@
           "lat": 18.7925,
           "lng": 98.9877,
           "address": "216/1 Prapokklao Rd, Si Phum, Chiang Mai",
-          "notes": "Bucătărie nordică; Old City, Chiang Mai. Poziție aproximativă (pe Prapokklao Rd, în partea de nord a orașului vechi).",
+          "notes": "Northern Thai food; Old City, Chiang Mai. Approximate position (on Prapokklao Rd, in the north of the Old City).",
           "cost": 415,
           "category": "food",
           "kind": "restaurant"
@@ -984,7 +984,7 @@
     },
     {
       "date": "2026-11-28",
-      "subtitle": "Mutare la MonMin Farmstay, San Sai",
+      "subtitle": "Move to MonMin Farmstay, San Sai",
       "items": [
         {
           "id": "p_monmin_farmstay",
@@ -993,7 +993,7 @@
           "lat": 18.8957,
           "lng": 99.0493,
           "address": "Ban Mae Cho, Pa Phai, San Sai, Chiang Mai",
-          "notes": "Căsuță; poziție aproximativă (centrul comunei Pa Phai)",
+          "notes": "Cottage; approximate position (centre of Pa Phai subdistrict)",
           "category": "lodging",
           "checkIn": "2026-11-28",
           "checkOut": "2026-12-05",
@@ -1007,7 +1007,7 @@
           "lat": 18.865,
           "lng": 99.042,
           "address": "San Sai, San Sai",
-          "notes": "Restaurant Isaan de familie; poziție aproximativă (San Sai)",
+          "notes": "Family-run Isaan restaurant; approximate position (San Sai)",
           "category": "food",
           "kind": "restaurant"
         }
@@ -1015,7 +1015,7 @@
     },
     {
       "date": "2026-11-29",
-      "subtitle": "Mae Kampong cu scuterul",
+      "subtitle": "Mae Kampong by scooter",
       "items": [
         {
           "id": "p_central_festival_chiang_mai",
@@ -1024,7 +1024,7 @@
           "lat": 18.8074,
           "lng": 99.01822,
           "address": "Chiang Mai, Thailanda",
-          "notes": "SIM AIS și cablu LAN",
+          "notes": "AIS SIM card and LAN cable",
           "category": "shopping",
           "kind": "mall"
         },
@@ -1035,7 +1035,7 @@
           "lat": 18.86526,
           "lng": 99.34902,
           "address": "Mae On, Thailanda",
-          "notes": "Sat de munte cu scuterul",
+          "notes": "Mountain village, by scooter",
           "category": "activities",
           "kind": "village"
         },
@@ -1046,7 +1046,7 @@
           "lat": 18.865,
           "lng": 99.042,
           "address": "San Sai, San Sai",
-          "notes": "Piață locală; poziție aproximativă (San Sai)",
+          "notes": "Local market; approximate position (San Sai)",
           "category": "food",
           "kind": "market"
         }
@@ -1822,33 +1822,33 @@
       "sizeSqm": 31,
       "maxGuests": 2,
       "name": "Thip Thip Hotel",
-      "group": "Krabi 5-12 dec",
-      "badge": "Recomandat",
+      "group": "Krabi 5-12 Dec",
+      "badge": "Recommended",
       "address": "39 Hutangkoun, Pak Nam, Mueang Krabi, Krabi 81000",
       "area": "Krabi Town",
       "currency": "EUR",
       "checkIn": "2026-12-05",
       "checkOut": "2026-12-12",
-      "description": "Hotel mic în Krabi Town, cu piscină și camere spațioase cu birou. Cel mai bun pentru lucrat 7 ore pe zi în cameră, dacă wifi-ul din cameră se confirmă. Merită întrebat pe Agoda înainte de plată.",
-      "source": "Agoda, 29 nov 2026; preț total de la Andra (WhatsApp, 30 nov 2026); Hotels.com și Travelocity pentru suprafață și renovare",
+      "description": "Small hotel in Krabi Town with a pool and spacious rooms with a desk. The best for working 7 hours a day in the room, if the in-room wifi is confirmed. Worth asking on Agoda before paying.",
+      "source": "Agoda, 29 Nov 2026; total price from Andra (WhatsApp, 30 Nov 2026); Hotels.com and Travelocity for size and renovation",
       "url": "https://www.agoda.com/sh-app/KpLrpwCVZdA",
       "amenities": [
-        "piscină",
+        "pool",
         "wifi",
-        "parcare gratuită",
-        "birou în cameră"
+        "free parking",
+        "desk in the room"
       ],
       "pros": [
-        "Renovat complet în decembrie 2022",
-        "Camere mari, cu balcon și birou",
-        "Curățenie 9.0, raport calitate-preț 9.1",
-        "KhoeiYai, local deschis până la 03:00, e la 6 minute de mers"
+        "Fully renovated in December 2022",
+        "Large rooms with a balcony and a desk",
+        "Cleanliness 9.0, value for money 9.1",
+        "KhoeiYai, open until 03:00, is a 6-minute walk away"
       ],
       "cons": [
-        "Cel mai scump: cu 97 EUR mai mult decât Riverside pe săptămână",
-        "Nicio recenzie găsită despre wifi; Traveloka zice că e doar în spațiile comune",
-        "Doar 15 camere și fără lift",
-        "Cam 15 minute pe jos până în centru"
+        "The most expensive: 97 EUR more than Riverside for the week",
+        "No reviews found about the wifi; Traveloka says it is only in common areas",
+        "Only 15 rooms and no lift",
+        "About 15 minutes on foot to the centre"
       ],
       "id": "h_stpn2wu"
     },
@@ -1860,30 +1860,30 @@
       "beds": 2,
       "maxGuests": 2,
       "name": "The White Pearl Hotel",
-      "group": "Krabi 5-12 dec",
+      "group": "Krabi 5-12 Dec",
       "address": "28/5 Krabi Road, Krabi Town, Krabi 81000",
       "area": "Krabi Town",
       "currency": "EUR",
       "checkIn": "2026-12-05",
       "checkOut": "2026-12-12",
-      "description": "Hotel curat și central, cu multe recenzii bune. Camera twin și confortul mediu al camerei îl fac mai slab pentru lucrat din cameră.",
-      "source": "Agoda, 29 nov 2026; preț total de la Andra (WhatsApp, 30 nov 2026)",
+      "description": "Clean, central hotel with many good reviews. The twin room and average room comfort make it weaker for working from the room.",
+      "source": "Agoda, 29 Nov 2026; total price from Andra (WhatsApp, 30 Nov 2026)",
       "url": "https://www.agoda.com/sh-app/29dheBgl9zw",
       "amenities": [
         "wifi",
-        "parcare",
-        "recepție 24h",
-        "depozitare bagaje"
+        "parking",
+        "24h reception",
+        "luggage storage"
       ],
       "pros": [
-        "Multe recenzii, deci nota e de încredere",
-        "Curățenie 8.8",
-        "La 340 m de centru, aproape de piața de weekend"
+        "Many reviews, so the rating is reliable",
+        "Cleanliness 8.8",
+        "340 m from the centre, near the weekend market"
       ],
       "cons": [
-        "Prețul e pentru cameră twin, cu două paturi separate",
-        "Confortul camerei doar 7.8, slab pentru 7 ore de lucru pe zi",
-        "Fără piscină"
+        "The price is for a twin room, with two separate beds",
+        "Room comfort only 7.8, weak for 7 hours of work a day",
+        "No pool"
       ],
       "id": "h_53yz1k7"
     },
@@ -1893,30 +1893,30 @@
       "rating": 7.8,
       "reviews": 3998,
       "name": "Riverside Hotel",
-      "group": "Krabi 5-12 dec",
+      "group": "Krabi 5-12 Dec",
       "address": "287/11 Uttarakit Road, Krabi Town, Krabi 81000",
       "area": "Krabi Town",
       "currency": "EUR",
       "checkIn": "2026-12-05",
       "checkOut": "2026-12-12",
-      "description": "Hotel ieftin lângă râu, bun pentru câteva nopți. Pentru o săptămână de lucrat din cameră, confortul slab e o problemă reală.",
-      "source": "Agoda, 29 nov 2026; preț total de la Andra (WhatsApp, 30 nov 2026)",
+      "description": "Cheap hotel by the river, fine for a few nights. For a week of working from the room, the poor comfort is a real problem.",
+      "source": "Agoda, 29 Nov 2026; total price from Andra (WhatsApp, 30 Nov 2026)",
       "url": "https://www.agoda.com/sh-app/Ea5l1bvhkQe",
       "amenities": [
         "wifi",
-        "parcare gratuită",
-        "recepție 24h",
-        "transfer aeroport"
+        "free parking",
+        "24h reception",
+        "airport transfer"
       ],
       "pros": [
-        "Cel mai ieftin",
-        "Aproape de râu și de piața de noapte Chao Fa",
-        "Curățenie și servicii 8.0"
+        "The cheapest",
+        "Near the river and the Chao Fa night market",
+        "Cleanliness and service 8.0"
       ],
       "cons": [
-        "Confortul camerei 6.6, cel mai slab din listă",
-        "Tariful ieftin de pe Agoda are camera alocată la sosire",
-        "Dotări 7.4"
+        "Room comfort 6.6, the weakest on the list",
+        "The cheap Agoda rate assigns the room on arrival",
+        "Facilities 7.4"
       ],
       "id": "h_gdopepk"
     }

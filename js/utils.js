@@ -102,9 +102,9 @@ export function dateRange(a, b) {
   return out;
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const fLong = new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-const fWd = new Intl.DateTimeFormat('ro-RO', { weekday: 'short', timeZone: 'UTC' });
-const fMonth = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fLong = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const fWd = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' });
+const fMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 export const fmtLong = (s) => cap(fLong.format(parseDate(s)));
 export function fmtShort(s) {
   const d = parseDate(s);
@@ -125,16 +125,16 @@ export function fmtDuration(sec) {
   const hr = Math.floor(m / 60), r = m % 60;
   if (hr < 24) return r ? `${hr} h ${r} min` : `${hr} h`;
   const d = Math.floor(hr / 24), hh = hr % 24;
-  return `${d} ${d === 1 ? 'zi' : 'zile'}${hh ? ` ${hh} h` : ''}`;
+  return `${d} ${d === 1 ? 'day' : 'days'}${hh ? ` ${hh} h` : ''}`;
 }
 export function fmtDistance(m) {
   if (m < 1000) return `${Math.max(10, Math.round(m / 10) * 10)} m`;
   const km = m / 1000;
-  return `${km.toLocaleString('ro-RO', { maximumFractionDigits: km < 100 ? 1 : 0 })} km`;
+  return `${km.toLocaleString('en-GB', { maximumFractionDigits: km < 100 ? 1 : 0 })} km`;
 }
 export function fmtMoney(v, cur) {
-  try { return new Intl.NumberFormat('ro-RO', { style: 'currency', currency: cur || 'EUR', maximumFractionDigits: 2 }).format(v || 0); }
-  catch { return `${(v || 0).toLocaleString('ro-RO')} ${cur || ''}`; }
+  try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: cur || 'EUR', maximumFractionDigits: 2 }).format(v || 0); }
+  catch { return `${(v || 0).toLocaleString('en-GB')} ${cur || ''}`; }
 }
 export function haversine(a, b) {
   const R = 6371000, rad = Math.PI / 180;
@@ -146,7 +146,7 @@ export const hasLL = (it) => it && it.type !== 'note' && Number.isFinite(it.lat)
 
 export function slugify(s) {
   return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'calatorie';
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'trip';
 }
 
 export function autosize(ta) {

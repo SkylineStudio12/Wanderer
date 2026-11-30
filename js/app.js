@@ -27,7 +27,7 @@ const ctrl = {
   setStatus(s) { this.status = s; this.view?.updateStatus(s); },
 
   persistDraft(dirty) {
-    if (!sync.setDraft(this.id, { trip: store.trip, baseSha: this.baseSha, dirty })) toast('Spațiul local este plin; salvează pe GitHub.');
+    if (!sync.setDraft(this.id, { trip: store.trip, baseSha: this.baseSha, dirty })) toast('Local storage is full; save to GitHub.');
   },
 
   async save({ force = false } = {}) {
@@ -39,7 +39,7 @@ const ctrl = {
     this.setStatus('saving');
     try {
       if (force) this.baseSha = (await sync.readRemote(tripPath(id)))?.sha || null;
-      const sha = await sync.writeRemote(tripPath(id), serialize(trip), this.baseSha, `${this.baseSha ? 'Actualizează' : 'Creează'} călătoria: ${trip.title}`);
+      const sha = await sync.writeRemote(tripPath(id), serialize(trip), this.baseSha, `${this.baseSha ? 'Update' : 'Create'} trip: ${trip.title}`);
       if (this.id !== id) return;
       this.baseSha = sha;
       await this.ensureIndex(trip).catch((e) => toast(`Indexul nu a putut fi actualizat: ${e.message}`));
@@ -47,7 +47,7 @@ const ctrl = {
       else { this.persistDraft(true); this.setStatus('dirty'); this.pending = true; }
     } catch (e) {
       if (e.conflict) this.setStatus('conflict');
-      else { this.setStatus('error'); toast(`Eroare la salvare: ${e.message}`, 5000); }
+      else { this.setStatus('error'); toast(`Save failed: ${e.message}`, 5000); }
     } finally {
       this.saving = false;
       if (this.pending) { this.pending = false; if (this.status === 'dirty') this.scheduleSave(); }
@@ -79,14 +79,14 @@ const ctrl = {
   async reloadRemote() {
     try {
       const r = await sync.read(tripPath(this.id));
-      if (!r) { toast('Fișierul nu există încă pe GitHub.'); return; }
+      if (!r) { toast('The file does not exist on GitHub yet.'); return; }
       this.baseSha = r.sha;
       store.set(JSON.parse(r.text));
       this.persistDraft(false);
       this.setStatus(sync.hasRemote() ? 'saved' : 'local');
       this.view.render();
-      toast('Încărcat de pe GitHub.');
-    } catch (e) { toast(`Nu s-a putut încărca: ${e.message}`, 5000); }
+      toast('Loaded from GitHub.');
+    } catch (e) { toast(`Could not load: ${e.message}`, 5000); }
   },
 
   exportJSON() { download(`${this.id}.json`, serialize(store.trip)); },
@@ -96,14 +96,14 @@ const ctrl = {
     if (!text) return;
     try {
       const data = JSON.parse(text);
-      if (!data.days && !data.places) throw new Error('nu pare un fișier de călătorie');
+      if (!data.days && !data.places) throw new Error('this does not look like a trip file');
       store.mutate((t) => {
         for (const k of Object.keys(t)) delete t[k];
         Object.assign(t, normalizeTrip({ ...data, id: this.id }));
       });
       this.view.render();
-      toast('Importat. Poți anula cu Ctrl+Z.');
-    } catch (e) { toast(`Fișier invalid: ${e.message}`, 5000); }
+      toast('Imported. Press Ctrl+Z to undo.');
+    } catch (e) { toast(`Invalid file: ${e.message}`, 5000); }
   },
 
   exportKML() {
@@ -112,7 +112,7 @@ const ctrl = {
     const pm = (it) => `<Placemark><name>${esc(it.name)}</name><description>${esc(it.notes || it.address || '')}</description><Point><coordinates>${it.lng},${it.lat},0</coordinates></Point></Placemark>`;
     const folders = [
       ...t.days.map((d) => ({ name: d.date + (d.subtitle ? ` ${d.subtitle}` : ''), items: d.items.filter(hasLL) })),
-      { name: 'Locuri de vizitat', items: t.places.filter(hasLL) },
+      { name: 'To visit', items: t.places.filter(hasLL) },
     ].filter((f) => f.items.length);
     const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(t.title)}</name>${folders.map((f) => `<Folder><name>${esc(f.name)}</name>${f.items.map(pm).join('')}</Folder>`).join('')}</Document></kml>\n`;
     download(`${this.id}.kml`, kml, 'application/vnd.google-earth.kml+xml');
@@ -120,23 +120,23 @@ const ctrl = {
 
   async deleteTrip() {
     const t = store.trip;
-    if (!confirm(`Ștergi definitiv călătoria „${t.title}”?`)) return;
+    if (!confirm(`Delete the trip “${t.title}” permanently?`)) return;
     try {
       if (sync.hasRemote()) {
         const r = await sync.readRemote(tripPath(t.id));
-        if (r) await sync.deleteRemote(tripPath(t.id), r.sha, `Șterge călătoria: ${t.title}`);
+        if (r) await sync.deleteRemote(tripPath(t.id), r.sha, `Delete trip: ${t.title}`);
         const ir = await sync.readRemote(INDEX);
         if (ir) {
           const idx = JSON.parse(ir.text);
           idx.trips = (idx.trips || []).filter((x) => x.id !== t.id);
-          await sync.writeRemote(INDEX, serialize(idx), ir.sha, `Index: elimină ${t.title}`);
+          await sync.writeRemote(INDEX, serialize(idx), ir.sha, `Index: remove ${t.title}`);
         }
       }
       sync.clearDraft(t.id);
       this.id = null;
       location.hash = '#/';
-      toast('Călătoria a fost ștearsă.');
-    } catch (e) { toast(`Nu s-a putut șterge: ${e.message}`, 5000); }
+      toast('Trip deleted.');
+    } catch (e) { toast(`Could not delete: ${e.message}`, 5000); }
   },
 
   openSettings,
@@ -158,7 +158,7 @@ async function openTrip(id) {
   ctrl.id = id;
   ctrl.indexKey = null;
   ctrl.view = null;
-  app.replaceChildren(h('div', { class: 'loading' }, 'Se încarcă…'));
+  app.replaceChildren(h('div', { class: 'loading' }, 'Loading…'));
   let remote = null, err = null;
   try { remote = await sync.read(tripPath(id)); } catch (e) { err = e; }
   if (ctrl.id !== id) return;
@@ -168,7 +168,7 @@ async function openTrip(id) {
 
   if (draft?.dirty) {
     const remoteChanged = remote && sync.hasRemote() && draft.baseSha && remote.sha !== draft.baseSha;
-    if (remoteChanged && !confirm('Ai modificări nesalvate pe acest dispozitiv, dar fișierul s-a schimbat și pe GitHub (de exemplu editat de Claude).\n\nOK = păstrează modificările locale (vor suprascrie GitHub)\nAnulează = folosește versiunea de pe GitHub')) {
+    if (remoteChanged && !confirm('You have unsaved changes on this device, but the file also changed on GitHub (for example, edited by Claude).\n\nOK = keep the local changes (they will overwrite GitHub)\nCancel = use the GitHub version')) {
       trip = JSON.parse(remote.text);
     } else { trip = draft.trip; dirty = true; }
   } else if (remote) trip = JSON.parse(remote.text);
@@ -176,9 +176,9 @@ async function openTrip(id) {
 
   if (!trip) {
     app.replaceChildren(h('div', { class: 'empty-state' },
-      h('h2', null, 'Călătoria nu a fost găsită'),
-      h('p', null, err ? `Eroare: ${err.message}` : `Nu există ${tripPath(id)}.`),
-      h('a', { class: 'btn', href: '#/' }, 'Înapoi la călătorii')));
+      h('h2', null, 'Trip not found'),
+      h('p', null, err ? `Error: ${err.message}` : `${tripPath(id)} does not exist.`),
+      h('a', { class: 'btn', href: '#/' }, 'Back to trips')));
     return;
   }
   trip.id = id;
@@ -201,7 +201,7 @@ async function checkRemote() {
       store.set(JSON.parse(r.text));
       ctrl.persistDraft(false);
       ctrl.view.render();
-      toast('Am încărcat versiunea nouă de pe GitHub.');
+      toast('Loaded the new version from GitHub.');
     }
   } catch { /* offline */ }
 }
@@ -226,36 +226,36 @@ document.addEventListener('keydown', (e) => {
 // ---------------- Settings ----------------
 function openSettings() {
   const s = sync.getSettings();
-  const owner = h('input', { value: s.owner, placeholder: 'utilizator-github' });
-  const repo = h('input', { value: s.repo, placeholder: 'nume-repo' });
+  const owner = h('input', { value: s.owner, placeholder: 'github-user' });
+  const repo = h('input', { value: s.repo, placeholder: 'repo-name' });
   const branch = h('input', { value: s.branch });
   const token = h('input', { type: 'password', value: s.token, placeholder: 'github_pat_…', autocomplete: 'off' });
   const autosave = h('input', { type: 'checkbox', checked: s.autosave });
   const msg = h('p', { class: 'hint' });
   const values = () => ({ owner: owner.value.trim(), repo: repo.value.trim(), branch: branch.value.trim() || 'main', token: token.value.trim(), autosave: autosave.checked });
   openDialog({
-    title: 'Setări GitHub',
+    title: 'GitHub settings',
     body: h('div', { class: 'form' },
-      h('p', { class: 'hint' }, 'Călătoriile sunt fișiere JSON în repo, în ', h('code', null, 'data/trips/'), '. Cu un token, aplicația le citește și le salvează direct pe GitHub (și vede imediat modificările făcute de Claude).'),
-      h('div', { class: 'row2' }, h('label', { class: 'field' }, h('span', null, 'Proprietar'), owner), h('label', { class: 'field' }, h('span', null, 'Repo'), repo)),
+      h('p', { class: 'hint' }, 'Trips are JSON files in the repository, under ', h('code', null, 'data/trips/'), '. With a token, the app reads and saves them directly on GitHub (and picks up changes made by Claude right away).'),
+      h('div', { class: 'row2' }, h('label', { class: 'field' }, h('span', null, 'Owner'), owner), h('label', { class: 'field' }, h('span', null, 'Repo'), repo)),
       h('label', { class: 'field' }, h('span', null, 'Branch'), branch),
-      h('label', { class: 'field' }, h('span', null, 'Token personal (fine-grained)'), token),
-      h('p', { class: 'hint' }, 'Creează-l la GitHub → Settings → Developer settings → Fine-grained tokens, doar pentru acest repo, cu permisiunea „Contents: Read and write”. Tokenul rămâne doar în acest browser.'),
-      h('label', { class: 'check' }, autosave, ' Salvare automată după fiecare modificare'),
+      h('label', { class: 'field' }, h('span', null, 'Personal access token (fine-grained)'), token),
+      h('p', { class: 'hint' }, 'Create it in GitHub → Settings → Developer settings → Fine-grained tokens, for this repository only, with the “Contents: Read and write” permission. The token stays in this browser only.'),
+      h('label', { class: 'check' }, autosave, ' Save automatically after every change'),
       msg),
     actions: [
-      { label: 'Testează', onClick: async () => {
+      { label: 'Test', onClick: async () => {
         const prev = sync.getSettings();
         sync.saveSettings(values());
-        msg.textContent = 'Se verifică…';
-        try { const r = await sync.testConnection(); msg.textContent = `Conectat la ${r.full_name}, cu drept de scriere.`; }
-        catch (e) { msg.textContent = `Eroare: ${e.message}`; }
+        msg.textContent = 'Checking…';
+        try { const r = await sync.testConnection(); msg.textContent = `Connected to ${r.full_name}, with write access.`; }
+        catch (e) { msg.textContent = `Error: ${e.message}`; }
         sync.saveSettings(prev);
         return false;
       } },
-      { label: 'Salvează', primary: true, onClick: () => {
+      { label: 'Save', primary: true, onClick: () => {
         sync.saveSettings(values());
-        toast('Setări salvate.');
+        toast('Settings saved.');
         if (ctrl.view) {
           ctrl.setStatus(sync.hasRemote() ? (ctrl.status === 'local' ? 'dirty' : ctrl.status) : 'local');
           if (sync.hasRemote() && ctrl.status === 'dirty') ctrl.save();
@@ -269,21 +269,21 @@ function openSettings() {
 async function showHome() {
   ctrl.id = null;
   ctrl.view = null;
-  document.title = 'Hoinar · Călătorii';
-  const grid = h('div', { class: 'trip-grid' }, h('div', { class: 'loading' }, 'Se încarcă…'));
+  document.title = 'Hoinar · Trips';
+  const grid = h('div', { class: 'trip-grid' }, h('div', { class: 'loading' }, 'Loading…'));
   app.replaceChildren(h('div', { class: 'home' },
     h('header', { class: 'home-top' },
       h('a', { class: 'logo', href: '#/', html: LOGO_SVG }), h('span', { class: 'brand' }, 'Hoinar'),
       h('div', { class: 'spacer' }),
-      h('button', { class: 'btn', onclick: openSettings }, icon('settings', 16), h('span', null, 'Setări')),
-      h('button', { class: 'btn primary', onclick: newTripDialog }, icon('plus', 16), h('span', null, 'Călătorie nouă'))),
-    h('main', { class: 'home-main' }, h('h1', null, 'Călătoriile mele'),
-      !sync.hasRemote() && h('div', { class: 'banner' }, h('div', null, 'Doar citire: conectează GitHub în Setări ca să salvezi modificările în repo.')),
+      h('button', { class: 'btn', onclick: openSettings }, icon('settings', 16), h('span', null, 'Settings')),
+      h('button', { class: 'btn primary', onclick: newTripDialog }, icon('plus', 16), h('span', null, 'New trip'))),
+    h('main', { class: 'home-main' }, h('h1', null, 'My trips'),
+      !sync.hasRemote() && h('div', { class: 'banner' }, h('div', null, 'Read-only: connect GitHub in Settings to save changes to the repository.')),
       grid)));
 
   let list = [];
   try { const r = await sync.read(INDEX); if (r) list = JSON.parse(r.text).trips || []; }
-  catch (e) { toast(`Nu s-a putut citi lista: ${e.message}`, 5000); }
+  catch (e) { toast(`Could not read the trip list: ${e.message}`, 5000); }
   const seen = new Set(list.map((x) => x.id));
   const drafts = sync.listDrafts();
   for (const d of drafts) if (!seen.has(d.trip.id)) list.push({ ...d.trip, localOnly: true });
@@ -292,37 +292,37 @@ async function showHome() {
   list.sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
 
   grid.replaceChildren(...(list.length ? list.map((t) => {
-    const status = t.endDate && t.endDate < today ? 'Încheiată' : t.startDate && t.startDate <= today ? 'În desfășurare' : 'Urmează';
+    const status = t.endDate && t.endDate < today ? 'Finished' : t.startDate && t.startDate <= today ? 'In progress' : 'Upcoming';
     return h('a', { class: 'trip-card', href: `#/trip/${t.id}` },
       h('div', { class: 'trip-card-art', style: { '--h': String([...t.id].reduce((s, c) => s + c.charCodeAt(0), 0) % 360) } }, icon('map', 28)),
       h('div', { class: 'trip-card-body' },
         h('div', { class: 'trip-card-title' }, t.title),
-        h('div', { class: 'trip-card-meta' }, t.startDate ? `${fmtDayMonthYear(t.startDate)} – ${fmtDayMonthYear(t.endDate)}` : 'Fără date'),
+        h('div', { class: 'trip-card-meta' }, t.startDate ? `${fmtDayMonthYear(t.startDate)} – ${fmtDayMonthYear(t.endDate)}` : 'No dates'),
         h('div', { class: 'tags' },
           h('span', { class: 'tag' }, status),
-          t.localOnly && h('span', { class: 'tag warn' }, 'Doar local'),
-          dirtyIds.has(t.id) && !t.localOnly && h('span', { class: 'tag warn' }, 'Nesalvat'))));
-  }) : [h('div', { class: 'empty-state' }, h('p', null, 'Nicio călătorie încă.'), h('button', { class: 'btn primary', onclick: newTripDialog }, 'Creează prima călătorie'))]));
+          t.localOnly && h('span', { class: 'tag warn' }, 'Local only'),
+          dirtyIds.has(t.id) && !t.localOnly && h('span', { class: 'tag warn' }, 'Unsaved'))));
+  }) : [h('div', { class: 'empty-state' }, h('p', null, 'No trips yet.'), h('button', { class: 'btn primary', onclick: newTripDialog }, 'Create your first trip'))]));
 }
 
 function newTripDialog() {
   const today = toISO(new Date());
-  const title = h('input', { placeholder: 'ex.: Japonia 2027' });
+  const title = h('input', { placeholder: 'e.g. Japan 2027' });
   const start = h('input', { type: 'date', value: addDays(today, 30) });
   const end = h('input', { type: 'date', value: addDays(today, 37) });
   const currency = h('input', { value: 'EUR', maxlength: 3 });
   openDialog({
-    title: 'Călătorie nouă',
+    title: 'New trip',
     body: h('div', { class: 'form' },
-      h('label', { class: 'field' }, h('span', null, 'Unde mergi?'), title),
-      h('div', { class: 'row2' }, h('label', { class: 'field' }, h('span', null, 'Început'), start), h('label', { class: 'field' }, h('span', null, 'Sfârșit'), end)),
-      h('label', { class: 'field' }, h('span', null, 'Monedă'), currency)),
-    actions: [{ label: 'Renunță' }, {
-      label: 'Creează', primary: true,
+      h('label', { class: 'field' }, h('span', null, 'Where are you going?'), title),
+      h('div', { class: 'row2' }, h('label', { class: 'field' }, h('span', null, 'Start'), start), h('label', { class: 'field' }, h('span', null, 'End'), end)),
+      h('label', { class: 'field' }, h('span', null, 'Currency'), currency)),
+    actions: [{ label: 'Cancel' }, {
+      label: 'Create', primary: true,
       onClick: async () => {
         const name = title.value.trim();
         if (!name) { title.focus(); return false; }
-        if (!start.value || !end.value || start.value > end.value) { toast('Verifică datele.'); return false; }
+        if (!start.value || !end.value || start.value > end.value) { toast('Check the dates.'); return false; }
         const year = start.value.slice(0, 4);
         const slug = slugify(name);
         let id = slug.endsWith(year) ? slug : `${slug}-${year}`;
@@ -348,7 +348,7 @@ async function handleImportLink(raw) {
   if (!id) {
     try { const r = await sync.read(INDEX); const trips = r ? JSON.parse(r.text).trips || [] : []; if (trips.length === 1) id = trips[0].id; } catch { /* ignore */ }
   }
-  if (!id) { toast('Linkul nu spune pentru ce călătorie e. Deschide călătoria și folosește „Importă de la Claude”.', 6000); location.replace('#/'); return; }
+  if (!id) { toast('The link does not say which trip it is for. Open the trip and use “Import from Claude”.', 6000); location.replace('#/'); return; }
   try { sessionStorage.setItem('hoinar:pendingImport', raw); } catch { /* ignore */ }
   if (ctrl.id === id && ctrl.view) { location.replace(`#/trip/${id}`); ctrl.view.checkPendingImport(); return; }
   location.replace(`#/trip/${id}`);

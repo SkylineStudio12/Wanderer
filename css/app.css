@@ -568,7 +568,7 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
 }
 .num.emoji-pin > * { transform: none; }
 
-/* Map: "Locuri de vizitat" as emoji markers with labels */
+/* Map: "To visit" places as emoji markers with labels */
 .epin-wrap { background: none; border: 0; }
 .epin {
   width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center;
@@ -703,7 +703,7 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
 .hero .date-chip input[type="date"] { width: 8.7em; }
 @container (max-width: 520px) { .days-count { display: none; } }
 
-/* ---------- Flight cards (Rezervări) ---------- */
+/* ---------- Flight cards (Bookings) ---------- */
 .res.is-flight { padding: 0; background: none; }
 .res.is-flight .editor { background: var(--card); border-radius: 0 0 var(--radius) var(--radius); padding: 14px 16px; margin-top: -8px; }
 .fcard {

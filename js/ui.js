@@ -36,11 +36,11 @@ export function openMenu(anchor, items) {
 
 // ---------- Dialog ----------
 // actions: [{label, primary, danger, onClick}] ; onClick returning false keeps it open.
-export function openDialog({ title, body, actions = [{ label: 'Închide' }], wide = false }) {
+export function openDialog({ title, body, actions = [{ label: 'Close' }], wide = false }) {
   const dlg = h('dialog', { class: `dialog${wide ? ' wide' : ''}` });
   const close = () => { dlg.close(); dlg.remove(); };
   dlg.append(
-    h('div', { class: 'dialog-head' }, h('h2', null, title), h('button', { class: 'icon-btn', 'aria-label': 'Închide', onclick: close }, icon('x'))),
+    h('div', { class: 'dialog-head' }, h('h2', null, title), h('button', { class: 'icon-btn', 'aria-label': 'Close', onclick: close }, icon('x'))),
     h('div', { class: 'dialog-body' }, body),
     h('div', { class: 'dialog-actions' }, actions.map((a) => h('button', {
       class: `btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}`,
@@ -73,15 +73,15 @@ export function parseLocation(q) {
   const lat = +m[1], lng = +m[2];
   if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
   const nm = s.match(/\/place\/([^/@?]+)/);
-  const name = nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : 'Locație fixată';
+  const name = nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : 'Pinned location';
   return { name, lat, lng, address: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, gmapsUrl: /^https?:/.test(s) ? s : undefined };
 }
 
 export async function geocode(q, viewbox) {
-  const p = new URLSearchParams({ format: 'jsonv2', q, limit: '8', 'accept-language': 'ro,en' });
+  const p = new URLSearchParams({ format: 'jsonv2', q, limit: '8', 'accept-language': 'en' });
   if (viewbox) p.set('viewbox', viewbox.join(','));
   const r = await fetch(`https://nominatim.openstreetmap.org/search?${p}`);
-  if (!r.ok) throw new Error(`Căutare indisponibilă (${r.status})`);
+  if (!r.ok) throw new Error(`Search unavailable (${r.status})`);
   const j = await r.json();
   return j.map((x) => ({
     name: x.name || x.display_name.split(',')[0],
@@ -93,7 +93,7 @@ export async function geocode(q, viewbox) {
 }
 
 export async function reverseGeocode(lat, lng) {
-  const p = new URLSearchParams({ format: 'jsonv2', lat, lon: lng, 'accept-language': 'ro,en', zoom: '18' });
+  const p = new URLSearchParams({ format: 'jsonv2', lat, lon: lng, 'accept-language': 'en', zoom: '18' });
   const r = await fetch(`https://nominatim.openstreetmap.org/reverse?${p}`);
   if (!r.ok) return null;
   const x = await r.json();
@@ -101,7 +101,7 @@ export async function reverseGeocode(lat, lng) {
 }
 
 // Search box: type a name, paste coordinates or a Google Maps link.
-export function placeSearch({ placeholder = 'Adaugă un loc', onPick, getViewbox }) {
+export function placeSearch({ placeholder = 'Add a place', onPick, getViewbox }) {
   const input = h('input', { type: 'search', class: 'search-input', placeholder, autocomplete: 'off', 'aria-label': placeholder });
   const list = h('div', { class: 'search-results', hidden: true });
   const wrap = h('div', { class: 'search' }, icon('pin', 18), input, list);
@@ -133,12 +133,12 @@ export function placeSearch({ placeholder = 'Adaugă un loc', onPick, getViewbox
     const loc = parseLocation(q);
     if (loc) return show([loc]);
     if (/maps\.app\.goo\.gl|goo\.gl\/maps/.test(q)) {
-      return show([], 'Linkurile scurte Google nu pot fi citite. Deschide linkul și copiază adresa lungă (cu @lat,lng) sau coordonatele.');
+      return show([], 'Short Google links cannot be read. Open the link and copy the full address (with @lat,lng) or the coordinates.');
     }
-    show([], 'Se caută…');
+    show([], 'Searching…');
     try {
       const rs = await geocode(q, getViewbox?.());
-      if (my === seq) show(rs, rs.length ? null : 'Niciun rezultat. Încearcă alt nume sau lipește coordonatele.');
+      if (my === seq) show(rs, rs.length ? null : 'No results. Try another name or paste coordinates.');
     } catch (e) { if (my === seq) show([], e.message); }
   }, 450);
 
@@ -180,7 +180,7 @@ export function extractJson(text) {
     const end = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
     try { return JSON.parse(t.slice(start, end + 1)); } catch { /* try next form */ }
   }
-  throw new Error('Nu am găsit un JSON valid în textul lipit. Copiază tot blocul primit de la Claude.');
+  throw new Error('No valid JSON found in the pasted text. Copy the whole block you got from Claude.');
 }
 
 // Two-tab body for "add" dialogs: manual form or JSON pasted from Claude.

@@ -7,10 +7,10 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
 - One file per trip: `data/trips/<id>.json`. `data/trips/index.json` lists the trips for the home page (`id`, `title`, `startDate`, `endDate`).
 - After every edit, run `node scripts/validate.mjs` (add `--fix` to regenerate `index.json`) and fix any errors before committing.
 - Every change you push goes straight to `main` without asking first. If you worked on a branch, merge it into `main` and push right away.
-- Commit straight to `main` with a short Romanian message (e.g. `Thailanda: adaugă ziua 4 în Ayutthaya`). Pages redeploys in about 1 min. The app reads through the GitHub API, so the change shows up even sooner.
+- Commit straight to `main` with a short English message (e.g. `Thailand: add day 4 in Ayutthaya`). Pages redeploys in about 1 min. The app reads through the GitHub API, so the change shows up even sooner.
 - Keep the 2-space JSON formatting and the existing `id` values. New ids: any unique string, e.g. `p_<short-slug>`.
 - Look up real coordinates for every place (lat/lng in decimal degrees). A place without coordinates doesn't appear on the map and has no travel times.
-- The user writes in Romanian; write `notes`, `subtitle` and similar fields in Romanian. Keep place `name` in its usual international form.
+- The app is in English: write `notes`, `subtitle`, `priceNote` and similar fields in English. Keep place `name` in its usual international form.
 
 ### Trip schema
 
@@ -27,13 +27,13 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
   "reservations": [{
     "id": "r_x", "type": "flight|hotel|car|train|boat|activity|other",
     "title": "", "start": "2024-12-20T08:30", "end": "", "confirmation": "",
-    "cost": 0, "currency": "EUR",   // optional; omit when the cost is in the trip currency (not converted, listed apart in Buget)
+    "cost": 0, "currency": "EUR",   // optional; omit when the cost is in the trip currency (not converted, listed separately in Budget)
     "priceNote": "for 2 people", "url": "", "notes": "",
     // flights only: "flightNumber": "TK 64", "airline": "Turkish Airlines", "from": "IST", "to": "BKK" (IATA),
     // "aircraft": "Boeing 787-9", "aircraftCode": "B789" (ICAO, picks the illustration), "seat": "16A, 16B",
     // "durationMin": 535, "cabin": "Economy". start/end are local times at each airport.
   }],
-  "places": [ /* items not yet scheduled ("Locuri de vizitat") */ ],
+  "places": [ /* items not yet scheduled ("To visit") */ ],
   "days": [                          // exactly one entry per date startDate..endDate, in order
     { "date": "2024-12-20", "subtitle": "", "items": [ /* items, in visiting order */ ] }
   ]
@@ -49,7 +49,7 @@ Item (`days[].items[]` and `places[]`):
   "cost": 200, "category": "food|transport|lodging|activities|shopping|other",
   "notes": "", "url": "", "gmapsUrl": "",
   "checkIn": "2026-11-14", "checkOut": "2026-11-21", "platform": "Booking.com" }  // lodging items (category "lodging") use these instead of time/duration/url
-// "kind": what the place is, shown as an emoji and used by the filter bar in "Locuri de vizitat".
+// "kind": what the place is, shown as an emoji and used by the filter bar in "To visit".
 // One of: temple historic museum art market restaurant streetfood cafe dessert bar mall nature viewpoint
 // beach island village spa activity hotel airport transport other (see KINDS in js/store.js). Always set it.
 { "id": "n_x", "type": "note", "text": "free text between places" }
@@ -59,7 +59,7 @@ All fields except `id`, `type` and `name` (or `text` for notes) are optional. Wh
 
 ### Accommodation comparison (`compare`)
 
-The optional top-level `compare` array feeds the "Compară cazări" section. Each entry describes one hotel or apartment; only `id` and `name` are required:
+The optional top-level `compare` array feeds the "Compare stays" tab. Each entry describes one hotel or apartment; only `id` and `name` are required:
 
 ```jsonc
 { "id": "h_x", "name": "Tamarind Village", "group": "Chiang Mai 5-12 dec", "badge": "Recomandat",
@@ -70,7 +70,7 @@ The optional top-level `compare` array feeds the "Compară cazări" section. Eac
   "source": "Booking.com, 30 nov 2026", "favorite": true }
 ```
 
-Claudes without repo access don't edit this file. They reply with a JSON payload `{ "trip", "group", "hotels": [...], "remove": [names or ids] }`, and the user pastes it into the app ("Importă de la Claude") or opens `<app>/#/import/<encodeURIComponent(JSON)>`. Hotels are matched by `id` or by name, ignoring case and accents, and only the fields sent are updated. The app shows a preview and then saves to GitHub itself. "Copiază instrucțiunile pentru Claude" in the app generates the full prompt (`claudePrompt` in `js/compare.js`).
+Claudes without repo access don't edit this file. They reply with a JSON payload `{ "trip", "group", "hotels": [...], "remove": [names or ids] }`, and the user pastes it into the app ("Import from Claude") or opens `<app>/#/import/<encodeURIComponent(JSON)>`. Hotels are matched by `id` or by name, ignoring case and accents, and only the fields sent are updated. The app shows a preview and then saves to GitHub itself. "Copy instructions for Claude" in the app generates the full prompt (`claudePrompt` in `js/compare.js`).
 
 ## Code map
 

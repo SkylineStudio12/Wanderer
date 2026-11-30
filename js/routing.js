@@ -3,12 +3,12 @@
 import { haversine } from './utils.js';
 
 export const MODES = {
-  walk: { label: 'Pe jos', icon: 'walk', profile: 'routed-foot', gmaps: 'walking', kmh: 4.5, detour: 1.3 },
-  drive: { label: 'Mașină', icon: 'car', profile: 'routed-car', gmaps: 'driving', kmh: 45, detour: 1.35 },
-  bike: { label: 'Bicicletă', icon: 'bike', profile: 'routed-bike', gmaps: 'bicycling', kmh: 15, detour: 1.3 },
-  transit: { label: 'Transport public', icon: 'bus', profile: 'routed-car', factor: 1.5, gmaps: 'transit', kmh: 25, detour: 1.4 },
-  flight: { label: 'Avion', icon: 'plane', kmh: 700, detour: 1, extraMin: 30 },
-  boat: { label: 'Barcă / feribot', icon: 'boat', kmh: 30, detour: 1.15 },
+  walk: { label: 'Walk', icon: 'walk', profile: 'routed-foot', gmaps: 'walking', kmh: 4.5, detour: 1.3 },
+  drive: { label: 'Car', icon: 'car', profile: 'routed-car', gmaps: 'driving', kmh: 45, detour: 1.35 },
+  bike: { label: 'Bike', icon: 'bike', profile: 'routed-bike', gmaps: 'bicycling', kmh: 15, detour: 1.3 },
+  transit: { label: 'Public transport', icon: 'bus', profile: 'routed-car', factor: 1.5, gmaps: 'transit', kmh: 25, detour: 1.4 },
+  flight: { label: 'Plane', icon: 'plane', kmh: 700, detour: 1, extraMin: 30 },
+  boat: { label: 'Boat / ferry', icon: 'boat', kmh: 30, detour: 1.15 },
 };
 
 export function defaultMode(a, b) {

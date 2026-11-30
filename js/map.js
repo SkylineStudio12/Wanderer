@@ -16,7 +16,7 @@ function pinIcon(color, label, small) {
   });
 }
 
-// "Locuri de vizitat": white round marker with the place's emoji and its name underneath.
+// "To visit": white round marker with the place's emoji and its name underneath.
 function emojiIcon(emoji, name) {
   return L.divIcon({
     className: 'epin-wrap',
@@ -31,17 +31,17 @@ export class TripMap {
   constructor(el, { onMarkerClick, onMapClick }) {
     this.map = L.map(el, { zoomControl: false, worldCopyJump: true }).setView([25, 10], 2);
     const bases = {
-      Hartă: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      Map: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }),
-      Stradal: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19, attribution: 'Hartă &copy; Esri',
+      Streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19, attribution: 'Map &copy; Esri',
       }),
-      Satelit: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19, attribution: 'Imagini &copy; Esri',
+      Satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19, attribution: 'Imagery &copy; Esri',
       }),
     };
-    bases.Hartă.addTo(this.map);
+    bases.Map.addTo(this.map);
     L.control.layers(bases, null, { position: 'topright' }).addTo(this.map);
     L.control.zoom({ position: 'bottomright' }).addTo(this.map);
     this.layer = L.layerGroup().addTo(this.map);
@@ -64,11 +64,11 @@ export class TripMap {
       };
     });
     groups.push({
-      key: 'places', color: IDEA_COLOR, label: 'Locuri de vizitat', idea: true,
+      key: 'places', color: IDEA_COLOR, label: 'To visit', idea: true,
       pts: trip.places.filter(hasLL).map((it) => ({ id: it.id, name: it.name, lat: it.lat, lng: it.lng, n: '', emoji: KINDS[kindOf(it)].emoji })),
     });
     groups.push({
-      key: 'compare', color: HOTEL_COLOR, label: 'Cazare de comparat', idea: true,
+      key: 'compare', color: HOTEL_COLOR, label: 'Stay to compare', idea: true,
       pts: (trip.compare || []).filter(hasLL).map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, n: x.favorite ? '★' : 'H', big: true })),
     });
     return groups;

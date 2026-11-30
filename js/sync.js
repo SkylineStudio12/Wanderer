@@ -98,7 +98,7 @@ export async function testConnection() {
   const r = await api('');
   if (!r.ok) throw await errorOf(r);
   const j = await r.json();
-  if (!j.permissions?.push) throw new Error('Tokenul nu are drept de scriere în acest repo.');
+  if (!j.permissions?.push) throw new Error('The token cannot write to this repository.');
   return j;
 }
 

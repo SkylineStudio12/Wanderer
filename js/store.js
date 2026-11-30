@@ -4,34 +4,34 @@ export const DAY_COLORS = ['#e8554e', '#2f80ed', '#1f9d63', '#ef8a17', '#8e44ad'
 export const IDEA_COLOR = '#7c8490';
 
 export const CATEGORIES = {
-  food: 'Mâncare', transport: 'Transport', lodging: 'Cazare',
-  activities: 'Activități', shopping: 'Cumpărături', other: 'Altele',
+  food: 'Food', transport: 'Transport', lodging: 'Accommodation',
+  activities: 'Activities', shopping: 'Shopping', other: 'Other',
 };
 
-// Kinds of places, shown as emoji (filter bar in "Locuri de vizitat", place editor).
+// Kinds of places, shown as emoji (filter bar in "To visit", place editor).
 export const KINDS = {
-  temple: { emoji: '🛕', label: 'Temple' },
-  historic: { emoji: '🏯', label: 'Monumente' },
-  museum: { emoji: '🏛️', label: 'Muzee' },
-  art: { emoji: '🎨', label: 'Artă' },
-  market: { emoji: '🛍️', label: 'Piețe' },
-  restaurant: { emoji: '🍜', label: 'Restaurante' },
+  temple: { emoji: '🛕', label: 'Temples' },
+  historic: { emoji: '🏯', label: 'Landmarks' },
+  museum: { emoji: '🏛️', label: 'Museums' },
+  art: { emoji: '🎨', label: 'Art' },
+  market: { emoji: '🛍️', label: 'Markets' },
+  restaurant: { emoji: '🍜', label: 'Restaurants' },
   streetfood: { emoji: '🍢', label: 'Street food' },
-  cafe: { emoji: '☕', label: 'Cafenele' },
-  dessert: { emoji: '🍧', label: 'Deserturi' },
-  bar: { emoji: '🍺', label: 'Baruri' },
-  mall: { emoji: '🏬', label: 'Mall-uri' },
-  nature: { emoji: '🌳', label: 'Natură' },
-  viewpoint: { emoji: '🌄', label: 'Priveliști' },
-  beach: { emoji: '🏖️', label: 'Plaje' },
-  island: { emoji: '🏝️', label: 'Insule' },
-  village: { emoji: '🏡', label: 'Sate' },
+  cafe: { emoji: '☕', label: 'Cafés' },
+  dessert: { emoji: '🍧', label: 'Desserts' },
+  bar: { emoji: '🍺', label: 'Bars' },
+  mall: { emoji: '🏬', label: 'Malls' },
+  nature: { emoji: '🌳', label: 'Nature' },
+  viewpoint: { emoji: '🌄', label: 'Viewpoints' },
+  beach: { emoji: '🏖️', label: 'Beaches' },
+  island: { emoji: '🏝️', label: 'Islands' },
+  village: { emoji: '🏡', label: 'Villages' },
   spa: { emoji: '💆', label: 'Spa' },
-  activity: { emoji: '🎟️', label: 'Activități' },
-  hotel: { emoji: '🏨', label: 'Cazare' },
-  airport: { emoji: '✈️', label: 'Aeroporturi' },
+  activity: { emoji: '🎟️', label: 'Activities' },
+  hotel: { emoji: '🏨', label: 'Stays' },
+  airport: { emoji: '✈️', label: 'Airports' },
   transport: { emoji: '🚉', label: 'Transport' },
-  other: { emoji: '📍', label: 'Altele' },
+  other: { emoji: '📍', label: 'Other' },
 };
 
 // Best guess for a place without an explicit `kind` (name, OSM type, cost category).
@@ -43,12 +43,12 @@ export function guessKind(it, osmType = '') {
     [/[\s(](wat|temple|templu|pagoda|shrine|chedi|place of worship)[\s)]/, 'temple'],
     [/historical park|ruins|palace|palat|monument|castle|fort\b/, 'historic'],
     [/museum|muzeu|gallery|galerie/, 'museum'],
-    [/market|bazaar|walking street|piața|piață|marketplace/, 'market'],
+    [/market|bazaar|walking street|marketplace/, 'market'],
     [/\bmall\b|central festival|department store/, 'mall'],
     [/caf[eé]|coffee|bakery|bake house|cookie|breakfast/, 'cafe'],
     [/mango|dessert|ice cream|gelato|roti|sweet/, 'dessert'],
     [/\bbar\b|\bpub\b|beer|brewery/, 'bar'],
-    [/beach|plaja|plajă|\bhaad\b/, 'beach'],
+    [/beach|\bhaad\b/, 'beach'],
     [/\bkoh\b|\bko\b|island|insula/, 'island'],
     [/viewpoint|view point|belvedere/, 'viewpoint'],
     [/waterfall|falls|national park|\bpark\b|garden|cascad|peak|mountain/, 'nature'],
@@ -63,19 +63,19 @@ export function guessKind(it, osmType = '') {
 }
 export const kindOf = (it) => (KINDS[it.kind] ? it.kind : guessKind(it));
 
-// Icons for place categories (filters in "Locuri de vizitat").
+// Icons for place categories.
 export const CATEGORY_ICONS = {
   food: 'food', transport: 'bus', lodging: 'bed', activities: 'ticket', shopping: 'bag', other: 'tag',
 };
 
 export const RES_TYPES = {
-  flight: { label: 'Zbor', icon: 'plane', cat: 'transport' },
-  hotel: { label: 'Cazare', icon: 'bed', cat: 'lodging' },
-  car: { label: 'Mașină închiriată', icon: 'car', cat: 'transport' },
-  train: { label: 'Tren / autobuz', icon: 'train', cat: 'transport' },
-  boat: { label: 'Feribot', icon: 'boat', cat: 'transport' },
-  activity: { label: 'Activitate', icon: 'ticket', cat: 'activities' },
-  other: { label: 'Altele', icon: 'tag', cat: 'other' },
+  flight: { label: 'Flight', icon: 'plane', cat: 'transport' },
+  hotel: { label: 'Accommodation', icon: 'bed', cat: 'lodging' },
+  car: { label: 'Car rental', icon: 'car', cat: 'transport' },
+  train: { label: 'Train / bus', icon: 'train', cat: 'transport' },
+  boat: { label: 'Ferry', icon: 'boat', cat: 'transport' },
+  activity: { label: 'Activity', icon: 'ticket', cat: 'activities' },
+  other: { label: 'Other', icon: 'tag', cat: 'other' },
 };
 
 export function blankTrip({ id, title, startDate, endDate, currency = 'EUR' }) {
@@ -87,7 +87,7 @@ export function blankTrip({ id, title, startDate, endDate, currency = 'EUR' }) {
 // the range are moved to `places` so nothing is lost.
 export function normalizeTrip(t) {
   t.version ??= 1;
-  t.title ??= 'Călătorie';
+  t.title ??= 'Trip';
   t.currency ||= 'EUR';
   t.notes ??= '';
   t.reservations ||= [];
