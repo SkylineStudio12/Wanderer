@@ -903,7 +903,8 @@
           "notes": "Căsuță; poziție aproximativă (centrul comunei Pa Phai)",
           "category": "lodging",
           "checkIn": "2026-11-28",
-          "checkOut": "2026-12-05"
+          "checkOut": "2026-12-05",
+          "platform": "Booking.com"
         },
         {
           "id": "p_daen_niyom",
