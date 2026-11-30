@@ -157,6 +157,8 @@ export function applyImport(trip, plan) {
       if (k === 'id' || (k === 'name' && norm(v) === norm(x.name))) continue;
       if (v == null || (Array.isArray(v) && !v.length)) delete x[k]; else x[k] = v;
     }
+    // New coordinates without the "approximate" flag: the position is exact now.
+    if ('lat' in patch && 'lng' in patch && !('approxLocation' in patch)) delete x.approxLocation;
   }
   const gone = new Set(plan.removes.map((x) => x.id));
   trip.compare = trip.compare.filter((x) => !gone.has(x.id));
@@ -255,11 +257,13 @@ export class CompareView {
       list = [...list].sort((a, b) => score.get(b).count - score.get(a).count || score.get(b).hours - score.get(a).hours || (a.pricePerNight ?? 1e12) - (b.pricePerNight ?? 1e12));
     }
 
+    const needFix = this.needsLocation(all.filter((x) => !this.group || x.group === this.group));
     const actions = h('div', { class: 'gap' },
       h('button', { class: 'btn small primary', onclick: () => this.openImport() }, icon('download', 16), 'Import from Claude'),
       h('button', { class: 'icon-btn', title: 'More', onclick: (e) => openMenu(e.currentTarget, [
         { label: 'Add a place manually', short: 'Add', icon: 'plus', emoji: '✍️', tile: true, onClick: () => this.editDialog(null) },
         { label: 'Copy instructions for Claude', short: 'Prompt', icon: 'copy', emoji: '📋', tile: true, onClick: () => this.copyPrompt() },
+        { label: `Copy prompt to fix locations${needFix.length ? ` (${needFix.length})` : ''}`, icon: 'crosshair', disabled: !needFix.length, onClick: () => this.copyFixPrompt(needFix) },
         { label: 'Copy data as JSON', short: 'JSON', icon: 'copy', emoji: '📄', tile: true, disabled: !all.length, onClick: () => copyText(JSON.stringify({ trip: this.trip.id, hotels: list }, null, 2), 'JSON copied.') },
         { label: this.v.layout.classList.contains('no-map') ? 'Show the map' : 'Hide the map (wide table)', short: 'Map', icon: 'expand', emoji: '🗺️', tile: true, onClick: () => this.v.toggleMapPane() },
         null,
@@ -404,6 +408,26 @@ export class CompareView {
     };
     this.v.store.mutate((t) => t.reservations.push(r));
     toast('Added to Bookings.');
+  }
+
+  // Stays without an exact position (no pin, or a dashed "approximate" one).
+  needsLocation(list) { return list.filter((x) => !Number.isFinite(x.lat) || !Number.isFinite(x.lng) || x.approxLocation); }
+
+  copyFixPrompt(list) {
+    const rows = list.map((x) => ({ id: x.id, name: x.name, address: x.address, area: x.area, url: x.url })
+      ).map((x) => Object.fromEntries(Object.entries(x).filter(([, v]) => v)));
+    const text = `Find the exact location of these places to stay (trip "${this.trip.title}"). For each one, look it up (web search, Google Maps, the booking page's map) and give the coordinates of the property itself, in decimal degrees with 5 decimals.
+Reply with ONE \`\`\`json code block in exactly this format, one object per property, keeping each "id" and "name" as given:
+
+{ "trip": "${this.trip.id}", "hotels": [ { "id": "h_x", "name": "…", "lat": 8.03652, "lng": 98.82301 } ] }
+
+If you can't find the exact spot, give your best estimate and add "approxLocation": true to that object. Don't add any other fields.
+
+The properties:
+${JSON.stringify(rows, null, 1)}
+
+If you can run code, also add a link under the block: ${appBaseUrl()}#/import/ followed by encodeURIComponent(the JSON above).`;
+    copyText(text, `Prompt copied for ${list.length} ${list.length === 1 ? 'stay' : 'stays'}. Paste it into a conversation with Claude or GPT, then import the reply.`);
   }
 
   copyPrompt() { copyText(claudePrompt(this.trip, this.group), 'Instructions copied. Paste them into a conversation with Claude.'); }
