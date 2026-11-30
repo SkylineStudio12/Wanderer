@@ -6,34 +6,9 @@
   "endDate": "2025-01-11",
   "currency": "THB",
   "budget": null,
-  "notes": "Exemplu pornit de la itinerarul din captură. Zilele 4-23 sunt goale: completează-le în aplicație sau cere-i lui Claude.",
+  "notes": "Traseu: Bangkok (20-25 dec) → Koh Samui (26-29 dec) → Koh Phangan (30 dec - 2 ian) → Krabi/Ao Nang (3-7 ian) → Koh Phi Phi (8-9 ian) → Phuket (10-11 ian).\nCosturile sunt estimări (THB) pentru intrări, tururi și transport; zborurile și cazările nu sunt incluse. Adaugă-le ca rezervări după ce le faci.\nȚinută decentă la temple (umeri și genunchi acoperiți). Sezon uscat pe coasta Andaman; pe Samui/Phangan pot fi averse în decembrie.",
   "reservations": [],
-  "places": [
-    {
-      "id": "p_samui",
-      "type": "place",
-      "name": "Koh Samui",
-      "lat": 9.512,
-      "lng": 100.0136,
-      "address": "Ko Samui, Surat Thani"
-    },
-    {
-      "id": "p_krabi",
-      "type": "place",
-      "name": "Krabi (Ao Nang)",
-      "lat": 8.032,
-      "lng": 98.822,
-      "address": "Ao Nang, Krabi"
-    },
-    {
-      "id": "p_phiphi",
-      "type": "place",
-      "name": "Koh Phi Phi",
-      "lat": 7.7407,
-      "lng": 98.7784,
-      "address": "Ko Phi Phi Don, Krabi"
-    }
-  ],
+  "places": [],
   "days": [
     {
       "date": "2024-12-20",
@@ -98,7 +73,7 @@
     },
     {
       "date": "2024-12-21",
-      "subtitle": "",
+      "subtitle": "Chinatown și Wat Arun",
       "items": [
         {
           "id": "p_china",
@@ -121,7 +96,7 @@
     },
     {
       "date": "2024-12-22",
-      "subtitle": "",
+      "subtitle": "Siam și piața plutitoare",
       "items": [
         {
           "id": "p_siam",
@@ -144,103 +119,943 @@
     },
     {
       "date": "2024-12-23",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Excursie la Ayutthaya",
+      "items": [
+        {
+          "id": "p_bangpain",
+          "type": "place",
+          "name": "Bang Pa-In Royal Palace",
+          "lat": 14.2328,
+          "lng": 100.5791,
+          "address": "Bang Pa-In, Phra Nakhon Si Ayutthaya",
+          "time": "08:30",
+          "duration": 75,
+          "travelMode": "drive",
+          "cost": 100,
+          "category": "activities",
+          "notes": "Palatul de vară regal, pe drum spre Ayutthaya. Ținută decentă."
+        },
+        {
+          "id": "p_mahathat",
+          "type": "place",
+          "name": "Wat Mahathat",
+          "lat": 14.3567,
+          "lng": 100.5672,
+          "address": "Naresuan Rd, Tha Wasukri, Phra Nakhon Si Ayutthaya",
+          "duration": 60,
+          "travelMode": "drive",
+          "cost": 50,
+          "category": "activities",
+          "notes": "Capul de Buddha prins în rădăcinile copacului."
+        },
+        {
+          "id": "p_sisanphet",
+          "type": "place",
+          "name": "Wat Phra Si Sanphet",
+          "lat": 14.3559,
+          "lng": 100.5585,
+          "address": "Pratu Chai, Phra Nakhon Si Ayutthaya",
+          "duration": 60,
+          "cost": 50,
+          "category": "activities"
+        },
+        {
+          "id": "p_chaiwatthanaram",
+          "type": "place",
+          "name": "Wat Chaiwatthanaram",
+          "lat": 14.343,
+          "lng": 100.5419,
+          "address": "Ban Pom, Phra Nakhon Si Ayutthaya",
+          "duration": 60,
+          "travelMode": "drive",
+          "cost": 50,
+          "category": "activities",
+          "notes": "Cel mai frumos la apus."
+        },
+        {
+          "id": "n_ayutthaya",
+          "type": "note",
+          "text": "Întoarcere la Bangkok cu trenul (~1,5 h) sau cu mașina/șofer închiriat pentru toată ziua."
+        }
+      ]
     },
     {
       "date": "2024-12-24",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Bangkok modern și Ajunul Crăciunului",
+      "items": [
+        {
+          "id": "p_jimthompson",
+          "type": "place",
+          "name": "Jim Thompson House",
+          "lat": 13.7493,
+          "lng": 100.5283,
+          "address": "6 Soi Kasem San 2, Rama I Rd, Wang Mai, Pathum Wan, Bangkok",
+          "time": "10:00",
+          "duration": 75,
+          "cost": 200,
+          "category": "activities",
+          "notes": "Vizite doar cu ghid, la intervale fixe."
+        },
+        {
+          "id": "p_lumphini",
+          "type": "place",
+          "name": "Lumphini Park",
+          "lat": 13.7314,
+          "lng": 100.5414,
+          "address": "Rama IV Rd, Lumphini, Pathum Wan, Bangkok",
+          "duration": 60,
+          "travelMode": "transit",
+          "notes": "Varani în jurul lacului."
+        },
+        {
+          "id": "p_traimit",
+          "type": "place",
+          "name": "Wat Traimit (Golden Buddha)",
+          "lat": 13.7378,
+          "lng": 100.5135,
+          "address": "661 Charoen Krung Rd, Talat Noi, Samphanthawong, Bangkok",
+          "duration": 45,
+          "travelMode": "transit",
+          "cost": 100,
+          "category": "activities"
+        },
+        {
+          "id": "p_iconsiam",
+          "type": "place",
+          "name": "ICONSIAM",
+          "lat": 13.7267,
+          "lng": 100.5106,
+          "address": "299 Charoen Nakhon Rd, Khlong Ton Sai, Khlong San, Bangkok",
+          "duration": 120,
+          "travelMode": "boat",
+          "category": "shopping",
+          "notes": "Mall pe malul râului, cu piață plutitoare interioară (SookSiam). Cu feribotul gratuit de la Sathorn Pier."
+        },
+        {
+          "id": "p_asiatique",
+          "type": "place",
+          "name": "Asiatique The Riverfront",
+          "lat": 13.7044,
+          "lng": 100.503,
+          "address": "2194 Charoen Krung Rd, Wat Phraya Krai, Bang Kho Laem, Bangkok",
+          "time": "19:00",
+          "duration": 150,
+          "travelMode": "boat",
+          "category": "food",
+          "notes": "Seara de Ajun: piață de noapte, roata mare, cină pe malul râului."
+        }
+      ]
     },
     {
       "date": "2024-12-25",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Kanchanaburi: cascade și Podul de pe râul Kwai",
+      "items": [
+        {
+          "id": "p_erawan",
+          "type": "place",
+          "name": "Erawan Falls",
+          "lat": 14.3689,
+          "lng": 99.144,
+          "address": "Erawan National Park, Tha Kradan, Si Sawat, Kanchanaburi",
+          "time": "06:30",
+          "duration": 180,
+          "travelMode": "drive",
+          "cost": 300,
+          "category": "activities",
+          "notes": "Plecare devreme din Bangkok (~3 h cu mașina). 7 niveluri de cascade, se poate înota. Parcul se închide la 16:30. Ia costum de baie."
+        },
+        {
+          "id": "p_riverkwai",
+          "type": "place",
+          "name": "Bridge over the River Kwai",
+          "lat": 14.0408,
+          "lng": 99.5037,
+          "address": "Tha Makham, Mueang Kanchanaburi, Kanchanaburi",
+          "duration": 45,
+          "travelMode": "drive"
+        },
+        {
+          "id": "p_warcemetery",
+          "type": "place",
+          "name": "Kanchanaburi War Cemetery",
+          "lat": 14.0326,
+          "lng": 99.5263,
+          "address": "Saeng Chuto Rd, Ban Nuea, Mueang Kanchanaburi, Kanchanaburi",
+          "duration": 40,
+          "travelMode": "drive",
+          "notes": "Plus Thailand-Burma Railway Centre, alături (muzeu, ~150 THB)."
+        },
+        {
+          "id": "n_kanchanaburi",
+          "type": "note",
+          "text": "Întoarcere la Bangkok seara. Mai simplu: un tur organizat de o zi sau mașină cu șofer."
+        }
+      ]
     },
     {
       "date": "2024-12-26",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Zbor spre Koh Samui",
+      "items": [
+        {
+          "id": "p_bkk",
+          "type": "place",
+          "name": "Suvarnabhumi Airport (BKK)",
+          "lat": 13.69,
+          "lng": 100.7501,
+          "address": "Bang Phli, Samut Prakan",
+          "duration": 120,
+          "notes": "Bangkok Airways zboară BKK → USM (aprox. 1 h 5 min)."
+        },
+        {
+          "id": "p_usm",
+          "type": "place",
+          "name": "Samui International Airport (USM)",
+          "lat": 9.5478,
+          "lng": 100.0623,
+          "address": "Bo Phut, Ko Samui, Surat Thani",
+          "travelMode": "flight"
+        },
+        {
+          "id": "n_cazare_samui",
+          "type": "note",
+          "text": "Cazare Koh Samui (26-30 dec): Chaweng pentru viață de noapte sau Bophut / Fisherman's Village pentru liniște."
+        },
+        {
+          "id": "p_chaweng",
+          "type": "place",
+          "name": "Chaweng Beach",
+          "lat": 9.532,
+          "lng": 100.0617,
+          "address": "Chaweng, Bo Phut, Ko Samui, Surat Thani",
+          "duration": 180,
+          "travelMode": "drive",
+          "notes": "După-amiază la plajă, seara pe Chaweng Beach Road."
+        }
+      ]
     },
     {
       "date": "2024-12-27",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Nordul insulei Koh Samui",
+      "items": [
+        {
+          "id": "p_bigbuddha_samui",
+          "type": "place",
+          "name": "Big Buddha Temple (Wat Phra Yai)",
+          "lat": 9.5713,
+          "lng": 100.0603,
+          "address": "Bo Phut, Ko Samui, Surat Thani",
+          "time": "09:30",
+          "duration": 45,
+          "travelMode": "drive",
+          "notes": "Umeri și genunchi acoperiți."
+        },
+        {
+          "id": "p_plailaem",
+          "type": "place",
+          "name": "Wat Plai Laem",
+          "lat": 9.5747,
+          "lng": 100.0756,
+          "address": "Bo Phut, Ko Samui, Surat Thani",
+          "duration": 45,
+          "travelMode": "drive",
+          "notes": "Statuia Guanyin cu 18 brațe, pe lac."
+        },
+        {
+          "id": "p_fishermans",
+          "type": "place",
+          "name": "Fisherman's Village, Bophut",
+          "lat": 9.5609,
+          "lng": 100.0254,
+          "address": "Bophut, Ko Samui, Surat Thani",
+          "time": "17:00",
+          "duration": 180,
+          "travelMode": "drive",
+          "category": "food",
+          "notes": "Vineri seara are loc Walking Street Market: mâncare de stradă și suveniruri."
+        }
+      ]
     },
     {
       "date": "2024-12-28",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Parcul Marin Național Ang Thong",
+      "items": [
+        {
+          "id": "p_nathon",
+          "type": "place",
+          "name": "Nathon Pier",
+          "lat": 9.5349,
+          "lng": 99.9357,
+          "address": "Ang Thong, Ko Samui, Surat Thani",
+          "time": "08:00",
+          "travelMode": "drive",
+          "notes": "Punctul de plecare depinde de agenție; multe tururi includ transfer de la hotel."
+        },
+        {
+          "id": "p_angthong",
+          "type": "place",
+          "name": "Ang Thong National Marine Park",
+          "lat": 9.629,
+          "lng": 99.67,
+          "address": "Ang Thong, Ko Samui, Surat Thani",
+          "duration": 420,
+          "travelMode": "boat",
+          "cost": 2200,
+          "category": "activities",
+          "notes": "Tur de o zi cu barca: caiac, snorkeling, urcare la punctul de belvedere de pe Koh Wua Talap și lacul smarald (Talay Nai) de pe Koh Mae Ko. Prețul (aprox.) include de obicei prânzul; taxa de parc se plătește separat (~300 THB)."
+        }
+      ]
     },
     {
       "date": "2024-12-29",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Sudul insulei Koh Samui",
+      "items": [
+        {
+          "id": "p_secretgarden",
+          "type": "place",
+          "name": "Secret Buddha Garden",
+          "lat": 9.4947,
+          "lng": 99.9946,
+          "address": "Taling Ngam, Ko Samui, Surat Thani",
+          "time": "09:30",
+          "duration": 60,
+          "travelMode": "drive",
+          "cost": 80,
+          "category": "activities",
+          "notes": "În munți; drum abrupt, mai sigur cu jeep/4x4 sau cu tur."
+        },
+        {
+          "id": "p_namuang",
+          "type": "place",
+          "name": "Na Muang Waterfall",
+          "lat": 9.4643,
+          "lng": 99.9969,
+          "address": "Na Mueang, Ko Samui, Surat Thani",
+          "duration": 75,
+          "travelMode": "drive",
+          "notes": "Na Muang 1 e lângă parcare; Na Muang 2 cere o drumeție de ~30 min."
+        },
+        {
+          "id": "p_hintahinyai",
+          "type": "place",
+          "name": "Hin Ta & Hin Yai",
+          "lat": 9.4475,
+          "lng": 100.0442,
+          "address": "Maret, Ko Samui, Surat Thani",
+          "duration": 30,
+          "travelMode": "drive"
+        },
+        {
+          "id": "p_lamai",
+          "type": "place",
+          "name": "Lamai Beach",
+          "lat": 9.465,
+          "lng": 100.045,
+          "address": "Lamai, Maret, Ko Samui, Surat Thani",
+          "duration": 180,
+          "travelMode": "drive",
+          "notes": "După-amiază la plajă; duminică seara este Lamai Sunday Night Market."
+        }
+      ]
     },
     {
       "date": "2024-12-30",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Mutare pe Koh Phangan",
+      "items": [
+        {
+          "id": "p_bangrak",
+          "type": "place",
+          "name": "Bangrak Pier",
+          "lat": 9.5703,
+          "lng": 100.0565,
+          "address": "Bo Phut, Ko Samui, Surat Thani",
+          "time": "10:00",
+          "travelMode": "drive"
+        },
+        {
+          "id": "p_thongsala",
+          "type": "place",
+          "name": "Thong Sala Pier",
+          "lat": 9.7139,
+          "lng": 99.9906,
+          "address": "Thong Sala, Ko Pha-ngan, Surat Thani",
+          "travelMode": "boat",
+          "cost": 300,
+          "category": "transport",
+          "notes": "Feribot Lomprayah / Haad Rin Queen / Seatran, ~30-60 min."
+        },
+        {
+          "id": "n_cazare_phangan",
+          "type": "note",
+          "text": "Cazare Koh Phangan (30 dec - 3 ian). Rezervă din timp: Revelionul e foarte aglomerat. Haad Rin pentru petrecere sau Thong Sala / Srithanu pentru liniște."
+        },
+        {
+          "id": "p_kohma",
+          "type": "place",
+          "name": "Koh Ma",
+          "lat": 9.7955,
+          "lng": 99.9765,
+          "address": "Mae Haad, Ko Pha-ngan, Surat Thani",
+          "time": "16:00",
+          "duration": 150,
+          "travelMode": "drive",
+          "notes": "Snorkeling și apus pe banca de nisip dintre Mae Haad și Koh Ma."
+        },
+        {
+          "id": "p_phantip",
+          "type": "place",
+          "name": "Phantip Night Market (Thong Sala)",
+          "lat": 9.7123,
+          "lng": 99.9938,
+          "address": "Thong Sala, Ko Pha-ngan, Surat Thani",
+          "time": "19:30",
+          "duration": 90,
+          "travelMode": "drive",
+          "category": "food"
+        }
+      ]
     },
     {
       "date": "2024-12-31",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Revelion la Haad Rin",
+      "items": [
+        {
+          "id": "p_phaeng",
+          "type": "place",
+          "name": "Phaeng Waterfall",
+          "lat": 9.7395,
+          "lng": 100.0364,
+          "address": "Than Sadet - Ko Pha-ngan National Park, Ko Pha-ngan",
+          "time": "10:00",
+          "duration": 105,
+          "travelMode": "drive",
+          "notes": "Din parcarea cascadei, urcă ~15 min pe potecă până la Domsila Viewpoint, cu priveliște spre coasta de vest."
+        },
+        {
+          "id": "p_haadrin",
+          "type": "place",
+          "name": "Haad Rin Beach (Sunrise)",
+          "lat": 9.675,
+          "lng": 100.064,
+          "address": "Haad Rin, Ban Tai, Ko Pha-ngan, Surat Thani",
+          "time": "21:00",
+          "duration": 360,
+          "travelMode": "drive",
+          "cost": 100,
+          "category": "activities",
+          "notes": "Petrecerea de Revelion pe plajă. Taxa de intrare e aproximativă. Atenție la bucket-uri și focul de artificii; ține telefonul și banii în siguranță."
+        }
+      ]
     },
     {
       "date": "2025-01-01",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Zi liniștită pe plajă",
+      "items": [
+        {
+          "id": "p_thongnaipan",
+          "type": "place",
+          "name": "Thong Nai Pan Noi",
+          "lat": 9.7975,
+          "lng": 100.078,
+          "address": "Ban Thong Nai Pan, Ko Pha-ngan, Surat Thani",
+          "time": "12:00",
+          "duration": 240,
+          "travelMode": "drive",
+          "notes": "Una dintre cele mai frumoase plaje de pe insulă. Drumul e de munte; taxiul e mai sigur decât scuterul."
+        },
+        {
+          "id": "p_bottlebeach",
+          "type": "place",
+          "name": "Bottle Beach (Haad Khuad)",
+          "lat": 9.79,
+          "lng": 100.039,
+          "address": "Haad Khuad, Ko Pha-ngan, Surat Thani",
+          "duration": 150,
+          "travelMode": "boat",
+          "notes": "Accesibilă cel mai ușor cu barca long-tail din Chaloklum."
+        }
+      ]
     },
     {
       "date": "2025-01-02",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Excursie la Koh Tao și Koh Nang Yuan",
+      "items": [
+        {
+          "id": "p_thongsala2",
+          "type": "place",
+          "name": "Thong Sala Pier",
+          "lat": 9.7139,
+          "lng": 99.9906,
+          "address": "Thong Sala, Ko Pha-ngan, Surat Thani",
+          "time": "08:00",
+          "travelMode": "drive"
+        },
+        {
+          "id": "p_nangyuan",
+          "type": "place",
+          "name": "Koh Nang Yuan",
+          "lat": 10.1167,
+          "lng": 99.8136,
+          "address": "Ko Tao, Surat Thani",
+          "duration": 180,
+          "travelMode": "boat",
+          "cost": 1900,
+          "category": "activities",
+          "notes": "Tur de snorkeling cu barca. Taxă de intrare pe Nang Yuan ~100 THB. Urcă la punctul de belvedere pentru priveliștea celor trei insule legate prin nisip."
+        },
+        {
+          "id": "p_johnsuwan",
+          "type": "place",
+          "name": "John-Suwan Viewpoint",
+          "lat": 10.0565,
+          "lng": 99.825,
+          "address": "Chalok Ban Kao, Ko Tao, Surat Thani",
+          "duration": 60,
+          "travelMode": "boat",
+          "cost": 50,
+          "category": "activities"
+        },
+        {
+          "id": "p_sairee",
+          "type": "place",
+          "name": "Sairee Beach",
+          "lat": 10.098,
+          "lng": 99.827,
+          "address": "Sairee, Ko Tao, Surat Thani",
+          "duration": 90,
+          "travelMode": "drive",
+          "notes": "Apus înainte de barca de întoarcere (verifică ora ultimei bărci)."
+        }
+      ]
     },
     {
       "date": "2025-01-03",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Transfer Koh Phangan → Ao Nang",
+      "items": [
+        {
+          "id": "p_thongsala3",
+          "type": "place",
+          "name": "Thong Sala Pier",
+          "lat": 9.7139,
+          "lng": 99.9906,
+          "address": "Thong Sala, Ko Pha-ngan, Surat Thani",
+          "time": "08:00",
+          "travelMode": "drive"
+        },
+        {
+          "id": "p_donsak",
+          "type": "place",
+          "name": "Donsak Pier",
+          "lat": 9.329,
+          "lng": 99.702,
+          "address": "Don Sak, Surat Thani",
+          "travelMode": "boat",
+          "notes": "Bilet combinat (feribot + autobuz) până la Ao Nang, de ex. Lomprayah sau Raja Ferry; ~7-9 h în total."
+        },
+        {
+          "id": "p_aonang",
+          "type": "place",
+          "name": "Ao Nang Beach",
+          "lat": 8.03,
+          "lng": 98.822,
+          "address": "Ao Nang, Mueang Krabi, Krabi",
+          "duration": 120,
+          "travelMode": "drive",
+          "cost": 1300,
+          "category": "transport",
+          "notes": "Costul (aprox.) e pentru biletul combinat Phangan → Ao Nang."
+        },
+        {
+          "id": "n_cazare_krabi",
+          "type": "note",
+          "text": "Cazare Ao Nang (3-8 ian): aproape de plajă, ca să ajungi pe jos la bărcile long-tail."
+        }
+      ]
     },
     {
       "date": "2025-01-04",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Railay",
+      "items": [
+        {
+          "id": "p_aonang_boat",
+          "type": "place",
+          "name": "Ao Nang Long-tail Boat Station",
+          "lat": 8.031,
+          "lng": 98.8225,
+          "address": "Ao Nang, Mueang Krabi, Krabi",
+          "time": "09:00",
+          "travelMode": "walk",
+          "cost": 200,
+          "category": "transport",
+          "notes": "Barca long-tail spre Railay West, ~100 THB pe drum (dus-întors aprox. 200)."
+        },
+        {
+          "id": "p_phranang",
+          "type": "place",
+          "name": "Phra Nang Cave Beach",
+          "lat": 8.006,
+          "lng": 98.84,
+          "address": "Railay, Ao Nang, Mueang Krabi, Krabi",
+          "duration": 150,
+          "travelMode": "boat",
+          "notes": "Una dintre cele mai frumoase plaje din Thailanda. Ajungi pe jos din Railay West sau East."
+        },
+        {
+          "id": "p_railayviewpoint",
+          "type": "place",
+          "name": "Railay Viewpoint & Lagoon",
+          "lat": 8.0085,
+          "lng": 98.8395,
+          "address": "Railay, Ao Nang, Mueang Krabi, Krabi",
+          "duration": 90,
+          "travelMode": "walk",
+          "notes": "Traseu abrupt cu frânghii, glod. Încălțăminte bună; nu urca după ploaie."
+        },
+        {
+          "id": "p_railaywest",
+          "type": "place",
+          "name": "Railay Beach West",
+          "lat": 8.011,
+          "lng": 98.837,
+          "address": "Railay, Ao Nang, Mueang Krabi, Krabi",
+          "time": "17:30",
+          "duration": 120,
+          "travelMode": "walk",
+          "notes": "Apus, apoi întoarcere cu ultima barcă long-tail (~18:00)."
+        }
+      ]
     },
     {
       "date": "2025-01-05",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Turul celor 4 insule",
+      "items": [
+        {
+          "id": "p_poda",
+          "type": "place",
+          "name": "Koh Poda",
+          "lat": 7.97,
+          "lng": 98.806,
+          "address": "Ao Nang, Mueang Krabi, Krabi",
+          "time": "08:30",
+          "duration": 90,
+          "travelMode": "boat",
+          "cost": 1200,
+          "category": "activities",
+          "notes": "Turul celor 4 insule (Phra Nang Cave, Chicken Island, Koh Tup, Koh Poda) cu long-tail sau speedboat. Taxă de parc ~400 THB în plus."
+        },
+        {
+          "id": "p_chicken",
+          "type": "place",
+          "name": "Chicken Island (Koh Kai)",
+          "lat": 7.959,
+          "lng": 98.809,
+          "address": "Ao Nang, Mueang Krabi, Krabi",
+          "duration": 45,
+          "travelMode": "boat",
+          "notes": "Snorkeling."
+        },
+        {
+          "id": "p_tup",
+          "type": "place",
+          "name": "Koh Tup",
+          "lat": 7.965,
+          "lng": 98.815,
+          "address": "Ao Nang, Mueang Krabi, Krabi",
+          "duration": 60,
+          "travelMode": "walk",
+          "notes": "La reflux se merge pe banca de nisip către Koh Kai și Koh Mor."
+        },
+        {
+          "id": "p_aonang_night",
+          "type": "place",
+          "name": "Ao Nang Landmark Night Market",
+          "lat": 8.0367,
+          "lng": 98.8195,
+          "address": "Ao Nang, Mueang Krabi, Krabi",
+          "time": "19:00",
+          "duration": 90,
+          "travelMode": "boat",
+          "category": "food"
+        }
+      ]
     },
     {
       "date": "2025-01-06",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Templul Tigrului și Emerald Pool",
+      "items": [
+        {
+          "id": "p_tigercave",
+          "type": "place",
+          "name": "Tiger Cave Temple (Wat Tham Suea)",
+          "lat": 8.127,
+          "lng": 98.925,
+          "address": "Krabi Noi, Mueang Krabi, Krabi",
+          "time": "07:00",
+          "duration": 150,
+          "travelMode": "drive",
+          "notes": "1.260 de trepte până în vârf; pornește devreme, înainte de căldură. Ia apă; atenție la maimuțe."
+        },
+        {
+          "id": "p_hotspring",
+          "type": "place",
+          "name": "Klong Thom Hot Spring Waterfall",
+          "lat": 7.93,
+          "lng": 99.205,
+          "address": "Khlong Thom Nuea, Khlong Thom, Krabi",
+          "duration": 75,
+          "travelMode": "drive",
+          "cost": 200,
+          "category": "activities"
+        },
+        {
+          "id": "p_emeraldpool",
+          "type": "place",
+          "name": "Emerald Pool (Sa Morakot)",
+          "lat": 7.924,
+          "lng": 99.267,
+          "address": "Khao Pra Bang Khram Wildlife Sanctuary, Khlong Thom, Krabi",
+          "duration": 120,
+          "travelMode": "drive",
+          "cost": 200,
+          "category": "activities",
+          "notes": "Ia costum de baie. Blue Pool (fără înot) e la ~1,4 km pe jos mai departe."
+        }
+      ]
     },
     {
       "date": "2025-01-07",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Insulele Hong",
+      "items": [
+        {
+          "id": "p_hong",
+          "type": "place",
+          "name": "Koh Hong (Krabi)",
+          "lat": 8.078,
+          "lng": 98.675,
+          "address": "Than Bok Khorani National Park, Ao Nang, Krabi",
+          "time": "08:30",
+          "duration": 360,
+          "travelMode": "boat",
+          "cost": 1500,
+          "category": "activities",
+          "notes": "Tur de o zi: laguna Hong, caiac, snorkeling, plajă. Taxa de parc (~300 THB) se plătește separat."
+        },
+        {
+          "id": "p_aonang2",
+          "type": "place",
+          "name": "Ao Nang Beach",
+          "lat": 8.03,
+          "lng": 98.822,
+          "address": "Ao Nang, Mueang Krabi, Krabi",
+          "time": "17:30",
+          "duration": 120,
+          "travelMode": "boat",
+          "notes": "Apus și cină."
+        }
+      ]
     },
     {
       "date": "2025-01-08",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Feribot spre Koh Phi Phi",
+      "items": [
+        {
+          "id": "p_nopparat",
+          "type": "place",
+          "name": "Nopparat Thara Pier",
+          "lat": 8.047,
+          "lng": 98.809,
+          "address": "Ao Nang, Mueang Krabi, Krabi",
+          "time": "09:00",
+          "travelMode": "drive"
+        },
+        {
+          "id": "p_tonsai",
+          "type": "place",
+          "name": "Tonsai Pier (Koh Phi Phi)",
+          "lat": 7.74,
+          "lng": 98.77,
+          "address": "Ko Phi Phi Don, Ao Nang, Mueang Krabi, Krabi",
+          "travelMode": "boat",
+          "cost": 500,
+          "category": "transport",
+          "notes": "Feribot ~2 h. La sosire se plătește taxa insulei (~20 THB)."
+        },
+        {
+          "id": "n_cazare_phiphi",
+          "type": "note",
+          "text": "Cazare Koh Phi Phi (8-10 ian): în Tonsai Village sau pe Loh Dalum, ca totul să fie la distanță de mers pe jos."
+        },
+        {
+          "id": "p_lohdalum",
+          "type": "place",
+          "name": "Loh Dalum Beach",
+          "lat": 7.7432,
+          "lng": 98.7735,
+          "address": "Ko Phi Phi Don, Krabi",
+          "duration": 120,
+          "travelMode": "walk"
+        },
+        {
+          "id": "p_phiphiview",
+          "type": "place",
+          "name": "Phi Phi Viewpoint",
+          "lat": 7.733,
+          "lng": 98.7765,
+          "address": "Ko Phi Phi Don, Krabi",
+          "time": "17:00",
+          "duration": 90,
+          "travelMode": "walk",
+          "cost": 30,
+          "category": "activities",
+          "notes": "Urcare de ~30 min pe trepte; apus peste cele două golfuri."
+        }
+      ]
     },
     {
       "date": "2025-01-09",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Maya Bay și Phi Phi Leh",
+      "items": [
+        {
+          "id": "p_mayabay",
+          "type": "place",
+          "name": "Maya Bay",
+          "lat": 7.678,
+          "lng": 98.766,
+          "address": "Ko Phi Phi Le, Krabi",
+          "time": "07:00",
+          "duration": 60,
+          "travelMode": "boat",
+          "cost": 1500,
+          "category": "activities",
+          "notes": "Tur cu barca pornit devreme, ca să eviți aglomerația. Taxa de parc ~400 THB. Înotul în golf e interzis."
+        },
+        {
+          "id": "p_pileh",
+          "type": "place",
+          "name": "Pileh Lagoon",
+          "lat": 7.695,
+          "lng": 98.77,
+          "address": "Ko Phi Phi Le, Krabi",
+          "duration": 45,
+          "travelMode": "boat",
+          "notes": "Înot în laguna cu apă turcoaz."
+        },
+        {
+          "id": "p_monkeybeach",
+          "type": "place",
+          "name": "Monkey Beach",
+          "lat": 7.755,
+          "lng": 98.759,
+          "address": "Ko Phi Phi Don, Krabi",
+          "duration": 40,
+          "travelMode": "boat",
+          "notes": "Nu hrăni maimuțele și ține lucrurile închise."
+        },
+        {
+          "id": "p_bamboo",
+          "type": "place",
+          "name": "Bamboo Island",
+          "lat": 7.813,
+          "lng": 98.786,
+          "address": "Ko Phai, Krabi",
+          "duration": 120,
+          "travelMode": "boat",
+          "notes": "Plajă și snorkeling."
+        }
+      ]
     },
     {
       "date": "2025-01-10",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Feribot spre Phuket",
+      "items": [
+        {
+          "id": "p_tonsai2",
+          "type": "place",
+          "name": "Tonsai Pier (Koh Phi Phi)",
+          "lat": 7.74,
+          "lng": 98.77,
+          "address": "Ko Phi Phi Don, Krabi",
+          "time": "09:00",
+          "travelMode": "walk"
+        },
+        {
+          "id": "p_rassada",
+          "type": "place",
+          "name": "Rassada Pier",
+          "lat": 7.856,
+          "lng": 98.404,
+          "address": "Rassada, Mueang Phuket, Phuket",
+          "travelMode": "boat",
+          "cost": 500,
+          "category": "transport",
+          "notes": "Feribot ~2 h."
+        },
+        {
+          "id": "p_oldtown",
+          "type": "place",
+          "name": "Phuket Old Town",
+          "lat": 7.884,
+          "lng": 98.388,
+          "address": "Thalang Rd, Talat Yai, Mueang Phuket, Phuket",
+          "duration": 120,
+          "travelMode": "drive",
+          "category": "food",
+          "notes": "Case sino-portugheze pe Thalang și Soi Romanee."
+        },
+        {
+          "id": "p_watchalong",
+          "type": "place",
+          "name": "Wat Chalong",
+          "lat": 7.846,
+          "lng": 98.337,
+          "address": "Chalong, Mueang Phuket, Phuket",
+          "duration": 45,
+          "travelMode": "drive"
+        },
+        {
+          "id": "p_bigbuddha_phuket",
+          "type": "place",
+          "name": "Big Buddha Phuket",
+          "lat": 7.8275,
+          "lng": 98.3127,
+          "address": "Karon, Mueang Phuket, Phuket",
+          "duration": 60,
+          "travelMode": "drive"
+        },
+        {
+          "id": "p_promthep",
+          "type": "place",
+          "name": "Promthep Cape",
+          "lat": 7.762,
+          "lng": 98.305,
+          "address": "Rawai, Mueang Phuket, Phuket",
+          "time": "18:00",
+          "duration": 60,
+          "travelMode": "drive",
+          "notes": "Cel mai cunoscut apus din Phuket."
+        },
+        {
+          "id": "n_cazare_phuket",
+          "type": "note",
+          "text": "Cazare Phuket (o noapte): Old Town sau aproape de aeroport, în funcție de ora zborului."
+        }
+      ]
     },
     {
       "date": "2025-01-11",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Zbor spre casă",
+      "items": [
+        {
+          "id": "p_hkt",
+          "type": "place",
+          "name": "Phuket International Airport (HKT)",
+          "lat": 8.1132,
+          "lng": 98.3169,
+          "address": "Mai Khao, Thalang, Phuket",
+          "duration": 150,
+          "travelMode": "drive",
+          "notes": "Ajungi cu ~3 h înainte pentru zborurile internaționale."
+        }
+      ]
     }
   ]
 }
