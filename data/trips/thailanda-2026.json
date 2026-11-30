@@ -127,8 +127,10 @@
       "end": "2026-12-05",
       "confirmation": "",
       "cost": 177,
-      "notes": "Cottage.",
-      "currency": "EUR"
+      "notes": "",
+      "currency": "EUR",
+      "image": "https://r-xx.bstatic.com/xdata/images/hotel/1200x630/423085259.jpg?k=da9fcf699ad70203bf4d9317f156d35bc65428a7df711493d71c3cc6e1a66c1c&o=",
+      "room": "Cottage."
     },
     {
       "id": "r_6k7pfek",
