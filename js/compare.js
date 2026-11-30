@@ -52,6 +52,18 @@ export function cleanHotel(raw, { partial = false } = {}) {
 }
 
 const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Names compared without spaces, accents and case; one may be the other plus a place name
+// at the end ("Forum House Hotel Krabi"). Names in other scripts (Thai) are compared as written.
+const nameKey = (s) => norm(s).replace(/\s+/g, '') || String(s || '').trim().toLowerCase();
+const sameName = (a, b) => {
+  const x = nameKey(a), y = nameKey(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const [short, long] = x.length < y.length ? [x, y] : [y, x];
+  return short.length >= 10 && long.startsWith(short);
+};
+// A booking link without its parameters and language ("hotel/th/farm-bungalow.en-gb.html").
+const linkKey = (u) => { try { const x = new URL(u); return `${x.hostname.replace(/^www\./, '')}${x.pathname.replace(/\.[a-z]{2}(-[a-z]{2})?\.html$/i, '.html')}`; } catch { return u; } };
 
 // Accepts: a JSON object/array, JSON inside a ```json fence or surrounded by
 // text, URI-encoded JSON, or base64/base64url JSON (from an import link).
@@ -110,12 +122,22 @@ export function parseBookingsPayload(text, isBookingType) {
 
 export function planImport(trip, payload) {
   const list = trip.compare || [];
-  const find = (key) => list.find((x) => x.id === key) || list.find((x) => norm(x.name) === norm(key));
+  const byName = (name) => list.find((x) => nameKey(x.name) === nameKey(name)) || list.find((x) => sameName(x.name, name));
+  const find = (key) => list.find((x) => x.id === key) || byName(key);
+  // The same hotel can come with a slightly different name ("Jingjit Hotel" / "Jing Jit Hotel",
+  // "Forumhouse Hotel" / "Forum House Hotel Krabi") or only the same booking link.
+  const findHotel = (h) => (h.id && list.find((x) => x.id === h.id))
+    || (h.url && list.find((x) => x.url && linkKey(x.url) === linkKey(h.url)))
+    || (h.name && byName(h.name));
+  const seen = [];
   const adds = [], updates = [], removes = [];
   const touched = new Set();
   for (const raw of payload.hotels) {
     const patch = cleanHotel({ ...(payload.group && !raw.group && !raw.stay ? { group: payload.group } : {}), ...raw }, { partial: true });
-    const existing = (patch.id && find(patch.id)) || (patch.name && find(patch.name));
+    // The same hotel twice in one import (listed twice on the page): keep the first.
+    if (seen.some((y) => (y.url && patch.url && linkKey(y.url) === linkKey(patch.url)) || sameName(y.name, patch.name))) continue;
+    seen.push(patch);
+    const existing = findHotel(patch);
     if (existing) { updates.push({ existing, patch }); touched.add(existing.id); }
     else if (patch.name) adds.push(cleanHotel({ ...patch, id: patch.id || uid('h') }));
   }

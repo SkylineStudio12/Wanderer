@@ -80,7 +80,7 @@ The optional top-level `compare` array feeds the "Compare stays" tab. Each entry
   "source": "Booking.com, 30 nov 2026", "favorite": true }
 ```
 
-Claudes without repo access don't edit this file. They reply with a JSON payload `{ "trip", "group", "hotels": [...], "remove": [names or ids] }`, and the user pastes it into the app ("Import from Claude") or opens `<app>/#/import/<encodeURIComponent(JSON)>`. Hotels are matched by `id` or by name, ignoring case and accents, and only the fields sent are updated. The app shows a preview and then saves to GitHub itself. "Copy instructions for Claude" in the app generates the full prompt (`claudePrompt` in `js/compare.js`).
+Claudes without repo access don't edit this file. They reply with a JSON payload `{ "trip", "group", "hotels": [...], "remove": [names or ids] }`, and the user pastes it into the app ("Import from Claude") or opens `<app>/#/import/<encodeURIComponent(JSON)>`. Hotels are matched by `id`, by booking link, or by name (ignoring case, accents and spaces; a name may also be another plus a suffix such as "Krabi"), and only the fields sent are updated; the same hotel twice in one payload is imported once. The app shows a preview and then saves to GitHub itself. "Copy instructions for Claude" in the app generates the full prompt (`claudePrompt` in `js/compare.js`).
 
 The same `#/import/` link also takes bookings: a JSON list of reservations that each carry a booking `type` (`"car"` and vehicle names count as rentals), or `{ "trip": "<id>", "reservations": [...] }`. Without `trip` it goes to the open trip, or the only one. The app shows a preview and adds them on "Add". The per-type extraction prompts are `reservationPrompt` in `js/tripView.js`.
 
