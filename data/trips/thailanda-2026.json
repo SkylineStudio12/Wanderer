@@ -274,7 +274,8 @@
           "notes": "",
           "category": "food",
           "kind": "restaurant",
-          "address": "125 24 Thong Lo, Khlong Tan Nuea, Watthana, Bangkok 10110"
+          "address": "125 24 Thong Lo, Khlong Tan Nuea, Watthana, Bangkok 10110",
+          "time": "18:00"
         }
       ]
     },
