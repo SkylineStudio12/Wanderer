@@ -6,6 +6,7 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
 
 - One file per trip: `data/trips/<id>.json`. `data/trips/index.json` lists the trips for the home page (`id`, `title`, `startDate`, `endDate`).
 - After every edit, run `node scripts/validate.mjs` (add `--fix` to regenerate `index.json`) and fix any errors before committing.
+- Every change you push goes straight to `main` without asking first. If you worked on a branch, merge it into `main` and push right away.
 - Commit straight to `main` with a short Romanian message (e.g. `Thailanda: adaugă ziua 4 în Ayutthaya`). Pages redeploys in about 1 min. The app reads through the GitHub API, so the change shows up even sooner.
 - Keep the 2-space JSON formatting and the existing `id` values. New ids: any unique string, e.g. `p_<short-slug>`.
 - Look up real coordinates for every place (lat/lng in decimal degrees). A place without coordinates doesn't appear on the map and has no travel times.
