@@ -450,7 +450,9 @@
       "notes": "Combine with Koh Tup during the Four Islands tour.",
       "duration": 30,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 8.11117,
+      "lng": 99.10973
     },
     {
       "id": "i_tanm9nv",
@@ -460,7 +462,9 @@
       "notes": "Kayaking over crystal-clear freshwater and submerged trees.",
       "duration": 120,
       "category": "activities",
-      "kind": "activity"
+      "kind": "activity",
+      "lat": 8.09247,
+      "lng": 98.8228
     },
     {
       "id": "i_5ienmrn",
@@ -470,7 +474,9 @@
       "notes": "Elevated forest walkway through a freshwater and saltwater ecosystem.",
       "duration": 90,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.09767,
+      "lng": 98.79033
     },
     {
       "id": "i_lx08rh4",
