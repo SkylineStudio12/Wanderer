@@ -148,7 +148,7 @@ export function appBaseUrl() { return `${location.origin}${location.pathname}`; 
 export function claudePrompt(trip, group) {
   const existing = (trip.compare || []).filter((x) => !group || x.group === group)
     .map(({ id, name, group: g, pricePerNight, currency, url }) => ({ id, name, group: g, pricePerNight, currency, url }));
-  return `Help me compare places to stay for my trip "${trip.title}" (${trip.startDate} – ${trip.endDate}, currency ${trip.currency}).
+  return `Compare the places to stay from what we discussed above or in this project, in any other chat.
 ${group ? `Group to compare: "${group}".\n` : ''}
 Research and analyse the options, then reply with ONE \`\`\`json code block in exactly this format (leave out fields you don't know, never invent values):
 
