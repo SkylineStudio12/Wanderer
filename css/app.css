@@ -230,8 +230,7 @@ h2.big { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; }
 .ghost .card { opacity: .4; }
 .chosen .card { box-shadow: var(--shadow); }
 
-.note-card { align-items: center; background: color-mix(in srgb, #f5c542 14%, var(--bg)); padding: 8px 8px 8px 16px; }
-.note-card:hover { background: color-mix(in srgb, #f5c542 20%, var(--bg)); }
+.note-card { align-items: center; padding: 8px 8px 8px 16px; }
 .note-card textarea { flex: 1; border: 0; background: none; resize: none; padding: 6px 0; line-height: 1.45; min-height: 24px; }
 .note-card textarea:focus { outline: none; }
 .note-ic { color: var(--warn); }
