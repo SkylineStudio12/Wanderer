@@ -4,8 +4,16 @@
 // into one huge area).
 import { haversine } from './utils.js';
 
-export const RADIUS_KM = 10;      // an area: everything within ~10 km of its centre
-export const NEAR_KM = 12;        // "near" a stay: ~20 min by scooter or car
+// The trip's "range" (trip.rangeKm, chosen in the app): how far you're happy to ride from your
+// stay. "Near" a stay = within the range; an area = places within ~0.8 × range of its centre.
+export const RANGE_DEFAULT = 12;
+export const NEAR_DEFAULT = RANGE_DEFAULT;
+export const RADIUS_DEFAULT = 10;
+export const rangeOf = (trip) => (Number(trip?.rangeKm) > 0 ? Number(trip.rangeKm) : RANGE_DEFAULT);
+export const areaRadius = (range) => Math.max(3, Math.round(range * 0.8 * 10) / 10);
+// Choices offered in the app, with the time it takes by scooter (~35 km/h on Thai roads).
+export const RANGE_CHOICES = [5, 8, 12, 15, 20, 25, 30, 40];
+export const rideTime = (km) => { const m = Math.round((km / 35) * 60 / 5) * 5; return m < 60 ? `~${m} min` : `~${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
 
 export const distKm = (a, b) => haversine(a, b) / 1000;
 
@@ -15,7 +23,7 @@ const sharesWord = (a, b) => words(a).some((w) => words(b).includes(w));
 const centre = (pts) => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng: pts.reduce((s, p) => s + p.lng, 0) / pts.length });
 const spread = (pts, c) => Math.max(0, ...pts.map((p) => distKm(p, c)));
 
-export function findAreas(places) {
+export function findAreas(places, RADIUS_KM = RADIUS_DEFAULT) {
   let groups = places.map((p) => ({ pts: [p], c: { lat: p.lat, lng: p.lng } }));
   for (;;) {
     let best = null;
@@ -64,7 +72,7 @@ export function findAreas(places) {
 }
 
 // Places of the list within NEAR_KM of a point, and the area most of them belong to.
-export function nearby(point, places, areas) {
+export function nearby(point, places, areas, NEAR_KM = NEAR_DEFAULT) {
   const near = places.filter((p) => distKm(point, p) <= NEAR_KM);
   const byArea = new Map();
   for (const p of near) {

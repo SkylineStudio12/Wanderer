@@ -1282,3 +1282,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 .area-x { width: 26px; height: 26px; margin-left: auto; color: var(--faint); flex: none; }
 .area-x:hover { color: var(--err); }
 .area-body .area-places { align-self: stretch; }
+
+/* Range control (Areas, Compare stays) */
+.range-ctl { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.range-ctl select { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px; padding: 5px 8px; font-size: 13.5px; }

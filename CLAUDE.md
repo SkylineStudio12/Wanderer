@@ -24,6 +24,7 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
   "cover": "assets/covers/<id>.webp", // optional photo for the trip card on the home page (also copied to index.json)
   "currency": "THB",                 // ISO 4217
   "budget": null,                    // optional limit, number
+  "rangeKm": 12,                     // optional: how far you ride from your stay (km); sizes the To visit areas and "near a stay"
   "notes": "free text",
   "reservations": [{
     "id": "r_x", "type": "flight|hotel|rental|train|bus|boat|activity|other",

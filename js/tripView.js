@@ -5,7 +5,7 @@ import {
 } from './utils.js';
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
-import { findAreas } from './areas.js';
+import { findAreas, rangeOf, areaRadius, RANGE_CHOICES, rideTime } from './areas.js';
 import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gmaps.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
@@ -1046,12 +1046,24 @@ export class TripView {
         h('button', { type: 'button', class: 'link-btn', onclick: () => this.copyPlacesFixPrompt(noPin) }, icon('crosshair', 14), 'Copy prompt to fix locations')),
       h('div', { class: 'places-head' },
         h('p', { class: 'hint' }, areasMode ? 'Places grouped by where they are. Use the areas to choose where to stay.' : 'Ideas not scheduled yet. Drag them onto a day of the itinerary.'),
-        places.length > 1 && h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, seg('list', 'List'), seg('areas', 'Areas'))),
+        h('div', { class: 'gap' }, areasMode && this.rangeControl(),
+          places.length > 1 && h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, seg('list', 'List'), seg('areas', 'Areas')))),
       places.length > 1 && h('div', { class: 'kind-tabs', role: 'toolbar', 'aria-label': 'Filter by type of place' },
         tab('all', '🗺️', 'All', places.length),
         present.map((k) => tab(k, KINDS[k].emoji, KINDS[k].label, places.filter((x) => kindOf(x) === k).length))),
       areasMode ? this.renderAreas() : this.renderList('places', shown, IDEA_COLOR, false),
       this.addRow('places'));
+  }
+
+  // "Range": how far you'd ride from your stay. Sets the size of the areas in To visit and what
+  // counts as "near" a stay in Compare stays. Saved with the trip.
+  rangeControl() {
+    const cur = rangeOf(this.trip);
+    const opts = [...new Set([...RANGE_CHOICES, cur])].sort((a, b) => a - b);
+    return h('label', { class: 'range-ctl', title: 'How far you’re happy to ride from your stay. Sets the size of the areas and what counts as near a stay.' },
+      icon('route', 15), 'Range ',
+      h('select', { onchange: (e) => { this.closeAreas(false); this.store.mutate((t) => { t.rangeKm = +e.target.value; }); } },
+        opts.map((km) => h('option', { value: km, selected: km === cur }, `${km} km · ${rideTime(km)}`))));
   }
 
   // One area open at a time: the map zooms to it and shows only its places.
@@ -1070,7 +1082,7 @@ export class TripView {
   // "To visit" places (with the current type filter) grouped into areas, see areas.js.
   placeAreas() {
     const pts = this.trip.places.filter((x) => x.type !== 'note' && hasLL(x) && (this.placeFilter === 'all' || kindOf(x) === this.placeFilter));
-    return findAreas(pts);
+    return findAreas(pts, areaRadius(rangeOf(this.trip)));
   }
 
   renderAreas() {
