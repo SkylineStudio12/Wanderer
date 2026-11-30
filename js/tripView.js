@@ -178,7 +178,7 @@ export class TripView {
     this.undoBtn.disabled = !this.store.past.length;
     this.redoBtn.disabled = !this.store.future.length;
     if (document.activeElement !== this.topTitle) this.topTitle.value = this.trip.title;
-    document.title = `${this.trip.title} · Hoinar`;
+    document.title = `${this.trip.title} · Wanderer`;
     this.updateStatus(this.ctrl.status);
   }
 

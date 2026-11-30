@@ -269,11 +269,11 @@ function openSettings() {
 async function showHome() {
   ctrl.id = null;
   ctrl.view = null;
-  document.title = 'Hoinar · Trips';
+  document.title = 'Wanderer · Trips';
   const grid = h('div', { class: 'trip-grid' }, h('div', { class: 'loading' }, 'Loading…'));
   app.replaceChildren(h('div', { class: 'home' },
     h('header', { class: 'home-top' },
-      h('a', { class: 'logo', href: '#/', html: LOGO_SVG }), h('span', { class: 'brand' }, 'Hoinar'),
+      h('a', { class: 'logo', href: '#/', html: LOGO_SVG }), h('span', { class: 'brand' }, 'Wanderer'),
       h('div', { class: 'spacer' }),
       h('button', { class: 'btn', onclick: openSettings }, icon('settings', 16), h('span', null, 'Settings')),
       h('button', { class: 'btn primary', onclick: newTripDialog }, icon('plus', 16), h('span', null, 'New trip'))),

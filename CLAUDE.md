@@ -1,4 +1,4 @@
-# Hoinar: personal trip planner
+# Wanderer: personal trip planner
 
 Static web app (no build step) hosted on GitHub Pages. Trip data lives in this repo as JSON, so trips are edited by changing files under `data/trips/` and pushing to `main`. The app picks up the new version on its own: when the window regains focus, and every 60 s.
 

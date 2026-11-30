@@ -1,4 +1,4 @@
-# Hoinar
+# Wanderer
 
 Personal trip planner: day-by-day itinerary, map with routes, travel times, bookings and budget. Runs on GitHub Pages, with no server and no API keys.
 
