@@ -7,7 +7,18 @@
   "currency": "THB",
   "budget": null,
   "notes": "Traseu: Bangkok (20-25 dec) → Koh Samui (26-29 dec) → Koh Phangan (30 dec - 2 ian) → Krabi/Ao Nang (3-7 ian) → Koh Phi Phi (8-9 ian) → Phuket (10-11 ian).\nCosturile sunt estimări (THB) pentru intrări, tururi și transport; zborurile și cazările nu sunt incluse. Adaugă-le ca rezervări după ce le faci.\nȚinută decentă la temple (umeri și genunchi acoperiți). Sezon uscat pe coasta Andaman; pe Samui/Phangan pot fi averse în decembrie.",
-  "reservations": [],
+  "reservations": [
+    {
+      "id": "r_py3qymu",
+      "type": "flight",
+      "title": "",
+      "start": "",
+      "end": "",
+      "confirmation": "",
+      "cost": null,
+      "notes": ""
+    }
+  ],
   "places": [],
   "days": [
     {
