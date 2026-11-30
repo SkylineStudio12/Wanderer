@@ -4333,25 +4333,6 @@
       "approxLocation": true
     },
     {
-      "pricePerNight": 42,
-      "totalPrice": 584,
-      "rating": 9.3,
-      "reviews": 26,
-      "name": "The Engineer's Villas, Krabi",
-      "group": "Ao Nang 5 Dec–19 Dec",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "description": "7.3 km from Ao Nang · Superior Villa",
-      "source": "Booking.com, 30 Nov 2026",
-      "url": "https://www.booking.com/hotel/th/the-engineers-villas-krabi-aonang-free-airport-pickup.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
-      "image": "https://cf.bstatic.com/xdata/images/hotel/square600/910830732.webp?k=65c642a238c5d4c5fbece7ae520c417c1b6704ddb86c3bdf26c2f77cc3283179&o=",
-      "id": "h_u4vk6pg",
-      "lat": 8.03357,
-      "lng": 98.816,
-      "approxLocation": true
-    },
-    {
       "pricePerNight": 34,
       "totalPrice": 482,
       "rating": 8.7,
