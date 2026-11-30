@@ -1,6 +1,6 @@
 /* global Sortable */
 import {
-  h, icon, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
+  h, icon, parseDate, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
   hasLL, uid, autosize, toast, LOGO_SVG,
 } from './utils.js';
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
@@ -12,12 +12,17 @@ import { CompareView, parsePayload } from './compare.js';
 const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct la hotel'];
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
 
+const MONTH = { format: (d) => ['Ian', 'Feb', 'Mar', 'Apr', 'Mai', 'Iun', 'Iul', 'Aug', 'Sep', 'Oct', 'Noi', 'Dec'][d.getUTCMonth()] };
+const WEEKDAY = new Intl.DateTimeFormat('ro-RO', { weekday: 'short', timeZone: 'UTC' });
+function todayISO() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+}
+
 // Days before today (local time) are read-only targets: nothing can be moved into them.
 function isPastDay(key) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(key || '')) return false;
-  const n = new Date();
-  const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
-  return key < today;
+  return key < todayISO();
 }
 
 const STATUS = {
@@ -39,7 +44,6 @@ export class TripView {
     this.resFilter = 'all';
     this.placeFilter = 'all';
     this.tab = 'itinerary';
-    this.sidebarHidden = localStorage.getItem('hoinar:sidebar') === 'hidden';
     this.compare = new CompareView(this);
     this.build();
   }
@@ -64,7 +68,6 @@ export class TripView {
         h('button', { class: 'btn dark', onclick: () => this.share() }, icon('share', 16), h('span', null, 'Partajează')),
         h('button', { class: 'icon-btn', title: 'Mai multe', onclick: (e) => this.tripMenu(e.currentTarget) }, icon('more'))));
 
-    this.sidebar = h('aside', { class: 'sidebar' });
     this.content = h('main', { class: 'content', tabindex: '-1' });
     this.banner = h('div', { class: 'banner', hidden: true });
     const mapEl = h('div', { class: 'map' });
@@ -74,10 +77,9 @@ export class TripView {
         this.mapAllBtn,
         h('button', { class: 'map-chip', title: 'Încadrează tot', onclick: () => this.map.fit() }, icon('expand', 16))),
       h('div', { class: 'map-hint' }, 'Clic dreapta (sau apăsare lungă) pe hartă pentru a adăuga un loc'));
-    this.showSidebarBtn = h('button', { class: 'show-sidebar', title: 'Arată bara laterală', onclick: () => this.toggleSidebar(false) }, icon('right2', 16));
-    this.layout = h('div', { class: `trip-layout${this.sidebarHidden ? ' no-sidebar' : ''}` },
+    this.layout = h('div', { class: 'trip-layout' },
       top,
-      h('div', { class: 'body' }, this.sidebar, h('div', { class: 'content-wrap' }, this.showSidebarBtn, this.banner, this.content), this.mapWrap),
+      h('div', { class: 'body' }, h('div', { class: 'content-wrap' }, this.banner, this.content), this.mapWrap),
       h('button', { class: 'mobile-toggle', onclick: () => this.toggleMobileMap() }, icon('map', 18), h('span', null, 'Hartă')));
     this.root.replaceChildren(this.layout);
 
@@ -88,7 +90,6 @@ export class TripView {
   }
 
   render() {
-    this.renderSidebar();
     this.renderContent();
     this.map.update(this.trip);
     this.updateChrome();
@@ -96,7 +97,6 @@ export class TripView {
 
   onChange(ev) {
     if (!ev.soft) this.renderContent();
-    this.renderSidebar();
     this.map.update(this.trip);
     this.updateChrome();
   }
@@ -131,12 +131,6 @@ export class TripView {
     }
   }
 
-  toggleSidebar(hide) {
-    this.sidebarHidden = hide;
-    this.layout.classList.toggle('no-sidebar', hide);
-    try { localStorage.setItem('hoinar:sidebar', hide ? 'hidden' : 'shown'); } catch { /* ignore */ }
-  }
-
   toggleMapPane() {
     this.layout.classList.toggle('no-map');
     setTimeout(() => this.map.map.invalidateSize(), 50);
@@ -160,12 +154,12 @@ export class TripView {
   setMapFocus(key) {
     this.map.setFocus(key, this.trip);
     this.mapAllBtn.hidden = !key;
-    this.sidebar.querySelectorAll('.side-day').forEach((el) => el.classList.toggle('focused', el.dataset.key === key));
+    this.content.querySelectorAll('.side-day').forEach((el) => el.classList.toggle('focused', el.dataset.key === key));
   }
 
   scrollTo(id) {
     const tab = { 'sec-res': 'res', 'sec-places': 'places', 'sec-compare': 'compare', 'sec-budget': 'budget' }[id] || (id === 'sec-itinerary' || id.startsWith('day-') ? 'itinerary' : null);
-    if (tab && tab !== this.tab) { this.tab = tab; this.renderContent(); this.renderSidebar(); }
+    if (tab && tab !== this.tab) { this.tab = tab; this.renderContent(); }
     if (id.startsWith('sec-')) { this.scrollToTabs(); return; }
     const el = this.content.querySelector(`#${CSS.escape(id)}`);
     if (!el) return;
@@ -177,7 +171,7 @@ export class TripView {
     const where = (this.trip.compare || []).some((x) => x.id === id) ? 'compare' : findItem(this.trip, id)?.day ? 'itinerary' : findItem(this.trip, id) ? 'places' : null;
     if (where && where !== this.tab) {
       if (where === 'places') this.placeFilter = 'all';
-      this.tab = where; this.renderContent(); this.renderSidebar();
+      this.tab = where; this.renderContent();
     }
     if (id.startsWith('h_') || (this.trip.compare || []).some((x) => x.id === id)) {
       const hotel = this.trip.compare.find((x) => x.id === id);
@@ -201,30 +195,41 @@ export class TripView {
     el.classList.add('flash');
   }
 
-  // ---------------- Sidebar ----------------
-  // The sidebar lists the itinerary days. In "Locuri de vizitat" it shows only today and
-  // future days, since those are where a place can be dropped.
-  renderSidebar() {
+  // ---------------- Day strip ----------------
+  // Compact calendar column shown inside the Itinerar and Locuri de vizitat tabs: one square per
+  // day (weekday above, date below), the month name once above each month. In "Locuri de vizitat"
+  // only today and later days are listed, since those are where a place can be dropped.
+  renderDayStrip({ futureOnly = false } = {}) {
     const t = this.trip;
-    const futureOnly = this.tab === 'places';
     const days = t.days.map((d, i) => ({ d, i })).filter(({ d }) => !futureOnly || !isPastDay(d.date));
-    this.sidebar.replaceChildren(
-      h('nav', { class: 'side-nav' },
-        h('div', { class: 'side-title' }, icon('calendar', 16), futureOnly ? 'Zilele următoare' : 'Zile'),
-        futureOnly && h('p', { class: 'side-hint' }, days.length ? 'Trage un loc pe o zi ca să-l programezi.' : 'Nu mai sunt zile viitoare în această călătorie.'),
-        days.map(({ d, i }) => {
-          const names = d.items.filter((x) => x.type !== 'note').map((x) => x.name).filter(Boolean);
-          return h('button', {
-            class: `side-day${this.map.focus === d.date ? ' focused' : ''}${isPastDay(d.date) ? ' past' : ''}`, 'data-key': d.date,
-            onclick: () => { this.scrollTo(`day-${d.date}`); this.setMapFocus(d.date); },
-          },
-          h('span', { class: 'side-day-title' }, h('span', { class: 'dot', style: { background: DAY_COLORS[i % DAY_COLORS.length] } }), fmtShort(d.date)),
-          (d.subtitle || names.length) ? h('span', { class: 'side-day-sub' }, d.subtitle || names.join(' • ')) : null);
-        })),
-      h('div', { class: 'side-foot' },
-        h('button', { class: 'side-link', onclick: () => this.ctrl.openSettings() }, icon('settings', 16), 'Setări'),
-        h('button', { class: 'side-link', onclick: () => this.toggleSidebar(true) }, icon('left2', 16), 'Ascunde bara laterală')),
-    );
+    const today = todayISO();
+    const strip = h('aside', { class: 'day-strip', 'aria-label': futureOnly ? 'Zilele următoare' : 'Zilele călătoriei' });
+    if (!days.length) {
+      strip.append(h('p', { class: 'side-hint' }, futureOnly ? 'Nu mai sunt zile viitoare.' : 'Fără zile.'));
+      return strip;
+    }
+    let month = '', year = '';
+    for (const { d, i } of days) {
+      const dt = parseDate(d.date);
+      const m = MONTH.format(dt), y = String(dt.getUTCFullYear());
+      if (m !== month) {
+        strip.append(h('div', { class: 'ds-month', title: new Intl.DateTimeFormat('ro-RO', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dt) }, m, y !== year ? h('span', null, y) : null));
+        month = m; year = y;
+      }
+      const names = d.items.filter((x) => x.type !== 'note').map((x) => x.name).filter(Boolean);
+      const color = DAY_COLORS[i % DAY_COLORS.length];
+      strip.append(h('button', {
+        class: `side-day${this.map.focus === d.date ? ' focused' : ''}${d.date < today ? ' past' : ''}${d.date === today ? ' today' : ''}`,
+        'data-key': d.date,
+        title: [fmtLong(d.date), d.subtitle, names.length ? names.join(' • ') : 'Nimic planificat'].filter(Boolean).join('\n'),
+        style: `--c:${color}`,
+        onclick: () => { this.scrollTo(`day-${d.date}`); this.setMapFocus(d.date); },
+      },
+      h('span', { class: 'ds-wd' }, WEEKDAY.format(dt).replace('.', '')),
+      h('span', { class: 'ds-num' }, dt.getUTCDate()),
+      h('span', { class: `ds-bar${names.length ? ' on' : ''}` })));
+    }
+    return strip;
   }
 
   // ---------------- Content ----------------
@@ -238,6 +243,17 @@ export class TripView {
       h('div', { class: 'content-end' }),
     );
     this.content.scrollTop = scroll;
+    // Keep the day strip where it was across re-renders; the first time, bring today into view.
+    const strip = this.content.querySelector('.day-strip');
+    if (strip) {
+      const key = `${this.tab}:${window.innerWidth > 900 ? 'v' : 'h'}`;
+      if (this.stripScroll?.key === key) { strip.scrollTop = this.stripScroll.top; strip.scrollLeft = this.stripScroll.left; }
+      else {
+        const target = strip.querySelector('.side-day.today') || strip.querySelector('.side-day:not(.past)');
+        if (target) { strip.scrollTop = target.offsetTop - 60; strip.scrollLeft = target.offsetLeft - 60; }
+      }
+      strip.addEventListener('scroll', () => { this.stripScroll = { key, top: strip.scrollTop, left: strip.scrollLeft }; }, { passive: true });
+    }
     this.content.querySelectorAll('textarea').forEach(autosize);
     this.initSortables();
   }
@@ -265,7 +281,6 @@ export class TripView {
     if (this.tab === key) return;
     this.tab = key;
     this.renderContent();
-    this.renderSidebar();
     if (scroll) this.scrollToTabs();
   }
 
@@ -341,10 +356,10 @@ export class TripView {
       case 'res': return this.section('sec-res', 'Rezervări', this.renderReservations(), {
         actions: h('button', { class: 'btn small', onclick: (e) => this.addReservationMenu(e.currentTarget) }, icon('plus', 16), 'Adaugă'),
       });
-      case 'places': return this.section('sec-places', 'Locuri de vizitat', this.renderPlaces());
+      case 'places': return h('div', { class: 'tab-split' }, this.renderDayStrip({ futureOnly: true }), h('div', { class: 'tab-main' }, this.section('sec-places', 'Locuri de vizitat', this.renderPlaces())));
       case 'compare': return this.compare.render();
       case 'budget': return this.renderBudget();
-      default: return this.renderItinerary();
+      default: return h('div', { class: 'tab-split' }, this.renderDayStrip(), h('div', { class: 'tab-main' }, this.renderItinerary()));
     }
   }
 
@@ -736,7 +751,7 @@ export class TripView {
     this.layout.classList.add('dragging');
     window.getSelection?.()?.removeAllRanges();
     const mark = (el, key) => el.classList.toggle('no-drop', isPastDay(key) && key !== fromKey);
-    this.sidebar.querySelectorAll('.side-day').forEach((el) => mark(el, el.dataset.key));
+    this.content.querySelectorAll('.side-day').forEach((el) => mark(el, el.dataset.key));
     this.content.querySelectorAll('.day').forEach((el) => mark(el, el.id.slice(4)));
     this.onDragMove = (e) => {
       const pt = e.touches ? e.touches[0] : e;

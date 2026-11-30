@@ -627,3 +627,58 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
   .tab:not(.on) .tab-label { display: none; }
   .tab { padding: 10px 10px 12px; }
 }
+
+/* ---------- No global sidebar: days live inside the tabs ---------- */
+:root { --tabs-h: 51px; }
+.body { grid-template-columns: minmax(0, 1fr) var(--map-w); }
+.no-map .body { grid-template-columns: minmax(0, 1fr) 0; }
+.content { padding: 0 28px 0 32px; }
+.content > * { max-width: none; margin-left: 0; margin-right: 0; }
+.no-map .content > #sec-compare { max-width: none; }
+.tab-split { display: flex; gap: 22px; align-items: flex-start; }
+.tab-main { flex: 1; min-width: 0; max-width: 780px; }
+.sec-head, .day-head { margin-left: 0; }
+.day-head .chev { margin-left: -6px; }
+
+.day-strip {
+  position: sticky; top: calc(var(--tabs-h) + 6px); flex: none; width: 60px;
+  max-height: calc(100vh - 64px - var(--tabs-h) - 24px); max-height: calc(100dvh - 64px - var(--tabs-h) - 24px);
+  overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 6px; padding: 2px 2px 24px;
+}
+.day-strip::-webkit-scrollbar { display: none; }
+.ds-month {
+  font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  text-align: center; padding: 10px 0 2px; line-height: 1.25; position: sticky; top: -2px; background: var(--bg); z-index: 1;
+}
+.ds-month:first-child { padding-top: 0; }
+.ds-month span { display: block; font-weight: 600; color: var(--faint); letter-spacing: 0; }
+.side-day {
+  position: relative; width: 56px; height: 56px; flex: none; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0; padding: 0; text-align: center;
+}
+.side-day:hover { background: var(--panel); }
+.ds-wd { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); line-height: 1.2; }
+.ds-num { font-size: 20px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ds-bar { position: absolute; bottom: 6px; width: 16px; height: 3px; border-radius: 2px; background: transparent; }
+.ds-bar.on { background: var(--c); }
+.side-day.past { opacity: .5; }
+.side-day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.side-day.focused { background: var(--dark); border-color: var(--dark); color: var(--dark-ink); opacity: 1; }
+.side-day.focused .ds-wd { color: inherit; opacity: .75; }
+.dragging .side-day:not(.no-drop) { outline: 1.5px dashed var(--muted); outline-offset: 2px; }
+.dragging .side-day.drop-hover { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); outline: 2px solid var(--accent); }
+.dragging .side-day.no-drop { opacity: .2; }
+.side-hint { margin: 0; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .body, .no-map .body { grid-template-columns: minmax(0, 1fr); }
+  .content { padding: 0 16px; }
+  .tab-split { flex-direction: column; gap: 10px; align-items: stretch; }
+  .day-strip {
+    top: var(--tabs-h); z-index: 20; width: auto; max-height: none; flex-direction: row; align-items: flex-end;
+    overflow-x: auto; overflow-y: hidden; background: var(--bg); padding: 6px 0 8px; margin: -12px 0 0;
+  }
+  .ds-month { position: static; padding: 0 4px 2px; writing-mode: vertical-rl; transform: rotate(180deg); align-self: center; }
+  .side-day { width: 48px; height: 52px; }
+}
