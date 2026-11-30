@@ -16,12 +16,18 @@ function inferRepo() {
   return {};
 }
 
+const RENAMED = { 'wanderlog-2.0': 'Wanderer' }; // old repository names and their current ones
+
 export function getSettings() {
   const s = lsGet(SKEY) || {};
   const inf = inferRepo();
+  // On GitHub Pages the address says which repository the app belongs to, so it wins over a saved
+  // name (this keeps saving working after the repository is renamed).
+  let repo = inf.repo || s.repo || '';
+  repo = RENAMED[repo.toLowerCase()] || repo;
   return {
-    owner: s.owner || inf.owner || '',
-    repo: s.repo || inf.repo || '',
+    owner: inf.owner || s.owner || '',
+    repo,
     branch: s.branch || 'main',
     token: s.token || '',
     autosave: s.autosave ?? true,
