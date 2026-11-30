@@ -1249,6 +1249,24 @@ export class TripView {
     return out;
   }
 
+  // The ⋯ menu of a booking (same layout as the other ⋯ menus: four tiles on phones, then a list).
+  resMenu(anchor, r) {
+    const onMap = r.type === 'flight' || this.bookedStays().some((x) => x.id === r.id);
+    const showOnMap = () => {
+      if (r.type === 'flight') { this.focusFlight = r.id; this.renderContent(); } else this.map.reveal(r.id);
+      if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap();
+    };
+    openMenu(anchor, [
+      { label: 'Edit', icon: 'edit', emoji: '✏️', tile: true, onClick: () => this.editReservation(r.id) },
+      { label: 'Show on map', short: 'Map', icon: 'crosshair', emoji: '🗺️', tile: true, disabled: !onMap, onClick: showOnMap },
+      { label: 'Open the link', short: 'Link', icon: 'external', emoji: '🔗', tile: true, disabled: !r.url, onClick: () => window.open(r.url, '_blank', 'noopener') },
+      { label: 'Copy the booking code', short: 'Code', icon: 'copy', emoji: '📋', tile: true, disabled: !r.confirmation, onClick: () => copyText(r.confirmation, 'Booking code copied.') },
+      null,
+      { label: 'Duplicate', icon: 'copy', onClick: () => this.store.mutate((t) => { const i = t.reservations.findIndex((y) => y.id === r.id); if (i >= 0) t.reservations.splice(i + 1, 0, { ...structuredClone(t.reservations[i]), id: uid('r') }); }) },
+      { label: 'Delete', icon: 'trash', danger: true, onClick: () => { if (!confirm('Delete this booking?')) return; this.open.delete(r.id); this.store.mutate((t) => { t.reservations = t.reservations.filter((y) => y.id !== r.id); }); } },
+    ]);
+  }
+
   // Expanded flight card: the legs on a timeline (route, times, aircraft, seats, each with
   // its own Edit button), connections between them, and the booking code at the bottom.
   flightDetails(legs) {
@@ -1283,7 +1301,7 @@ export class TripView {
           h('div', { class: 'tl-title' }, `${place(R.from)} → ${place(R.to)}`, numberOf(l) && h('span', { class: 'tl-num' }, numberOf(l))),
           h('div', { class: 'tl-when' }, [when(l), d && fmtDuration(d * 60)].filter(Boolean).join(' · ')),
           [l.aircraft, l.cabin, l.seat && `Seats ${l.seat}`].some(Boolean) && h('div', { class: 'tl-meta' }, [l.aircraft, l.cabin, l.seat && `Seats ${l.seat}`].filter(Boolean).join(' · '))),
-        h('button', { class: 'icon-btn rd-edit', type: 'button', title: `Edit ${numberOf(l) || 'flight'}`, 'aria-label': `Edit ${numberOf(l) || 'flight'}`, onclick: () => this.editReservation(l.id) }, icon('edit', 16))));
+        h('button', { class: 'icon-btn rd-edit', type: 'button', title: `Options for ${numberOf(l) || 'this flight'}`, 'aria-label': `Options for ${numberOf(l) || 'this flight'}`, onclick: (e) => this.resMenu(e.currentTarget, l) }, icon('more', 18))));
     });
     return h('div', { class: 'res-details flight-details', onclick: (e) => e.stopPropagation() },
       h('div', { class: `timeline${legs.length > 1 ? ' multi' : ''}` }, items),
@@ -1387,7 +1405,7 @@ export class TripView {
     row('Notes', r.notes);
     return h('div', { class: 'res-details', onclick: (e) => e.stopPropagation() },
       rows.length ? h('div', { class: 'rd-grid' }, rows) : h('div', { class: 'rd-empty' }, 'No other details yet.'),
-      h('button', { class: 'icon-btn rd-edit', type: 'button', title: 'Edit booking', 'aria-label': 'Edit booking', onclick: () => this.editReservation(r.id) }, icon('edit', 18)));
+      h('button', { class: 'icon-btn rd-edit', type: 'button', title: 'Options', 'aria-label': 'Options', onclick: (e) => this.resMenu(e.currentTarget, r) }, icon('more', 18)));
   }
 
   // Photo of a booking in the booking form: preview, "Change image" (upload), photo link, remove.

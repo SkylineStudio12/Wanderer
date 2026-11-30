@@ -219,10 +219,10 @@ export class CompareView {
     const actions = h('div', { class: 'gap' },
       h('button', { class: 'btn small primary', onclick: () => this.openImport() }, icon('download', 16), 'Import from Claude'),
       h('button', { class: 'icon-btn', title: 'More', onclick: (e) => openMenu(e.currentTarget, [
-        { label: 'Copy instructions for Claude', icon: 'copy', onClick: () => this.copyPrompt() },
-        { label: 'Add a place manually', icon: 'plus', onClick: () => this.editDialog(null) },
-        { label: 'Copy data as JSON', icon: 'copy', disabled: !all.length, onClick: () => copyText(JSON.stringify({ trip: this.trip.id, hotels: list }, null, 2), 'JSON copied.') },
-        { label: this.v.layout.classList.contains('no-map') ? 'Show the map' : 'Hide the map (wide table)', icon: 'expand', onClick: () => this.v.toggleMapPane() },
+        { label: 'Add a place manually', short: 'Add', icon: 'plus', emoji: '✍️', tile: true, onClick: () => this.editDialog(null) },
+        { label: 'Copy instructions for Claude', short: 'Prompt', icon: 'copy', emoji: '📋', tile: true, onClick: () => this.copyPrompt() },
+        { label: 'Copy data as JSON', short: 'JSON', icon: 'copy', emoji: '📄', tile: true, disabled: !all.length, onClick: () => copyText(JSON.stringify({ trip: this.trip.id, hotels: list }, null, 2), 'JSON copied.') },
+        { label: this.v.layout.classList.contains('no-map') ? 'Show the map' : 'Hide the map (wide table)', short: 'Map', icon: 'expand', emoji: '🗺️', tile: true, onClick: () => this.v.toggleMapPane() },
         null,
         { label: this.group ? `Delete all in “${this.group}”` : 'Delete all places', icon: 'trash', danger: true, disabled: !list.length, onClick: () => this.removeMany(list) },
       ]) }, icon('more')));
@@ -283,7 +283,7 @@ export class CompareView {
     const hasVal = (v) => (Array.isArray(v) ? v.some(hasVal) : v != null && v !== '');
 
     const table = h('table', { class: 'cmp' },
-      h('thead', null, h('tr', null, h('th', { class: 'cmp-label' }, h('button', { class: 'cmp-add', title: 'Add places (import from Claude or manually)', onclick: (e) => openMenu(e.currentTarget, [{ label: 'Import from Claude', icon: 'download', onClick: () => this.openImport() }, { label: 'Copy instructions for Claude', icon: 'copy', onClick: () => this.copyPrompt() }, { label: 'Add manually', icon: 'edit', onClick: () => this.editDialog(null) }]) }, icon('plus', 26))), list.map((x) => h('th', { class: 'cmp-col', 'data-hotel': x.id }, this.card(x, { cheapest: x.pricePerNight === bestPrice && (x.currency || cur) === mainCur, money }))))),
+      h('thead', null, h('tr', null, h('th', { class: 'cmp-label' }, h('button', { class: 'cmp-add', title: 'Add places (import from Claude or manually)', onclick: (e) => openMenu(e.currentTarget, [{ label: 'Import from Claude', short: 'Import', icon: 'download', emoji: '📥', tile: true, onClick: () => this.openImport() }, { label: 'Copy instructions for Claude', short: 'Prompt', icon: 'copy', emoji: '📋', tile: true, onClick: () => this.copyPrompt() }, { label: 'Add manually', short: 'Add', icon: 'edit', emoji: '✍️', tile: true, onClick: () => this.editDialog(null) }]) }, icon('plus', 26))), list.map((x) => h('th', { class: 'cmp-col', 'data-hotel': x.id }, this.card(x, { cheapest: x.pricePerNight === bestPrice && (x.currency || cur) === mainCur, money }))))),
       h('tbody', null, ROWS.map(([label, ic, fn]) => {
         const cells = list.map(fn);
         if (!cells.some(hasVal)) return null;
@@ -316,14 +316,15 @@ export class CompareView {
 
   hotelMenu(anchor, x) {
     const hasLL = Number.isFinite(x.lat) && Number.isFinite(x.lng);
+    // Same layout as the other ⋯ menus: four tiles on phones, then a list.
     openMenu(anchor, [
-      { label: 'Edit', icon: 'edit', onClick: () => this.editDialog(x) },
-      x.url && { label: 'Open the booking page', icon: 'external', onClick: () => window.open(x.url, '_blank', 'noopener') },
-      hasLL && { label: 'Show on map', icon: 'crosshair', onClick: () => this.v.map.reveal(x.id) },
-      { label: 'Add to Bookings', icon: 'bed', onClick: () => this.toReservation(x) },
+      { label: 'Edit', icon: 'edit', emoji: '✏️', tile: true, onClick: () => this.editDialog(x) },
+      { label: 'Show on map', short: 'Map', icon: 'crosshair', emoji: '🗺️', tile: true, disabled: !hasLL, onClick: () => { if (this.v.layout.offsetWidth < 900 && !this.v.layout.classList.contains('show-map')) this.v.toggleMobileMap(); this.v.map.reveal(x.id); } },
+      { label: 'Open the booking page', short: 'Link', icon: 'external', emoji: '🔗', tile: true, disabled: !x.url, onClick: () => window.open(x.url, '_blank', 'noopener') },
+      { label: 'Add to Bookings', short: 'Book', icon: 'bed', emoji: '🏨', tile: true, onClick: () => this.toReservation(x) },
       null,
       { label: 'Remove from comparison', icon: 'trash', danger: true, onClick: () => this.removeMany([x]) },
-    ].filter((i) => i !== false && i !== undefined));
+    ]);
   }
 
   removeMany(list) {

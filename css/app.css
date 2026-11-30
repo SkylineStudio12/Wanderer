@@ -1019,7 +1019,7 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .rd-copy:hover { color: var(--text); }
 .rd-stars { color: #f5a623; letter-spacing: 1px; }
 .rd-empty { flex: 1; color: var(--muted); }
-.rd-edit { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--faint); background: var(--bg); color: var(--text); flex: none; }
+.rd-edit { width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); flex: none; }
 .rd-edit:hover { background: var(--panel); }
 @container (max-width: 640px) {
   .rd-grid { grid-template-columns: minmax(90px, max-content) minmax(0, 1fr); gap: 6px 16px; }
@@ -1189,9 +1189,9 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 
 /* Dark mode: cards sit on the same raised surface as sheets, a step lighter than the page */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.scard, .card, .day-card, .search-input, .trip-card, .budget, .side-day, .chip-pill, .rd-edit, .tl-mark) { background: var(--sheet); }
+  :root:not([data-theme="light"]) :is(.scard, .card, .day-card, .search-input, .trip-card, .budget, .side-day, .chip-pill, .tl-mark) { background: var(--sheet); }
 }
-:root[data-theme="dark"] :is(.scard, .card, .day-card, .search-input, .trip-card, .budget, .side-day, .chip-pill, .rd-edit, .tl-mark) { background: var(--sheet); }
+:root[data-theme="dark"] :is(.scard, .card, .day-card, .search-input, .trip-card, .budget, .side-day, .chip-pill, .tl-mark) { background: var(--sheet); }
 @media (max-width: 900px) {
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.rail, .mobile-toggle) { background: var(--sheet-tile); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 1px 0 var(--sheet-edge); } }
   :root[data-theme="dark"] :is(.rail, .mobile-toggle) { background: var(--sheet-tile); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 1px 0 var(--sheet-edge); }
