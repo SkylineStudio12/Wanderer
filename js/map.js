@@ -123,7 +123,7 @@ export class TripMap {
   }
 
   // Flights view: replace the trip's markers with dashed arcs between airports.
-  showFlights(list) {
+  showFlights(list, focusId = null) {
     this.flightLayer?.remove();
     this.flightLayer = null;
     if (!list) {
@@ -137,13 +137,19 @@ export class TripMap {
     const g = L.layerGroup().addTo(this.map);
     this.flightLayer = g;
     const all = [];
+    let focusPts = null;
     const seen = new Set();
     for (const f of list) {
       const a = airport(f.from), b = airport(f.to);
       if (!a || !b) continue;
       const pts = arcPoints(a, b);
       all.push(...pts);
-      L.polyline(pts, { color: '#1c2027', weight: 2.5, opacity: 0.85, dashArray: '7 7', interactive: false }).addTo(g);
+      const hot = focusId === f.id;
+      if (hot) focusPts = pts;
+      L.polyline(pts, {
+        color: hot ? '#e8554e' : '#1c2027', weight: hot ? 3.5 : 2.5, opacity: focusId && !hot ? 0.3 : 0.9,
+        dashArray: '7 7', interactive: false,
+      }).addTo(g);
       const i = Math.floor(pts.length / 2);
       const plane = L.marker(pts[i], {
         icon: L.divIcon({ className: 'fplane-marker', html: `<div>${PLANE_SVG}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }),
@@ -170,7 +176,9 @@ export class TripMap {
     this.map.off('zoomend', this._orient);
     this._orient = orient;
     this.map.on('zoomend', orient);
-    if (all.length) this.map.fitBounds(L.latLngBounds(all), { padding: [60, 60] });
+    this.map.once('moveend', orient);
+    const target = focusPts || all;
+    if (target.length) this.map.flyToBounds(L.latLngBounds(target), { padding: [70, 70], maxZoom: 9, duration: 0.8 });
     orient();
   }
 

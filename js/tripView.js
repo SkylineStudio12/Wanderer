@@ -199,14 +199,17 @@ export class TripView {
   }
 
   // With the Flights filter on in Rezervări, the map shows only the flight arcs.
+  // An opened flight card zooms the map to that flight (in any filter of Rezervări).
   syncFlightMap() {
-    const on = this.tab === 'res' && this.resFilter === 'flight';
-    if (!on) { if (this.map.flightsShown) this.map.showFlights(null); return; }
+    if (this.tab !== 'res') this.focusFlight = null;
+    const all = this.tab === 'res' && this.resFilter === 'flight';
+    const focus = this.focusFlight && this.trip.reservations.find((r) => r.id === this.focusFlight && r.type === 'flight');
+    if (!all && !focus) { if (this.map.flightsShown) this.map.showFlights(null); return; }
     if (!airportsReady()) return; // renderContent() re-runs this once the airports have loaded
-    const flights = this.trip.reservations.filter((r) => r.type === 'flight')
+    const flights = (all ? this.trip.reservations.filter((r) => r.type === 'flight') : [focus])
       .sort((a, b) => (a.start || '').localeCompare(b.start || ''))
       .map((r) => ({ id: r.id, title: r.flightNumber || r.title, ...flightRoute(r) }));
-    this.map.showFlights(flights);
+    this.map.showFlights(flights, focus?.id || null);
   }
 
   // ---------------- Day strip ----------------
@@ -473,8 +476,12 @@ export class TripView {
     };
     const f = (label, el) => h('label', { class: 'field' }, h('span', null, label), el);
     const when = [fmtDateTime(r.start), fmtDateTime(r.end)].filter(Boolean).join(' → ');
-    const toggle = () => { isOpen ? this.open.delete(r.id) : this.open.add(r.id); this.renderContent(); };
     const flight = r.type === 'flight';
+    const toggle = () => {
+      if (isOpen) { this.open.delete(r.id); if (this.focusFlight === r.id) this.focusFlight = null; }
+      else { this.open.add(r.id); if (flight) this.focusFlight = r.id; }
+      this.renderContent();
+    };
     const up = (key) => h('input', { value: r[key] || '', maxlength: 3, placeholder: 'OTP', style: { textTransform: 'uppercase' }, oninput: (e) => upd({ [key]: e.target.value.toUpperCase() }, key) });
     return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}` },
       flight && flightCard(r, { money: (v) => fmtMoney(v, r.currency || this.cur), onToggle: toggle, open: isOpen }),
