@@ -696,7 +696,9 @@
       "notes": "Visit from Khao Lak. Consider a two-day, one-night excursion.",
       "duration": 1440,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.80538,
+      "lng": 98.74259
     },
     {
       "id": "i_m0relis",
@@ -706,7 +708,9 @@
       "notes": "Stay overnight in a floating bungalow and enjoy kayaking and sunrise.",
       "duration": 1440,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 9.06869,
+      "lng": 98.5738
     },
     {
       "id": "i_t7qjv6x",
@@ -716,7 +720,9 @@
       "notes": "Visit from Khao Lak. Famous for white beaches, granite boulders and snorkeling.",
       "duration": 540,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 8.57713,
+      "lng": 97.64635
     },
     {
       "id": "i_3qbnyeh",
@@ -726,7 +732,9 @@
       "notes": "Visit from Khao Lak. Excellent snorkeling and marine life.",
       "duration": 540,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 9.40016,
+      "lng": 97.86577
     },
     {
       "id": "i_gyvk02b",
@@ -736,7 +744,9 @@
       "notes": "Multi-level jungle waterfall near Khao Lak.",
       "duration": 150,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.7048,
+      "lng": 98.25822
     },
     {
       "id": "i_birspds",
@@ -746,7 +756,9 @@
       "notes": "Coastal rainforest trails, rocky headlands and secluded beaches.",
       "duration": 180,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.80416,
+      "lng": 98.33058
     },
     {
       "id": "i_d76itd2",
@@ -757,7 +769,9 @@
       "duration": 150,
       "cost": 0,
       "category": "activities",
-      "kind": "historic"
+      "kind": "historic",
+      "lat": 8.86899,
+      "lng": 98.34356
     },
     {
       "id": "i_6k4v6l0",
@@ -767,7 +781,9 @@
       "notes": "Learn about the 2004 Indian Ocean tsunami and its local impact.",
       "duration": 60,
       "category": "activities",
-      "kind": "museum"
+      "kind": "museum",
+      "lat": 8.66282,
+      "lng": 98.27947
     },
     {
       "id": "i_9yuibt8",
@@ -777,7 +793,9 @@
       "notes": "Preserved police boat carried inland by the 2004 tsunami.",
       "duration": 30,
       "category": "activities",
-      "kind": "historic"
+      "kind": "historic",
+      "lat": 8.66282,
+      "lng": 98.27947
     },
     {
       "id": "i_fjaefvz",
@@ -787,7 +805,9 @@
       "notes": "Coastal memorial dedicated to the victims of the 2004 tsunami.",
       "duration": 45,
       "category": "activities",
-      "kind": "historic"
+      "kind": "historic",
+      "lat": 8.8058,
+      "lng": 98.32027
     },
     {
       "id": "i_7a8780j",
@@ -797,7 +817,9 @@
       "notes": "Visit from Khao Lak or Phuket. Choose a tour including sea canoeing.",
       "duration": 480,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.23882,
+      "lng": 98.50605
     },
     {
       "id": "i_bsq90lf",
@@ -807,7 +829,9 @@
       "notes": "Iconic limestone formations. Combine with Phang Nga Bay.",
       "duration": 60,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 8.23882,
+      "lng": 98.50605
     },
     {
       "id": "i_oyv080h",
