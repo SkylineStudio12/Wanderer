@@ -1,14 +1,14 @@
 /* global Sortable */
 import {
   h, icon, parseDate, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
-  hasLL, uid, autosize, toast, LOGO_SVG,
+  hasLL, haversine, uid, autosize, toast, LOGO_SVG,
 } from './utils.js';
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
-import { openMenu, openDialog, placeSearch, reverseGeocode, extractJson, modeTabs } from './ui.js';
+import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, extractJson, modeTabs } from './ui.js';
 import { CompareView, parsePayload } from './compare.js';
-import { flightCard, loadAirports, airportsReady, airport, route as flightRoute } from './flights.js';
+import { flightCard, loadAirports, airportsReady, airport, airportsList, route as flightRoute } from './flights.js';
 
 const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct with the hotel'];
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
@@ -268,18 +268,139 @@ export class TripView {
     el.classList.add('flash');
   }
 
-  // With the Flights filter on in Bookings, the map shows only the flight arcs.
-  // An opened flight card zooms the map to that flight (in any filter of Bookings).
-  syncFlightMap() {
+  // The map follows the tab: Itinerary = day pins; Bookings = stays + flight arcs; To visit = only those
+  // places; Compare stays = the stays of the selected group; Budget = spending per city.
+  syncMap() {
+    const t = this.trip;
     if (this.tab !== 'res') this.focusFlight = null;
-    const all = this.tab === 'res' && this.resFilter === 'flight';
-    const focus = this.focusFlight && this.trip.reservations.find((r) => r.id === this.focusFlight && r.type === 'flight');
-    if (!all && !focus) { if (this.map.flightsShown) this.map.showFlights(null); return; }
-    if (!airportsReady()) return; // renderContent() re-runs this once the airports have loaded
-    const flights = (all ? this.trip.reservations.filter((r) => r.type === 'flight') : [focus])
-      .sort((a, b) => (a.start || '').localeCompare(b.start || ''))
-      .map((r) => ({ id: r.id, title: r.flightNumber || r.title, ...flightRoute(r) }));
-    this.map.showFlights(flights, focus?.id || null);
+    if (this.tab === 'itinerary') { this.map.clearOverlay(); return; }
+    if (['res', 'budget'].includes(this.tab) && !airportsReady()) return; // renderContent() runs this again once loaded
+    let spec;
+    if (this.tab === 'res') {
+      const f = this.resFilter;
+      const flights = (f === 'all' || f === 'flight') ? t.reservations.filter((r) => r.type === 'flight')
+        .sort((a, b) => (a.start || '').localeCompare(b.start || ''))
+        .map((r) => ({ id: r.id, title: r.flightNumber || r.title, ...flightRoute(r) })) : [];
+      const hotels = (f === 'all' || f === 'hotel') ? this.bookedStays() : [];
+      spec = { key: `res:${f}:${flights.map((x) => x.id)}:${hotels.map((x) => x.id)}`, flights, hotels, focusId: this.focusFlight };
+    } else if (this.tab === 'places') {
+      const places = t.places.filter(hasLL).filter((x) => this.placeFilter === 'all' || kindOf(x) === this.placeFilter)
+        .map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, emoji: KINDS[kindOf(x)].emoji }));
+      spec = { key: `places:${this.placeFilter}:${places.map((x) => x.id)}`, places };
+    } else if (this.tab === 'compare') {
+      const g = this.compare.group;
+      this.locateCompared(g);
+      const stays = (t.compare || []).filter((x) => hasLL(x) && (!g || x.group === g)).map((x) => ({
+        id: x.id, name: x.name, lat: x.lat, lng: x.lng, label: x.name, compare: true, favorite: x.favorite,
+        sub: x.pricePerNight != null ? `${fmtMoney(x.pricePerNight, x.currency || t.currency)}/night` : '',
+      }));
+      spec = { key: `compare:${g}:${stays.map((x) => x.id)}`, stays };
+    } else if (this.tab === 'budget') {
+      const budget = this.spendingByCity();
+      spec = { key: `budget:${budget.map((c) => c.city)}`, budget };
+    }
+    this.map.showOverlay(spec);
+  }
+
+  // Compared stays without coordinates: find them from the address (one request per second,
+  // as OpenStreetMap's search asks), then store them so the map can show them.
+  async locateCompared(group) {
+    if (this.locating) return;
+    const todo = (this.trip.compare || []).filter((x) => !hasLL(x) && (x.address || x.name) && (!group || x.group === group) && !this.geoTried?.has(x.id));
+    if (!todo.length) return;
+    this.locating = true;
+    this.geoTried ||= new Set();
+    try {
+      for (const x of todo) {
+        this.geoTried.add(x.id);
+        const queries = [x.address, `${x.name}, ${x.area || ''}`].filter(Boolean);
+        let hit = null;
+        for (const q of queries) {
+          hit = (await geocode(q).catch(() => []))[0];
+          await new Promise((r) => setTimeout(r, 1100));
+          if (hit) break;
+        }
+        if (hit) this.store.mutate((t) => { const y = t.compare.find((z) => z.id === x.id); if (y) { y.lat = +hit.lat.toFixed(5); y.lng = +hit.lng.toFixed(5); } }, { soft: true });
+      }
+    } finally {
+      this.locating = false;
+      if (this.tab === 'compare') this.syncMap();
+    }
+  }
+
+  // Booked stays with a location: the accommodation places in the itinerary, matched to hotel bookings.
+  lodgingPlaces() {
+    return this.trip.days.flatMap((d) => d.items).filter((it) => hasLL(it) && (it.category === 'lodging' || it.kind === 'hotel'));
+  }
+
+  bookedStays() {
+    const norm = (s) => (s || '').toLowerCase().replace(/\s*\(.*\)\s*$/, '').trim();
+    const lodging = this.lodgingPlaces();
+    const short = (d) => (d ? fmtDM(d.slice(0, 10)) : '');
+    const out = [], used = new Set();
+    for (const r of this.trip.reservations.filter((x) => x.type === 'hotel')) {
+      const name = norm(r.title);
+      const p = lodging.find((it) => !used.has(it.id) && (norm(it.name).startsWith(name.slice(0, 12)) || name.startsWith(norm(it.name).slice(0, 12))));
+      if (!p) continue;
+      used.add(p.id);
+      out.push({ id: r.id, name: r.title, label: p.name, lat: p.lat, lng: p.lng, sub: [short(r.start), short(r.end)].filter(Boolean).join(' – ') });
+    }
+    return out;
+  }
+
+  // Spending per city: each day's costs go to the city of the stay you were in that night
+  // (day trips count for the base city); hotel bookings go to their own city. Only the trip's
+  // currency is added up; other currencies are listed apart, like in the budget.
+  spendingByCity() {
+    const t = this.trip;
+    const stays = this.lodgingPlaces().filter((it) => it.checkIn && it.checkOut);
+    if (!stays.length) return [];
+    const cityOf = (p) => {
+      if (p._city) return p._city;
+      let best = null, bd = Infinity;
+      for (const a of airportsList()) { const dd = haversine(p, a); if (dd < bd) { bd = dd; best = a; } }
+      return best && bd < 120000 ? best.city : p.name;
+    };
+    const stayOn = (date) => stays.find((s) => s.checkIn <= date && date < s.checkOut) || stays.find((s) => s.checkOut === date);
+    const cities = new Map();
+    const bucket = (stay) => {
+      const city = cityOf(stay);
+      if (!cities.has(city)) cities.set(city, { city, total: 0, foreign: {}, items: 0, nights: 0, pts: [] });
+      const c = cities.get(city);
+      if (!c.pts.includes(stay)) c.pts.push(stay);
+      return c;
+    };
+    for (const s of stays) bucket(s).nights += Math.max(0, Math.round((Date.parse(s.checkOut) - Date.parse(s.checkIn)) / 864e5));
+    for (const d of t.days) {
+      const s = stayOn(d.date);
+      if (!s) continue;
+      for (const it of d.items) if (it.cost) { const c = bucket(s); c.total += it.cost; c.items++; }
+    }
+    const booked = this.bookedStays();
+    for (const r of t.reservations) {
+      if (!r.cost) continue;
+      let s = null;
+      if (r.type === 'hotel') {
+        const b = booked.find((x) => x.id === r.id);
+        s = b && stays.reduce((best, x) => (haversine(x, b) < haversine(best, b) ? x : best), stays[0]);
+      } else if (r.type !== 'flight' && r.start) s = stayOn(r.start.slice(0, 10));
+      if (!s) continue;
+      const c = bucket(s);
+      if (r.currency && r.currency !== t.currency) c.foreign[r.currency] = (c.foreign[r.currency] || 0) + r.cost;
+      else c.total += r.cost;
+      c.items++;
+    }
+    const compact = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
+    return [...cities.values()].filter((c) => c.total || Object.keys(c.foreign).length).map((c) => ({
+      city: c.city,
+      lat: c.pts.reduce((a, p) => a + p.lat, 0) / c.pts.length,
+      lng: c.pts.reduce((a, p) => a + p.lng, 0) / c.pts.length,
+      total: c.total,
+      short: compact.format(c.total),
+      amount: fmtMoney(c.total, t.currency),
+      extra: Object.entries(c.foreign).map(([cur, v]) => `+ ${fmtMoney(v, cur)}`).join(', '),
+      detail: `${c.nights} ${c.nights === 1 ? 'night' : 'nights'} · ${c.items} ${c.items === 1 ? 'cost' : 'costs'}`,
+    }));
   }
 
   // ---------------- Day strip ----------------
@@ -331,10 +452,10 @@ export class TripView {
     );
     this.content.scrollTop = scroll;
     // Flight cards and arcs need the airport list (city names, coordinates): load it once, then redraw.
-    if (this.tab === 'res' && !airportsReady() && this.trip.reservations.some((r) => r.type === 'flight')) {
-      loadAirports().then(() => { if (this.tab === 'res') this.renderContent(); });
+    if (['res', 'budget'].includes(this.tab) && !airportsReady()) {
+      loadAirports().then(() => { if (['res', 'budget'].includes(this.tab)) this.renderContent(); });
     }
-    this.syncFlightMap();
+    this.syncMap();
     // Keep the day strip where it was across re-renders; the first time, bring today into view.
     const strip = this.content.querySelector('.day-strip');
     if (strip) {
@@ -632,27 +753,22 @@ export class TripView {
     const t = this.trip;
     if (!t.reservations.length) return h('p', { class: 'hint' }, 'Flights, stays, car rentals, tickets. Add them to keep them at hand and in the budget.');
     const sorted = [...t.reservations].sort((a, b) => (a.start || '9').localeCompare(b.start || '9'));
-    const { bar, shown } = this.typeFilters({
-      state: 'resFilter', items: sorted, typeOf: (r) => (RES_TYPES[r.type] ? r.type : 'other'),
-      types: RES_TYPES, allIcon: 'calendar', allLabel: 'All, in date order', ariaLabel: 'Filter bookings',
-    });
+    const typeOf = (r) => (RES_TYPES[r.type] ? r.type : 'other');
+    const count = (k) => sorted.filter((r) => typeOf(r) === k).length;
+    // Pill chips, one per type. Click to show only that type, click again to show everything.
+    const bar = h('div', { class: 'chips', role: 'toolbar', 'aria-label': 'Filter bookings' },
+      Object.entries(RES_TYPES).map(([k, T]) => {
+        const n = count(k), on = this.resFilter === k;
+        return h('button', {
+          class: `chip-pill${on ? ' on' : ''}${n ? '' : ' empty'}`, 'aria-pressed': String(on),
+          title: on ? 'Show all bookings' : `Show only ${T.plural.toLowerCase()}`,
+          onclick: () => { this.resFilter = on ? 'all' : k; this.renderContent(); },
+        }, h('span', { class: 'chip-emoji', 'aria-hidden': 'true' }, T.emoji), h('span', null, T.plural), h('span', { class: 'chip-count' }, n));
+      }));
+    const shown = this.resFilter === 'all' ? sorted : sorted.filter((r) => typeOf(r) === this.resFilter);
     return h('div', null, bar,
+      !shown.length && h('p', { class: 'hint' }, `No ${(RES_TYPES[this.resFilter]?.plural || 'bookings').toLowerCase()} yet. Use “Add” to create one.`),
       h('div', { class: 'res-list' }, shown.map((r) => this.renderReservation(r))));
-  }
-
-  // Icon-only filter buttons: "all" plus one per type that is present.
-  typeFilters({ state, items, typeOf, types, allIcon, allLabel, ariaLabel }) {
-    const present = Object.keys(types).filter((k) => items.some((x) => typeOf(x) === k));
-    if (this[state] !== 'all' && !present.includes(this[state])) this[state] = 'all';
-    const btn = (k, ic, label, n) => h('button', {
-      class: `res-filter${this[state] === k ? ' on' : ''}`, title: `${label} (${n})`, 'aria-label': `${label} (${n})`,
-      'aria-pressed': String(this[state] === k), onclick: () => { this[state] = k; this.renderContent(); },
-    }, icon(ic, 18));
-    const shown = this[state] === 'all' ? items : items.filter((x) => typeOf(x) === this[state]);
-    const bar = items.length > 1 && h('div', { class: 'res-filters', role: 'toolbar', 'aria-label': ariaLabel },
-      btn('all', allIcon, allLabel, items.length),
-      present.map((k) => btn(k, types[k].icon, types[k].label, items.filter((x) => typeOf(x) === k).length)));
-    return { bar, shown };
   }
 
   renderReservation(r) {

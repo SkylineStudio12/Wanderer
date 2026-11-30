@@ -69,13 +69,13 @@ export const CATEGORY_ICONS = {
 };
 
 export const RES_TYPES = {
-  flight: { label: 'Flight', icon: 'plane', cat: 'transport' },
-  hotel: { label: 'Accommodation', icon: 'bed', cat: 'lodging' },
-  car: { label: 'Car rental', icon: 'car', cat: 'transport' },
-  train: { label: 'Train / bus', icon: 'train', cat: 'transport' },
-  boat: { label: 'Ferry', icon: 'boat', cat: 'transport' },
-  activity: { label: 'Activity', icon: 'ticket', cat: 'activities' },
-  other: { label: 'Other', icon: 'tag', cat: 'other' },
+  flight: { label: 'Flight', plural: 'Flights', emoji: '✈️', icon: 'plane', cat: 'transport' },
+  hotel: { label: 'Accommodation', plural: 'Stays', emoji: '🏨', icon: 'bed', cat: 'lodging' },
+  car: { label: 'Rental', plural: 'Rentals', emoji: '🛵', icon: 'car', cat: 'transport' },
+  train: { label: 'Train / bus', plural: 'Trains & buses', emoji: '🚆', icon: 'train', cat: 'transport' },
+  boat: { label: 'Ferry', plural: 'Ferries', emoji: '⛴️', icon: 'boat', cat: 'transport' },
+  activity: { label: 'Activity', plural: 'Activities', emoji: '🎟️', icon: 'ticket', cat: 'activities' },
+  other: { label: 'Other', plural: 'Other', emoji: '📌', icon: 'tag', cat: 'other' },
 };
 
 export function blankTrip({ id, title, startDate, endDate, currency = 'EUR' }) {

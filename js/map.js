@@ -122,51 +122,98 @@ export class TripMap {
     });
   }
 
-  // Flights view: replace the trip's markers with dashed arcs between airports.
-  showFlights(list, focusId = null) {
-    this.flightLayer?.remove();
-    this.flightLayer = null;
-    if (!list) {
-      if (!this.map.hasLayer(this.layer)) this.layer.addTo(this.map);
-      this.flightsShown = false;
-      this.fit();
-      return;
-    }
-    this.flightsShown = true;
+  // ---------- Tab views ----------
+  // Every tab except Itinerary shows its own layer instead of the itinerary markers.
+  // spec: { key, flights, focusId, hotels, places, stays, budget }. `key` changes when the
+  // content changes; the map only re-frames then, so editing doesn't make it jump around.
+  showOverlay(spec) {
+    if (!spec) return this.clearOverlay();
+    if (!this.overlay && !this.savedView) this.savedView = { center: this.map.getCenter(), zoom: this.map.getZoom() };
+    const reframe = !this.overlay || this.overlay.key !== spec.key;
+    this.overlay?.layer.remove();
     this.layer.remove();
     const g = L.layerGroup().addTo(this.map);
-    this.flightLayer = g;
-    const all = [];
+    this.overlay = { key: spec.key, layer: g };
+    this.overlayMarkers = new Map();
+    const pts = [];
     let focusPts = null;
+    const add = (id, m) => { m.addTo(g); if (id) this.overlayMarkers.set(id, m); };
+
+    // Flight arcs
     const seen = new Set();
-    for (const f of list) {
-      const a = airport(f.from), b = airport(f.to);
-      if (!a || !b) continue;
-      const pts = arcPoints(a, b);
-      all.push(...pts);
-      const hot = focusId === f.id;
-      if (hot) focusPts = pts;
-      L.polyline(pts, {
-        color: hot ? '#e8554e' : '#1c2027', weight: hot ? 3.5 : 2.5, opacity: focusId && !hot ? 0.3 : 0.9,
+    for (const f of spec.flights || []) {
+      const A = airport(f.from), B = airport(f.to);
+      if (!A || !B) continue;
+      const arc = arcPoints(A, B);
+      pts.push(...arc);
+      const hot = spec.focusId === f.id;
+      if (hot) focusPts = arc;
+      L.polyline(arc, {
+        color: hot ? '#e8554e' : '#1c2027', weight: hot ? 3.5 : 2.5, opacity: spec.focusId && !hot ? 0.3 : 0.9,
         dashArray: '7 7', interactive: false,
       }).addTo(g);
-      const i = Math.floor(pts.length / 2);
-      const plane = L.marker(pts[i], {
+      const i = Math.floor(arc.length / 2);
+      const plane = L.marker(arc[i], {
         icon: L.divIcon({ className: 'fplane-marker', html: `<div>${PLANE_SVG}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }),
         title: f.title,
-      }).addTo(g);
-      plane.bindPopup(`<strong>${esc(f.title)}</strong><br><span class="muted">${esc(a.city)} (${a.iata}) → ${esc(b.city)} (${b.iata})</span>`);
-      plane._arc = [pts[i], pts[i + 1]];
-      for (const ap of [a, b]) {
+      });
+      plane.bindPopup(`<strong>${esc(f.title)}</strong><br><span class="muted">${esc(A.city)} (${A.iata}) → ${esc(B.city)} (${B.iata})</span>`);
+      plane._arc = [arc[i], arc[i + 1]];
+      add(f.id, plane);
+      for (const ap of [A, B]) {
         if (seen.has(ap.iata)) continue;
         seen.add(ap.iata);
-        L.marker([ap.lat, ap.lng], {
+        add(null, L.marker([ap.lat, ap.lng], {
           icon: L.divIcon({ className: 'apt-wrap', html: `<div class="apt-dot"></div><div class="apt-label"><b>${esc(ap.iata)}</b> ${esc(ap.city)}</div>`, iconSize: [14, 14], iconAnchor: [7, 7] }),
           title: ap.name,
-        }).bindPopup(`<strong>${esc(ap.name)}</strong><br><span class="muted">${esc(ap.city)}</span>`).addTo(g);
+        }).bindPopup(`<strong>${esc(ap.name)}</strong><br><span class="muted">${esc(ap.city)}</span>`));
       }
     }
-    // Point each plane along its arc, using screen coordinates (they change with the zoom).
+
+    // Hotels (bookings) and stays being compared: a labelled bed / H marker
+    for (const h of [...(spec.hotels || []), ...(spec.stays || [])]) {
+      pts.push([h.lat, h.lng]);
+      const m = L.marker([h.lat, h.lng], {
+        icon: L.divIcon({
+          className: 'epin-wrap',
+          html: `<div class="epin hotel${h.compare ? ' cmp' : ''}"><span>${h.compare ? (h.favorite ? '★' : '🏨') : '🏨'}</span></div><div class="epin-label">${esc(h.label)}${h.sub ? `<small>${esc(h.sub)}</small>` : ''}</div>`,
+          iconSize: [36, 36], iconAnchor: [18, 18], popupAnchor: [0, -18],
+        }),
+        title: h.name,
+      });
+      m.bindPopup(`<strong>${esc(h.name)}</strong>${h.sub ? `<br><span class="muted">${esc(h.sub)}</span>` : ''}`);
+      if (this.onMarkerClick && h.id) m.on('click', () => this.onMarkerClick(h.id));
+      add(h.id, m);
+    }
+
+    // "To visit" places
+    for (const p of spec.places || []) {
+      pts.push([p.lat, p.lng]);
+      const m = L.marker([p.lat, p.lng], { icon: emojiIcon(p.emoji, p.name), title: p.name, riseOnHover: true });
+      m.bindPopup(`<strong>${esc(p.name)}</strong>`);
+      m.on('click', () => this.onMarkerClick?.(p.id));
+      add(p.id, m);
+    }
+
+    // Budget: one bubble per city, sized by what was spent there
+    const max = Math.max(1, ...(spec.budget || []).map((c) => c.total));
+    for (const c of spec.budget || []) {
+      pts.push([c.lat, c.lng]);
+      const size = Math.round(46 + 50 * Math.sqrt(c.total / max));
+      const m = L.marker([c.lat, c.lng], {
+        icon: L.divIcon({
+          className: 'bubble-wrap',
+          html: `<div class="bubble" style="width:${size}px;height:${size}px"><span>${esc(c.short)}</span></div><div class="epin-label bubble-label">${esc(c.city)}<small>${esc(c.amount)}</small></div>`,
+          iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -size / 2],
+        }),
+        title: `${c.city}: ${c.amount}`,
+        zIndexOffset: Math.round(1000 - size),
+      });
+      m.bindPopup(`<strong>${esc(c.city)}</strong><br>${esc(c.amount)}${c.extra ? `<br><span class="muted">${esc(c.extra)}</span>` : ''}<br><span class="muted">${esc(c.detail)}</span>`);
+      add(null, m);
+    }
+
+    // Planes follow their arcs; screen angles change with the zoom.
     const orient = () => g.eachLayer((m) => {
       if (!m._arc) return;
       const p1 = this.map.latLngToLayerPoint(m._arc[0]), p2 = this.map.latLngToLayerPoint(m._arc[1]);
@@ -177,10 +224,32 @@ export class TripMap {
     this._orient = orient;
     this.map.on('zoomend', orient);
     this.map.once('moveend', orient);
-    const target = focusPts || all;
-    if (target.length) this.map.flyToBounds(L.latLngBounds(target), { padding: [70, 70], maxZoom: 9, duration: 0.8 });
     orient();
+
+    const target = focusPts || pts;
+    const focusChanged = (this.overlay.focusId || null) !== (spec.focusId || null);
+    this.overlay.focusId = spec.focusId || null;
+    if ((reframe || focusChanged) && target.length) {
+      if (target.length === 1) this.map.flyTo(target[0], 14, { duration: 0.8 });
+      else this.map.flyToBounds(L.latLngBounds(target), { padding: [70, 70], maxZoom: 14, duration: 0.8 });
+    }
+    this.declutter();
   }
+
+  // Back to the itinerary markers, at the view the map had before.
+  clearOverlay() {
+    if (!this.overlay) return;
+    this.overlay.layer.remove();
+    this.overlay = null;
+    this.overlayMarkers = null;
+    this.map.off('zoomend', this._orient);
+    if (!this.map.hasLayer(this.layer)) this.layer.addTo(this.map);
+    if (this.savedView) this.map.flyTo(this.savedView.center, this.savedView.zoom, { duration: 0.6 });
+    this.savedView = null;
+    this.declutter();
+  }
+
+  get flightsShown() { return !!this.overlay; }
 
   fit(key = this.focus) {
     const pts = (this.groups || []).filter((g) => !key || g.key === key).flatMap((g) => g.pts);
@@ -197,12 +266,12 @@ export class TripMap {
   }
 
   highlight(id, on) {
-    const el = this.markers.get(id)?.getElement();
+    const el = (this.overlayMarkers?.get(id) || this.markers.get(id))?.getElement();
     if (el) el.classList.toggle('hl', on);
   }
 
   reveal(id) {
-    const m = this.markers.get(id);
+    const m = this.overlayMarkers?.get(id) || this.markers.get(id);
     if (!m) return;
     this.map.setView(m.getLatLng(), Math.max(this.map.getZoom(), 14));
     m.openPopup();

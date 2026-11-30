@@ -17,6 +17,7 @@ export function loadAirports() {
 }
 export const airport = (code) => (airports && code ? airports.get(String(code).toUpperCase()) : null);
 export const airportsReady = () => !!airports;
+export const airportsList = () => (airports ? [...airports.values()] : []);
 
 // ---------- Airlines and aircraft ----------
 const LOGOS = {

@@ -1850,7 +1850,9 @@
         "Only 15 rooms and no lift",
         "About 15 minutes on foot to the centre"
       ],
-      "id": "h_stpn2wu"
+      "id": "h_stpn2wu",
+      "lat": 8.07863,
+      "lng": 98.91108
     },
     {
       "pricePerNight": 55,
@@ -1885,7 +1887,9 @@
         "Room comfort only 7.8, weak for 7 hours of work a day",
         "No pool"
       ],
-      "id": "h_53yz1k7"
+      "id": "h_53yz1k7",
+      "lat": 8.05752,
+      "lng": 98.91379
     },
     {
       "pricePerNight": 46,
@@ -1918,7 +1922,9 @@
         "The cheap Agoda rate assigns the room on arrival",
         "Facilities 7.4"
       ],
-      "id": "h_gdopepk"
+      "id": "h_gdopepk",
+      "lat": 8.05917,
+      "lng": 98.91851
     }
   ]
 }
