@@ -1,6 +1,6 @@
 import { uid, dateRange } from './utils.js';
 
-export const DAY_COLORS = ['#e8554e', '#2f80ed', '#1f9d63', '#ef8a17', '#8e44ad', '#0097a7', '#d6336c', '#6d8a00', '#3f51b5', '#a0522d', '#00897b', '#c2185b'];
+export const DAY_COLORS = ['#6d4aff', '#2f80ed', '#1f9d63', '#ef8a17', '#8e44ad', '#0097a7', '#d6336c', '#6d8a00', '#3f51b5', '#a0522d', '#00897b', '#c2185b'];
 export const IDEA_COLOR = '#7c8490';
 
 export const CATEGORIES = {
