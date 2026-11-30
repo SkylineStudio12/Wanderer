@@ -122,6 +122,22 @@
       "cost": 177,
       "notes": "Cottage.",
       "currency": "EUR"
+    },
+    {
+      "id": "r_6k7pfek",
+      "type": "train",
+      "title": "Bangkok to Ayutthaya",
+      "start": "2026-11-06",
+      "end": "2026-11-06T11:40",
+      "notes": "Day trip. Departure station and exact train not confirmed. Arrival time estimated from the message at 11:10 saying arrival was 30 minutes away."
+    },
+    {
+      "id": "r_erhz0xl",
+      "type": "train",
+      "title": "Ayutthaya to Bangkok (Krung Thep Aphiwat)",
+      "start": "2026-11-06T17:55",
+      "priceNote": "Bangkok Connex fare reported as about 50 THB, not confirmed as paid",
+      "notes": "Planned train: SRT Bangkok Connex (air-conditioned) at 17:55. Not confirmed that this exact train was taken. Fallback option discussed: Special Express at 16:50."
     }
   ],
   "places": [
