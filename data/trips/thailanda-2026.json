@@ -2701,24 +2701,6 @@
       "id": "h_tdhzbcr"
     },
     {
-      "pricePerNight": 31,
-      "totalPrice": 438,
-      "rating": 8.3,
-      "reviews": 384,
-      "name": "The Hangout Hostel Ao Nang",
-      "group": "Ao Nang 5 Dec–19 Dec",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "description": "0.6 km from Ao Nang · Bunk Bed in Female Dormitory Room",
-      "source": "Booking.com, 30 Nov 2026",
-      "url": "https://www.booking.com/hotel/th/the-hangout-hostel-ao-nang.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
-      "image": "https://cf.bstatic.com/xdata/images/hotel/square600/790393418.webp?k=780fab97363b65d2b9acc3fcb1fc245b250d921987b45afd37cc4dde083bc847&o=",
-      "id": "h_gmny89y",
-      "lat": 8.03863,
-      "lng": 98.8334
-    },
-    {
       "pricePerNight": 21,
       "totalPrice": 298,
       "rating": 7.8,
