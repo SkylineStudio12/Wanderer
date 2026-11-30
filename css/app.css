@@ -1152,3 +1152,5 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
   .dialog-actions .btn { min-height: 44px; }
   .rform input, .rform select, .rform textarea, .dt-pair input { min-height: 44px; font-size: 16px; }
 }
+
+.field.plain-label > span { text-transform: none; letter-spacing: 0; font-size: 13px; }

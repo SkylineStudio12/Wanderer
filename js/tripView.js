@@ -170,6 +170,37 @@ function platformField(input) {
   return h('div', { class: 'field' }, h('span', null, 'Platform'), h('div', { class: 'chip-opts' }, chips, otherChip), input);
 }
 
+// A place from Claude's JSON, cleaned: null without a name.
+function cleanPlace(x) {
+  if (!x || typeof x !== 'object' || !String(x.name || '').trim()) return null;
+  const p = { name: String(x.name).trim() };
+  const num = (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.')));
+  const lat = num(x.lat), lng = num(x.lng);
+  if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng)) { p.lat = +lat.toFixed(6); p.lng = +lng.toFixed(6); }
+  for (const k of ['address', 'notes', 'time']) if (x[k] != null && String(x[k]).trim()) p[k] = String(x[k]).trim();
+  if (p.time && !/^\d{1,2}:\d{2}$/.test(p.time)) delete p.time;
+  if (p.time) p.time = p.time.padStart(5, '0');
+  if (x.url && /^https?:\/\//i.test(String(x.url).trim())) p.url = String(x.url).trim();
+  for (const k of ['duration', 'cost']) { const v = num(x[k]); if (Number.isFinite(v) && v >= 0) p[k] = v; }
+  if (CATEGORIES[x.category]) p.category = x.category;
+  p.kind = KINDS[x.kind] ? x.kind : guessKind(p);
+  return p;
+}
+
+function placesPrompt(trip) {
+  return `List the places I want to visit from what we discussed above or in this project, in any other chat (trip "${trip.title}", ${trip.startDate} – ${trip.endDate}).
+Reply with ONE \`\`\`json code block containing a list with one object per place, in this format:
+[ { "name": "Wat Arun", "lat": 13.7437, "lng": 100.4888, "address": "158 Thanon Wang Doem, Bangkok", "kind": "temple", "category": "activities", "duration": 90, "cost": 200, "notes": "Go at sunset", "url": "" } ]
+Fields:
+- "name": the usual international name
+- "lat" / "lng": the real coordinates in decimal degrees; leave them out if you are not sure (then give "address")
+- "kind": one of ${Object.keys(KINDS).map((k) => `"${k}"`).join(', ')}
+- "category" (cost category): one of ${Object.keys(CATEGORIES).map((k) => `"${k}"`).join(', ')}
+- "duration": minutes to spend there; "cost": price for us, a plain number in ${trip.currency}
+- "notes": one short line (opening hours, tickets, tips)
+Rules: leave out fields you don't know, never invent anything; texts in English.`;
+}
+
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
   catch {
@@ -387,10 +418,10 @@ export class TripView {
     const t = this.trip;
     switch (this.tab) {
       case 'res': return (anchor) => this.addReservationMenu(anchor);
-      case 'places': return () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: 'places' });
+      case 'places': return () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: 'places', withClaude: true });
       case 'itinerary': {
         const day = t.days.find((d) => !isPastDay(d.date)) || t.days[0];
-        return day ? () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date }) : null;
+        return day ? () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date, withClaude: true }) : null;
       }
       case 'compare': return () => this.compare.editDialog(null);
       default: return null;
@@ -913,7 +944,9 @@ export class TripView {
       case 'res': return this.section('sec-res', 'Bookings', this.renderReservations(), {
         actions: h('button', { class: 'btn small desk-only', onclick: (e) => this.addReservationMenu(e.currentTarget) }, icon('plus', 16), 'Add'),
       });
-      case 'places': return h('div', { class: 'tab-split' }, this.renderDayStrip({ futureOnly: true }), h('div', { class: 'tab-main' }, this.section('sec-places', 'To visit', this.renderPlaces())));
+      case 'places': return h('div', { class: 'tab-split' }, this.renderDayStrip({ futureOnly: true }), h('div', { class: 'tab-main' }, this.section('sec-places', 'To visit', this.renderPlaces(), {
+        actions: h('button', { class: 'btn small desk-only', onclick: () => this.fabAdd() }, icon('plus', 16), 'Add'),
+      })));
       case 'compare': return this.compare.render();
       case 'budget': return this.renderBudget();
       default: return h('div', { class: 'tab-split' }, this.renderDayStrip(), h('div', { class: 'tab-main' }, this.renderItinerary()));
@@ -1690,7 +1723,7 @@ export class TripView {
 
   // The place form, for "Edit place" (id) and "Add a place" (addTo = day date or 'places').
   // Returns { prefill(values) } to fill fields the user hasn't typed in yet.
-  placeDialog(it, { id = null, addTo = null, focus = null, namePlaceholder = '' } = {}) {
+  placeDialog(it, { id = null, addTo = null, focus = null, namePlaceholder = '', withClaude = false } = {}) {
     const adding = !id;
     const fields = {};
     const summaries = [];
@@ -1738,15 +1771,69 @@ export class TripView {
     refresh();
     const okDate = (d) => !d || (/^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1950-01-01' && d <= '2150-12-31');
     const touched = new Set();
+
+    // "From Claude (JSON)": one or more places from another conversation.
+    let mode = 'manual', tabs = null, readPlaces = null;
+    const jerr = h('p', { class: 'hint err-text' });
+    if (adding && withClaude) {
+      const ta = h('textarea', { class: 'import-text', rows: 9, placeholder: 'Paste Claude’s reply here (the JSON block)…' });
+      const jlist = h('ul', { class: 'import-plan', hidden: true });
+      const jtarget = h('select', null,
+        h('option', { value: 'places', selected: addTo === 'places' }, 'To visit (not scheduled)'),
+        t0.days.map((d) => h('option', { value: d.date, selected: addTo === d.date }, `${fmtLong(d.date)}${d.subtitle ? ` · ${d.subtitle}` : ''}`)));
+      readPlaces = () => {
+        jerr.textContent = ''; jlist.hidden = true;
+        if (!ta.value.trim()) return null;
+        try {
+          let data = extractJson(ta.value);
+          if (data && !Array.isArray(data)) data = Array.isArray(data.places) ? data.places : [data];
+          const items = data.map(cleanPlace).filter(Boolean);
+          if (!items.length) throw new Error('The JSON contains no places with a name.');
+          jlist.replaceChildren(...items.map((x) => h('li', { class: 'add' }, h('strong', null, '+'), ' ', `${KINDS[x.kind].emoji} ${x.name}`,
+            h('span', { class: 'muted' }, hasLL(x) ? ' · on the map' : x.address ? ' · placed from the address' : ' · no location'))));
+          jlist.hidden = false;
+          return { items, to: jtarget.value };
+        } catch (e) { jerr.textContent = e.message; return null; }
+      };
+      ta.addEventListener('input', () => readPlaces());
+      const json = h('div', { class: 'form' },
+        h('p', { class: 'hint' }, 'Give Claude the instructions below in the conversation where you talked about these places, then paste the reply here. It can contain one or more places.'),
+        h('div', { class: 'gap' },
+          h('button', { type: 'button', class: 'btn small', onclick: () => copyText(placesPrompt(t0), 'Instructions copied. Paste them into a conversation with Claude.') }, icon('copy', 14), 'Copy instructions for Claude'),
+          h('button', { type: 'button', class: 'btn small', onclick: async () => { try { ta.value = await navigator.clipboard.readText(); readPlaces(); } catch { toast('The browser does not allow reading the clipboard; paste with Ctrl+V.'); } } }, icon('download', 14), 'Paste from clipboard')),
+        ta, h('label', { class: 'field plain-label' }, h('span', null, 'Add to'), jtarget), jlist, jerr);
+      tabs = modeTabs([
+        { key: 'manual', label: 'Manual', icon: 'edit', el: body },
+        { key: 'json', label: 'From Claude (JSON)', icon: 'copy', el: json },
+      ], (k) => { mode = k; });
+    }
     body.addEventListener('input', (e) => { for (const [k, x] of Object.entries(fields)) if (x === e.target) touched.add(k); });
     openDialog({
       title: adding ? 'Add a place' : 'Edit place',
       wide: true,
-      body,
+      body: tabs ? tabs.el : body,
       actions: [
         !adding && { label: 'Delete', danger: true, left: true, onClick: () => { if (!confirm('Delete this place?')) return false; this.removeItem(id); return true; } },
         { label: 'Cancel' },
         { label: adding ? 'Add' : 'Save changes', primary: true, onClick: () => {
+          if (mode === 'json') {
+            const r = readPlaces();
+            if (!r) { jerr.textContent ||= 'Paste the JSON from Claude first.'; return false; }
+            // One place: fill the form so it can be checked before adding.
+            if (r.items.length === 1) {
+              const x = r.items[0];
+              if (hasLL(x)) { it.lat = x.lat; it.lng = x.lng; }
+              for (const [k, el] of Object.entries(fields)) if (x[k] != null) el.value = x[k];
+              costs.forEach((c) => { c.value = x.cost ?? ''; });
+              target.value = r.to;
+              refresh();
+              tabs.set('manual');
+              toast('The form has been filled in. Check it and press “Add”.');
+              return false;
+            }
+            this.addPlaces(r.items, r.to);
+            return true;
+          }
           const lodging = val('category') === 'lodging';
           if (lodging && (!okDate(val('checkIn')) || !okDate(val('checkOut')))) { err.textContent = 'Check the dates: use the full year.'; return false; }
           if (lodging && val('checkIn') && val('checkOut') && val('checkOut') < val('checkIn')) { err.textContent = 'Check-out is before check-in.'; return false; }
@@ -1791,6 +1878,17 @@ export class TripView {
         refresh();
       },
     };
+  }
+
+  // Several places at once (from Claude). Those with only an address are looked up one by one.
+  async addPlaces(items, to) {
+    const made = items.map((x) => ({ id: uid(), type: 'place', ...x }));
+    this.store.mutate((t) => listById(t, to).push(...made));
+    toast(`${made.length} places added to ${to === 'places' ? '“To visit”' : fmtLong(to)}.`);
+    for (const x of made.filter((y) => !hasLL(y) && y.address)) {
+      await this.placeFromAddress(x.id, x.address);
+      await new Promise((r) => setTimeout(r, 1100)); // the geocoder allows one request per second
+    }
   }
 
   itemMenu(anchor, it, key) {
