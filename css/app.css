@@ -1045,3 +1045,30 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
   .home-top .btn > span { display: none; }
   .home-top .btn { padding: 0 11px; }
 }
+
+/* Place details: label rows on wide screens, icon rows on narrow ones */
+.pd-mob { display: none; }
+@container (max-width: 640px) {
+  .place-details { flex-direction: column; align-items: stretch; gap: 0; }
+  .place-details .pd-desk, .place-details .pd-desk-menu { display: none; }
+  .pd-mob { display: flex; flex-direction: column; gap: 10px; }
+  .pd-row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 14.5px; }
+  .pd-row.pd-last { grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; }
+  .pd-ic { display: grid; place-items: center; height: 21px; color: var(--muted); }
+  .pd-emoji { font-size: 17px; line-height: 1; }
+  .pd-val { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 21px; }
+  .pd-val a { color: var(--link); }
+  .pd-more { width: 32px; height: 32px; margin: -6px -6px -6px 0; }
+
+  /* Pin outside the card, on the day's timeline */
+  .items .item .card { margin-left: 38px; padding-left: 14px; }
+  .items .item .card > .num { position: absolute; left: -38px; top: 14px; margin: 0; }
+  .card-kind { font-size: 19px; }
+  .travel { padding-left: 52px; flex-wrap: wrap; row-gap: 0; }
+  .travel::before { left: 13px; }
+  .travel > a { flex-basis: 100%; padding-left: 24px; }
+  /* Chevron in the card's corner, so the details can use the full width */
+  .items .item .card { padding-right: 12px; }
+  .items .item .card-side { position: absolute; right: 8px; top: 10px; margin: 0; }
+  .items .item .card-head { padding-right: 36px; }
+}

@@ -1580,9 +1580,24 @@ export class TripView {
     if (it.url && it.category !== 'lodging') { let host = it.url; try { host = new URL(it.url).hostname.replace(/^www\./, ''); } catch { /* keep */ } row('Link', h('a', { href: it.url, target: '_blank', rel: 'noopener' }, host, icon('external', 13))); }
     row('Notes', it.notes);
     row('Map', h('a', { href: placeUrl(it), target: '_blank', rel: 'noopener' }, 'Open in Google Maps', icon('external', 13)));
+    const menuBtn = (cls) => h('button', { class: `icon-btn ${cls}`, type: 'button', title: 'Options', 'aria-label': 'Options', onclick: (e) => this.itemMenu(e.currentTarget, it, key) }, icon('more', 18));
+    // Narrow screens: icon rows without labels (type and category on one line), menu on the last row.
+    const one = { activity: 'Activity', beach: 'Beach', cafe: 'Café', hotel: 'Stay' }[kindOf(it)] || K.label.replace(/s$/, '');
+    const irow = (ic, ...value) => h('div', { class: 'pd-row' }, h('span', { class: 'pd-ic' }, ic), h('div', { class: 'pd-val' }, ...value));
+    let host = '';
+    if (it.url && it.category !== 'lodging') { host = it.url; try { host = new URL(it.url).hostname.replace(/^www\./, ''); } catch { /* keep */ } }
+    const mob = h('div', { class: 'pd-mob' },
+      irow(h('span', { class: 'pd-emoji' }, K.emoji), [one, CATEGORIES[it.category]].filter(Boolean).join(' · ')),
+      it.address && irow(icon('pin', 18), it.address),
+      it.notes && irow(icon('note', 18), it.notes),
+      host && irow(icon('link', 18), h('a', { href: it.url, target: '_blank', rel: 'noopener' }, host)),
+      h('div', { class: 'pd-row pd-last' }, h('span', { class: 'pd-ic' }, icon('external', 18)),
+        h('div', { class: 'pd-val' }, h('a', { href: placeUrl(it), target: '_blank', rel: 'noopener' }, 'Open in Google Maps')),
+        menuBtn('pd-more')));
     return h('div', { class: 'res-details place-details', onclick: (e) => e.stopPropagation() },
-      h('div', { class: 'rd-grid' }, rows),
-      h('button', { class: 'icon-btn rd-edit', type: 'button', title: 'Options', 'aria-label': 'Options', onclick: (e) => this.itemMenu(e.currentTarget, it, key) }, icon('more', 18)));
+      h('div', { class: 'rd-grid pd-desk' }, rows),
+      h('div', { class: 'pd-desk-menu' }, menuBtn('rd-edit')),
+      mob);
   }
 
   // Edit a place in a modal; nothing changes until "Save changes". A changed address moves the pin.
