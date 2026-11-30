@@ -559,7 +559,9 @@
       "notes": "Weekend night market, generally Friday to Sunday.",
       "duration": 120,
       "category": "food",
-      "kind": "market"
+      "kind": "market",
+      "lat": 7.7547,
+      "lng": 98.78042
     },
     {
       "id": "i_rypypda",
@@ -570,7 +572,9 @@
       "duration": 120,
       "cost": 0,
       "category": "activities",
-      "kind": "beach"
+      "kind": "beach",
+      "lat": 8.09247,
+      "lng": 98.8228
     },
     {
       "id": "i_bs5dxp8",
@@ -581,7 +585,9 @@
       "duration": 180,
       "cost": 0,
       "category": "activities",
-      "kind": "beach"
+      "kind": "beach",
+      "lat": 8.09247,
+      "lng": 98.8228
     },
     {
       "id": "i_sk8lpxe",
@@ -592,7 +598,9 @@
       "duration": 30,
       "cost": 0,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.11117,
+      "lng": 99.10973
     },
     {
       "id": "i_mjkit3g",
