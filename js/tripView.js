@@ -1358,21 +1358,24 @@ export class TripView {
     if (places.length > 1) this.fillDayStats(day, stats);
     else stats.textContent = places.length ? '1 place' : '';
 
+    const toggle = () => { collapsed ? this.collapsed.delete(id) : this.collapsed.add(id); this.renderContent(); };
+    // Header card: date and subtitle, the day's route stats, collapse chevron and options.
     return h('section', { class: `day${collapsed ? ' collapsed' : ''}`, id, style: `--c:${color}` },
-      h('div', { class: 'day-head' },
-        h('button', { class: 'icon-btn chev', 'aria-label': collapsed ? 'Expand day' : 'Collapse day', onclick: () => { collapsed ? this.collapsed.delete(id) : this.collapsed.add(id); this.renderContent(); } }, icon(collapsed ? 'right' : 'down', 20)),
-        h('h3', { onclick: () => this.setMapFocus(day.date) }, h('span', { class: 'dot', style: { background: color } }), fmtLong(day.date)),
-        h('button', { class: 'icon-btn', title: 'Day options', onclick: (e) => this.dayMenu(e.currentTarget, day) }, icon('more'))),
-      !collapsed && [
+      h('div', { class: 'day-card' },
+        h('div', { class: 'day-head' },
+          h('h3', { onclick: () => this.setMapFocus(day.date), title: 'Show this day on the map' }, h('span', { class: 'dot', style: { background: color } }), fmtLong(day.date)),
+          h('button', { class: 'icon-btn day-more', title: 'Day options', onclick: (e) => this.dayMenu(e.currentTarget, day) }, icon('more')),
+          chevBtn(!collapsed, toggle)),
         h('div', { class: 'day-sub' },
           h('input', {
             class: 'subtitle', placeholder: 'Add a subtitle', value: day.subtitle,
             oninput: (e) => this.store.mutate((t) => { const d = t.days.find((x) => x.date === day.date); if (d) d.subtitle = e.target.value; }, { soft: true, coalesce: `${day.date}:subtitle` }),
-          }),
-          places.length > 1 && h('div', { class: 'day-stats' },
-            places.length > 2 && h('button', { class: 'link-btn', onclick: () => this.optimizeDay(day.date) }, icon('route', 16), 'Optimize'),
-            stats,
-            h('a', { class: 'link-btn', href: routeUrl(places.slice(0, 10)), target: '_blank', rel: 'noopener', title: 'Open the day’s route in Google Maps' }, icon('external', 14), 'Route'))),
+          })),
+        !collapsed && places.length > 1 && h('div', { class: 'day-stats' },
+          places.length > 2 && h('button', { class: 'link-btn', onclick: () => this.optimizeDay(day.date) }, icon('route', 16), 'Optimize'),
+          stats,
+          h('a', { class: 'link-btn', href: routeUrl(places.slice(0, 10)), target: '_blank', rel: 'noopener', title: 'Open the day’s route in Google Maps' }, icon('external', 14), 'Route'))),
+      !collapsed && [
         this.renderList(day.date, day.items, color, true),
         this.addRow(day.date),
       ]);
