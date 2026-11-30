@@ -1186,3 +1186,13 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 .dialog .mode-tabs { background: var(--sheet-tile); }
 .dialog .mode-tab.on { background: var(--sheet-hi); }
 .dialog .import-plan li { background: var(--sheet-tile); }
+
+/* Dark mode: cards sit on the same raised surface as sheets, a step lighter than the page */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.scard, .card, .day-card, .search-input, .trip-card, .budget, .side-day, .chip-pill, .rd-edit, .tl-mark) { background: var(--sheet); }
+}
+:root[data-theme="dark"] :is(.scard, .card, .day-card, .search-input, .trip-card, .budget, .side-day, .chip-pill, .rd-edit, .tl-mark) { background: var(--sheet); }
+@media (max-width: 900px) {
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.rail, .mobile-toggle) { background: var(--sheet-tile); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 1px 0 var(--sheet-edge); } }
+  :root[data-theme="dark"] :is(.rail, .mobile-toggle) { background: var(--sheet-tile); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 1px 0 var(--sheet-edge); }
+}
