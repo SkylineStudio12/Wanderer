@@ -2752,7 +2752,9 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/forumhouse.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/132130567.webp?k=080de997316dca67f710bffd75f629a1c459f2a53e4b1aaec2cb9685113c38d3&o=",
-      "id": "h_lnz6wpg"
+      "id": "h_lnz6wpg",
+      "lat": 8.06399,
+      "lng": 98.91001
     },
     {
       "pricePerNight": 37,
@@ -2768,7 +2770,9 @@
       "source": "Booking.com, 30 Nov 2026",
       "url": "https://www.booking.com/hotel/th/raya-krabi.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/607555190.webp?k=5117d11be6c9c912d7b5af2fa2d34ff8198e98cc6bde36371c56cc6a6728538b&o=",
-      "id": "h_on2p9iv"
+      "id": "h_on2p9iv",
+      "lat": 8.08411,
+      "lng": 98.90329
     },
     {
       "pricePerNight": 21,
