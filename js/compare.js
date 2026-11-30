@@ -311,7 +311,7 @@ export class CompareView {
     const hasVal = (v) => (Array.isArray(v) ? v.some(hasVal) : v != null && v !== '');
 
     const table = h('table', { class: 'cmp' },
-      h('thead', null, h('tr', null, h('th', { class: 'cmp-label' }, h('button', { class: 'cmp-add', title: 'Add places (import from Claude or manually)', onclick: (e) => openMenu(e.currentTarget, [{ label: 'Import from Claude', short: 'Import', icon: 'download', emoji: '📥', tile: true, onClick: () => this.openImport() }, { label: 'Copy instructions for Claude', short: 'Prompt', icon: 'copy', emoji: '📋', tile: true, onClick: () => this.copyPrompt() }, { label: 'Add manually', short: 'Add', icon: 'edit', emoji: '✍️', tile: true, onClick: () => this.editDialog(null) }]) }, icon('plus', 26))), list.map((x) => h('th', { class: 'cmp-col', 'data-hotel': x.id }, this.card(x, { cheapest: x.pricePerNight === bestPrice && (x.currency || cur) === mainCur, money }))))),
+      h('thead', null, h('tr', null, h('th', { class: 'cmp-label' }), list.map((x) => h('th', { class: 'cmp-col', 'data-hotel': x.id }, this.card(x, { cheapest: x.pricePerNight === bestPrice && (x.currency || cur) === mainCur, money }))))),
       h('tbody', null, ROWS.map(([label, ic, fn]) => {
         const cells = list.map(fn);
         if (!cells.some(hasVal)) return null;

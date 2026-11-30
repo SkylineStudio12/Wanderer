@@ -519,16 +519,11 @@ h2.big { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; }
 .cmp td { min-width: 250px; width: 270px; max-width: 270px; font-size: 14.5px; }
 .cmp-col { min-width: 250px; width: 270px; max-width: 270px; }
 .cmp-label {
-  position: sticky; left: 0; z-index: 2; background: var(--bg); width: 130px; min-width: 120px;
+  position: sticky; left: 0; z-index: 2; background: var(--bg); width: 112px; min-width: 104px;
   font-weight: 500 !important; font-size: 14.5px; white-space: nowrap;
 }
 .cmp-label .ic { color: var(--faint); margin-right: 8px; vertical-align: -2px; }
 .cmp thead .cmp-label { vertical-align: middle; text-align: center; }
-.cmp-add {
-  width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--link); color: #fff;
-  display: inline-grid; place-items: center; box-shadow: var(--shadow);
-}
-.cmp-add .ic { color: #fff; margin: 0; display: inline-flex !important; }
 .cmp-card { display: flex; flex-direction: column; gap: 8px; border-radius: 12px; transition: box-shadow .3s; }
 .cmp-card.flash-card { box-shadow: 0 0 0 3px #7b4dff; }
 .cmp-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
