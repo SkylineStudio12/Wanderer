@@ -130,3 +130,15 @@ export function listDrafts() {
   } catch { /* ignore */ }
   return out;
 }
+
+// Upload a binary file (base64) to the repository, replacing it if it exists.
+export async function writeRemoteFile(path, base64, message) {
+  const s = getSettings();
+  const cur = await api(`/contents/${path}?ref=${encodeURIComponent(s.branch)}`);
+  const sha = cur.ok ? (await cur.json()).sha : undefined;
+  const r = await api(`/contents/${path}`, {
+    method: 'PUT',
+    body: JSON.stringify({ message, content: base64, branch: s.branch, ...(sha ? { sha } : {}) }),
+  });
+  if (!r.ok) throw await errorOf(r);
+}

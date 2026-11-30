@@ -25,7 +25,7 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
   "budget": null,                    // optional limit, number
   "notes": "free text",
   "reservations": [{
-    "id": "r_x", "type": "flight|hotel|rental|train|boat|activity|other",
+    "id": "r_x", "type": "flight|hotel|rental|train|bus|boat|activity|other",
     "title": "", "start": "2024-12-20T08:30", "end": "", "confirmation": "",
     "cost": 0, "currency": "EUR",   // optional; omit when the cost is in the trip currency (not converted, listed separately in Budget)
     "priceNote": "for 2 people", "url": "", "notes": "",
@@ -39,6 +39,8 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
     // start/end are YYYY-MM-DD or YYYY-MM-DDTHH:MM;
     // "cost" is the total for the whole rental (cost per day and number of days are computed, never stored);
     // no confirmation or priceNote. The old type "car" is migrated to "rental" with vehicleType "car".
+    // "image" (any type but flights): photo URL or a repo path. Uploads from the Edit modal go to assets/uploads/.
+    // Trains and buses without an image use assets/defaults/train.webp / bus.webp (set via "Change image").
   }],
   "places": [ /* items not yet scheduled ("To visit") */ ],
   "days": [                          // exactly one entry per date startDate..endDate, in order

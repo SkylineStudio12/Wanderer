@@ -13,7 +13,7 @@ const TIME = /^\d{2}:\d{2}$/;
 const MODES = ['walk', 'drive', 'bike', 'transit', 'flight', 'boat'];
 const CATS = ['food', 'transport', 'lodging', 'activities', 'shopping', 'other'];
 const KINDS = ['temple', 'historic', 'museum', 'art', 'market', 'restaurant', 'streetfood', 'cafe', 'dessert', 'bar', 'mall', 'nature', 'viewpoint', 'beach', 'island', 'village', 'spa', 'activity', 'hotel', 'airport', 'transport', 'other'];
-const RES = ['flight', 'hotel', 'rental', 'car', 'train', 'boat', 'activity', 'other'];
+const RES = ['flight', 'hotel', 'rental', 'car', 'train', 'bus', 'boat', 'activity', 'other'];
 const VEHICLES = ['scooter', 'motorbike', 'car', 'bicycle'];
 const WHEN = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/;
 

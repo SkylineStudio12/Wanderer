@@ -1,10 +1,11 @@
 /* global Sortable */
 import {
-  h, icon, chevBtn, parseDate, fmtDayMonthYear, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
+  h, icon, chevBtn, pickImage, parseDate, fmtDayMonthYear, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
   hasLL, haversine, uid, autosize, toast, LOGO_SVG,
 } from './utils.js';
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
+import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
 import { CompareView, parsePayload, parseBookingsPayload } from './compare.js';
@@ -131,6 +132,13 @@ function rentalSummary(r, cur) {
   const cost = parseAmount(r.cost ?? '');
   return [`${n} ${n === 1 ? 'day' : 'days'}`, Number.isFinite(cost) && cost > 0 && `${fmtMoney(cost / n, cur)} per day`].filter(Boolean).join(' · ');
 }
+
+// Picture used by a booking card when the booking has no photo of its own.
+// The file may not exist yet (it is set with "Change image"); the card then shows the emoji.
+const DEFAULT_IMAGES = { train: 'assets/defaults/train.webp', bus: 'assets/defaults/bus.webp' };
+// Images uploaded in this session, shown from memory until GitHub Pages serves them.
+const freshImages = new Map();
+const imgSrc = (path) => freshImages.get(path) || path;
 
 // "3–7 Nov 2026", "29 Nov – 5 Dec 2026", "29 Dec 2026 – 3 Jan 2027".
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -489,7 +497,7 @@ export class TripView {
     const ph = () => h('div', { class: 'scard-emoji', 'aria-hidden': 'true' }, V.emoji);
     return h('div', { class: `scard is-vehicle${open ? ' open' : ''}`, onclick: toggle },
       h('div', { class: 'scard-img' },
-        r.image ? h('img', { src: r.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
+        r.image ? h('img', { src: imgSrc(r.image), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
       h('div', { class: 'scard-main' },
         h('div', { class: 'scard-title' }, r.vehicle || r.title || V.label),
         h('div', { class: 'scard-loc' }, [r.company, r.city].filter(Boolean).join(' · ') || V.label),
@@ -501,7 +509,7 @@ export class TripView {
       details);
   }
 
-  // Train / bus and ferry, same layout as the stay cards: route, times, date and
+  // Train, bus, ferry and other bookings, same layout as the stay cards: route, times, date and
   // duration, price. Booking code, price note and notes live in "Details".
   transitCard(r, { toggle, open, details = null }) {
     const T = RES_TYPES[r.type];
@@ -514,9 +522,10 @@ export class TripView {
     const date = r.start ? fmtRange(r.start, sameDay ? null : r.end) : '';
     const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
     const ph = () => h('div', { class: 'scard-emoji', 'aria-hidden': 'true' }, T.emoji);
-    return h('div', { class: `scard is-transit${open ? ' open' : ''}`, onclick: toggle },
+    const image = r.image || DEFAULT_IMAGES[r.type];
+    return h('div', { class: `scard is-vehicle is-transit${open ? ' open' : ''}`, onclick: toggle },
       h('div', { class: 'scard-img' },
-        r.image ? h('img', { src: r.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
+        image ? h('img', { src: imgSrc(image), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
       h('div', { class: 'scard-main' },
         h('div', { class: 'scard-title' }, r.title || T.label),
         h('div', { class: 'scard-loc' }, times),
@@ -549,7 +558,7 @@ export class TripView {
     const ph = () => h('div', { class: 'cmp-ph' }, icon('bed', 30));
     return h('div', { class: `scard${open ? ' open' : ''}`, onclick: toggle },
       h('div', { class: 'scard-img' },
-        image ? h('img', { src: image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
+        image ? h('img', { src: imgSrc(image), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
       h('div', { class: 'scard-main' },
         h('div', { class: 'scard-title' }, name),
         (city || b) && h('div', { class: 'scard-loc' },
@@ -1091,6 +1100,49 @@ export class TripView {
       h('button', { class: 'icon-btn rd-edit', type: 'button', title: 'Edit booking', 'aria-label': 'Edit booking', onclick: () => this.editReservation(r.id) }, icon('edit', 18)));
   }
 
+  // Photo of a booking in the Edit modal: preview, "Change image" (upload), photo link, remove.
+  imageField(r, upd) {
+    const def = DEFAULT_IMAGES[r.type];
+    const preview = h('div', { class: 'img-field-preview' });
+    const link = h('input', { type: 'url', value: r.image && !r.image.startsWith('data:') ? r.image : '', placeholder: 'or paste a photo link: https://…/photo.jpg' });
+    const show = () => {
+      const src = r.image || def;
+      preview.replaceChildren(src
+        ? h('img', { src: imgSrc(src), alt: '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('span', { class: 'img-field-ph' }, (RES_TYPES[r.type] || RES_TYPES.other).emoji)) })
+        : h('span', { class: 'img-field-ph' }, r.type === 'rental' ? VEHICLE_TYPES[vehicleOf(r)].emoji : (RES_TYPES[r.type] || RES_TYPES.other).emoji));
+      remove.hidden = !r.image;
+      note.textContent = !r.image && def ? `Default ${RES_TYPES[r.type].label.toLowerCase()} image` : '';
+    };
+    const set = (v) => { upd({ image: v || undefined }, 'image', true); r.image = v || undefined; show(); };
+    const asDefault = def ? h('label', { class: 'check' }, h('input', { type: 'checkbox' }), `Use it for all ${RES_TYPES[r.type].plural.toLowerCase()} without their own image`) : null;
+    const change = h('button', { class: 'btn small', type: 'button', onclick: async () => {
+      let img;
+      try { img = await pickImage(720); } catch { toast('This image could not be read.'); return; }
+      if (!img) return;
+      const forAll = asDefault?.querySelector('input').checked;
+      if (!hasRemote()) {
+        if (forAll) toast('Connect GitHub (Settings) to change the default image. Saved for this booking only.', 5000);
+        set(img.dataUrl);
+        return;
+      }
+      const path = forAll ? def : `assets/uploads/${r.id}-${Date.now().toString(36)}.webp`;
+      change.disabled = true;
+      try {
+        await writeRemoteFile(path, img.base64, forAll ? `Default ${r.type} image` : `Image for ${r.title || r.id}`);
+        freshImages.set(path, img.dataUrl);
+        set(forAll ? undefined : path);
+        toast(forAll ? 'Default image saved. It shows everywhere in about a minute.' : 'Image saved.');
+      } catch (e) { toast(`Upload failed: ${e.message}`, 5000); }
+      change.disabled = false;
+    } }, icon('upload', 14), 'Change image');
+    const remove = h('button', { class: 'btn small ghost', type: 'button', onclick: () => { link.value = ''; set(undefined); } }, icon('trash', 14), 'Remove');
+    const note = h('small', { class: 'hint' });
+    link.addEventListener('change', () => { const v = link.value.trim(); if (v && !/^https?:\/\//i.test(v)) { toast('The link must start with https://'); return; } set(v); });
+    show();
+    return h('div', { class: 'img-field' }, preview,
+      h('div', { class: 'img-field-side' }, h('div', { class: 'gap' }, change, remove), asDefault, link, note));
+  }
+
   // Edit a booking in a modal. Changes apply as you type; the list re-renders on close.
   editReservation(id) {
     const r = this.trip.reservations.find((x) => x.id === id);
@@ -1154,6 +1206,7 @@ export class TripView {
           f('Type', h('select', { onchange: (e) => { upd({ type: e.target.value }, 'type', false); rebuild(); } },
             Object.entries(RES_TYPES).map(([k, v]) => h('option', { value: k, selected: k === r.type }, v.label)))),
           f('Title', inp('title', 'text', { placeholder: type.label }))),
+        !flight && this.imageField(r, upd),
         rental && [
           groupTitle('What & where'),
           h('div', { class: 'row3' },
@@ -1161,7 +1214,6 @@ export class TripView {
             f('Vehicle', inp('vehicle', 'text', { placeholder: 'Honda Click 160' })),
             f('Company', inp('company', 'text', { placeholder: 'Nice Rental' }))),
           h('div', { class: 'row2' }, f('City', inp('city', 'text', { placeholder: 'Chiang Rai' })), f('Link', inp('url', 'url', { placeholder: 'https://' }))),
-          f('Photo link', inp('image', 'url', { placeholder: 'https://…/photo.jpg' })),
           groupTitle('When'),
           h('div', { class: 'row2' },
             f('Pick-up (time optional)', dateTimeInput(r.start, (v) => upd({ start: v }, 'start', false)).el),
@@ -1181,9 +1233,7 @@ export class TripView {
           h('div', { class: 'row3' }, f('Booking code', inp('confirmation')), f('Cost', inp('cost', 'number', { min: 0, step: 'any' })), f('Currency', curInp())),
           f('Price note', inp('priceNote', 'text', { placeholder: 'e.g. for 2 people, includes the connecting flight' })),
           f('Link', inp('url', 'url', { placeholder: 'https://' }))],
-        stay && h('div', { class: 'row2' },
-          f('Platform', inp('platform', 'text', { list: 'res-platforms-edit', placeholder: 'Booking.com, Agoda…' })),
-          f('Photo link', inp('image', 'url', { placeholder: 'https://…/photo.jpg' }))),
+        stay && f('Platform', inp('platform', 'text', { list: 'res-platforms-edit', placeholder: 'Booking.com, Agoda…' })),
         stay && h('datalist', { id: 'res-platforms-edit' }, PLATFORMS.map((x) => h('option', { value: x }))),
         stay && f('Room', inp('room', 'text', { placeholder: 'e.g. Capsule cabin, 1 double bed' })),
         f('Notes', h('textarea', { rows: 2, value: r.notes || '', oninput: (e) => { autosize(e.target); upd({ notes: e.target.value }, 'notes'); } })));

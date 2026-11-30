@@ -184,3 +184,26 @@ export const chevBtn = (open, toggle) => h('button', {
   class: 'icon-btn res-chev', type: 'button', 'aria-label': open ? 'Hide details' : 'Show details', 'aria-expanded': String(open),
   title: open ? 'Hide details' : 'Show details', onclick: (e) => { e.stopPropagation(); toggle(); },
 }, icon(open ? 'up' : 'right', 18));
+
+// Pick an image and shrink it to at most `max` px on the long side, as WebP.
+// Resolves to { blob, base64, dataUrl } or null when nothing was picked.
+export function pickImage(max = 640) {
+  return new Promise((res, rej) => {
+    const inp = h('input', { type: 'file', accept: 'image/*', style: { display: 'none' } });
+    inp.addEventListener('change', async () => {
+      const file = inp.files[0]; inp.remove();
+      if (!file) return res(null);
+      try {
+        const bmp = await createImageBitmap(file);
+        const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.85));
+        const dataUrl = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+        res({ blob, dataUrl, base64: dataUrl.split(',')[1] });
+      } catch (e) { rej(e); }
+    });
+    document.body.append(inp); inp.click();
+  });
+}
