@@ -1,6 +1,7 @@
 /* global L */
 import { DAY_COLORS, IDEA_COLOR, KINDS, kindOf } from './store.js';
 import { HOTEL_COLOR } from './compare.js';
+import { airport, arcPoints, PLANE_SVG } from './flights.js';
 import { hasLL, fmtShort } from './utils.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -119,6 +120,58 @@ export class TripMap {
         if (clash) el.classList.add('hidden'); else shown.push(r);
       }
     });
+  }
+
+  // Flights view: replace the trip's markers with dashed arcs between airports.
+  showFlights(list) {
+    this.flightLayer?.remove();
+    this.flightLayer = null;
+    if (!list) {
+      if (!this.map.hasLayer(this.layer)) this.layer.addTo(this.map);
+      this.flightsShown = false;
+      this.fit();
+      return;
+    }
+    this.flightsShown = true;
+    this.layer.remove();
+    const g = L.layerGroup().addTo(this.map);
+    this.flightLayer = g;
+    const all = [];
+    const seen = new Set();
+    for (const f of list) {
+      const a = airport(f.from), b = airport(f.to);
+      if (!a || !b) continue;
+      const pts = arcPoints(a, b);
+      all.push(...pts);
+      L.polyline(pts, { color: '#1c2027', weight: 2.5, opacity: 0.85, dashArray: '7 7', interactive: false }).addTo(g);
+      const i = Math.floor(pts.length / 2);
+      const plane = L.marker(pts[i], {
+        icon: L.divIcon({ className: 'fplane-marker', html: `<div>${PLANE_SVG}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }),
+        title: f.title,
+      }).addTo(g);
+      plane.bindPopup(`<strong>${esc(f.title)}</strong><br><span class="muted">${esc(a.city)} (${a.iata}) → ${esc(b.city)} (${b.iata})</span>`);
+      plane._arc = [pts[i], pts[i + 1]];
+      for (const ap of [a, b]) {
+        if (seen.has(ap.iata)) continue;
+        seen.add(ap.iata);
+        L.marker([ap.lat, ap.lng], {
+          icon: L.divIcon({ className: 'apt-wrap', html: `<div class="apt-dot"></div><div class="apt-label"><b>${esc(ap.iata)}</b> ${esc(ap.city)}</div>`, iconSize: [14, 14], iconAnchor: [7, 7] }),
+          title: ap.name,
+        }).bindPopup(`<strong>${esc(ap.name)}</strong><br><span class="muted">${esc(ap.city)}</span>`).addTo(g);
+      }
+    }
+    // Point each plane along its arc, using screen coordinates (they change with the zoom).
+    const orient = () => g.eachLayer((m) => {
+      if (!m._arc) return;
+      const p1 = this.map.latLngToLayerPoint(m._arc[0]), p2 = this.map.latLngToLayerPoint(m._arc[1]);
+      const el = m.getElement()?.firstElementChild;
+      if (el) el.style.transform = `rotate(${Math.atan2(p2.y - p1.y, p2.x - p1.x)}rad)`;
+    });
+    this.map.off('zoomend', this._orient);
+    this._orient = orient;
+    this.map.on('zoomend', orient);
+    if (all.length) this.map.fitBounds(L.latLngBounds(all), { padding: [60, 60] });
+    orient();
   }
 
   fit(key = this.focus) {

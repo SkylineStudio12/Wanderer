@@ -702,3 +702,62 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
 .hero .date-chip { flex-wrap: nowrap; }
 .hero .date-chip input[type="date"] { width: 8.7em; }
 @container (max-width: 520px) { .days-count { display: none; } }
+
+/* ---------- Flight cards (Rezervări) ---------- */
+.res.is-flight { padding: 0; background: none; }
+.res.is-flight .editor { background: var(--card); border-radius: 0 0 var(--radius) var(--radius); padding: 14px 16px; margin-top: -8px; }
+.fcard {
+  display: grid; grid-template-columns: minmax(0, 1fr) 190px; background: var(--card); border-radius: var(--radius);
+  overflow: hidden; cursor: pointer; transition: box-shadow .15s;
+}
+.fcard:hover { box-shadow: 0 0 0 1px var(--border); }
+.fmain { padding: 14px 18px 16px; min-width: 0; }
+.ftags { display: flex; gap: 6px; flex-wrap: wrap; min-height: 22px; }
+.ftag {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  background: var(--bg); border-radius: 6px; padding: 2px 8px;
+}
+.ftag-logo { width: 14px; height: 14px; object-fit: contain; border-radius: 3px; }
+.fnum { font-weight: 800; font-size: 17px; letter-spacing: .01em; margin: 8px 0 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.fseat { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.froute { display: grid; grid-template-columns: 132px auto minmax(90px, 1fr) auto; align-items: center; gap: 14px; }
+.fplane { display: grid; place-items: center; }
+.fplane img { width: 132px; height: auto; display: block; }
+.fplane-ph { width: 72px; height: 48px; display: grid; place-items: center; color: var(--faint); }
+.fplane-ph img { width: 36px; height: 36px; object-fit: contain; border-radius: 8px; }
+.fend { min-width: 0; }
+.fend.right { text-align: right; }
+.fcity { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fiata { font-size: 26px; font-weight: 800; letter-spacing: .02em; line-height: 1.15; }
+.ftime { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.farc { display: flex; flex-direction: column; align-items: center; color: var(--text); min-width: 0; }
+.farc-line { position: relative; width: 100%; height: 34px; color: var(--muted); }
+.farc-line svg { width: 100%; height: 100%; display: block; fill: var(--muted); }
+.farc-plane { position: absolute; left: 50%; top: 0; transform: translate(-50%, -2px); color: var(--text); }
+.fdur { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.faside {
+  border-left: 1px dashed var(--border); padding: 14px 16px 16px; display: flex; flex-direction: column;
+  justify-content: space-between; gap: 10px; background: color-mix(in srgb, var(--card) 60%, var(--bg));
+}
+.fprice { font-size: 22px; font-weight: 800; text-align: right; }
+.fprice .muted { font-size: 13px; font-weight: 500; }
+.fconf { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: var(--muted); }
+.fconf strong { font-size: 15px; color: var(--text); letter-spacing: .05em; }
+.faside .btn { justify-content: center; }
+@container (max-width: 640px) {
+  .fcard { grid-template-columns: 1fr; }
+  .faside { border-left: 0; border-top: 1px dashed var(--border); flex-direction: row; align-items: center; }
+  .froute { grid-template-columns: auto minmax(60px, 1fr) auto; }
+  .fplane { display: none; }
+}
+
+/* Map: flight arcs */
+.fplane-marker { background: none; border: 0; }
+.fplane-marker > div { width: 30px; height: 30px; display: grid; place-items: center; color: #1c2027; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
+.fplane-marker svg { width: 26px; height: 26px; }
+.apt-wrap { background: none; border: 0; }
+.apt-dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 4px solid #1c2027; box-sizing: border-box; }
+.apt-label {
+  position: absolute; left: 18px; top: -4px; white-space: nowrap; font: 600 13px/1.2 Inter, system-ui, sans-serif; color: #1c2027;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
+}

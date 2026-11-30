@@ -27,7 +27,10 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
   "reservations": [{
     "id": "r_x", "type": "flight|hotel|car|train|boat|activity|other",
     "title": "", "start": "2024-12-20T08:30", "end": "", "confirmation": "",
-    "cost": 0, "url": "", "notes": ""
+    "cost": 0, "url": "", "notes": "",
+    // flights only: "flightNumber": "TK 64", "airline": "Turkish Airlines", "from": "IST", "to": "BKK" (IATA),
+    // "aircraft": "Boeing 787-9", "aircraftCode": "B789" (ICAO, picks the illustration), "seat": "16A, 16B",
+    // "durationMin": 535, "cabin": "Economy". start/end are local times at each airport.
   }],
   "places": [ /* items not yet scheduled ("Locuri de vizitat") */ ],
   "days": [                          // exactly one entry per date startDate..endDate, in order
@@ -78,6 +81,7 @@ Claudes without repo access don't edit this file. They reply with a JSON payload
 - `js/map.js`: Leaflet map (OSM tiles, Esri street and satellite).
 - `js/routing.js`: travel times via routing.openstreetmap.de (OSRM), with caching and estimated fallbacks; route optimizer.
 - `js/ui.js`: menus, dialogs, place search (Nominatim, coordinates, Google Maps links).
+- `js/flights.js`: flight cards, airports (`data/airports.json`), airline logos and aircraft illustrations (`assets/`, from the Airlog flight log).
 - `js/compare.js`: accommodation comparison (data cleanup, import parsing and preview, the prompt for other Claudes, the comparison table).
 - `css/app.css`: all styles. Light and dark themes come from CSS variables.
 

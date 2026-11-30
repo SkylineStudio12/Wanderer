@@ -8,6 +8,7 @@ import { TripMap } from './map.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode } from './ui.js';
 import { CompareView, parsePayload } from './compare.js';
+import { flightCard, loadAirports, airportsReady, route as flightRoute } from './flights.js';
 
 const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct la hotel'];
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
@@ -195,6 +196,17 @@ export class TripView {
     el.classList.add('flash');
   }
 
+  // With the Flights filter on in Rezervări, the map shows only the flight arcs.
+  syncFlightMap() {
+    const on = this.tab === 'res' && this.resFilter === 'flight';
+    if (!on) { if (this.map.flightsShown) this.map.showFlights(null); return; }
+    if (!airportsReady()) return; // renderContent() re-runs this once the airports have loaded
+    const flights = this.trip.reservations.filter((r) => r.type === 'flight')
+      .sort((a, b) => (a.start || '').localeCompare(b.start || ''))
+      .map((r) => ({ id: r.id, title: r.flightNumber || r.title, ...flightRoute(r) }));
+    this.map.showFlights(flights);
+  }
+
   // ---------------- Day strip ----------------
   // Compact calendar column shown inside the Itinerar and Locuri de vizitat tabs: one square per
   // day (weekday above, date below), the month name once above each month. In "Locuri de vizitat"
@@ -243,6 +255,11 @@ export class TripView {
       h('div', { class: 'content-end' }),
     );
     this.content.scrollTop = scroll;
+    // Flight cards and arcs need the airport list (city names, coordinates): load it once, then redraw.
+    if (this.tab === 'res' && !airportsReady() && this.trip.reservations.some((r) => r.type === 'flight')) {
+      loadAirports().then(() => { if (this.tab === 'res') this.renderContent(); });
+    }
+    this.syncFlightMap();
     // Keep the day strip where it was across re-renders; the first time, bring today into view.
     const strip = this.content.querySelector('.day-strip');
     if (strip) {
@@ -454,8 +471,12 @@ export class TripView {
     };
     const f = (label, el) => h('label', { class: 'field' }, h('span', null, label), el);
     const when = [fmtDateTime(r.start), fmtDateTime(r.end)].filter(Boolean).join(' → ');
-    return h('div', { class: `res${isOpen ? ' open' : ''}` },
-      h('div', { class: 'res-head', onclick: () => { isOpen ? this.open.delete(r.id) : this.open.add(r.id); this.renderContent(); } },
+    const toggle = () => { isOpen ? this.open.delete(r.id) : this.open.add(r.id); this.renderContent(); };
+    const flight = r.type === 'flight';
+    const up = (key) => h('input', { value: r[key] || '', maxlength: 3, placeholder: 'OTP', style: { textTransform: 'uppercase' }, oninput: (e) => upd({ [key]: e.target.value.toUpperCase() }, key) });
+    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}` },
+      flight && flightCard(r, { money: (v) => fmtMoney(v, this.cur), onToggle: toggle, open: isOpen }),
+      !flight && h('div', { class: 'res-head', onclick: toggle },
         h('span', { class: 'res-icon' }, icon(type.icon, 18)),
         h('div', { class: 'res-main' },
           h('div', { class: 'res-title' }, r.title || type.label),
@@ -466,6 +487,10 @@ export class TripView {
           f('Tip', h('select', { onchange: (e) => upd({ type: e.target.value }, 'type', false) },
             Object.entries(RES_TYPES).map(([k, v]) => h('option', { value: k, selected: k === r.type }, v.label)))),
           f('Titlu', inp('title', 'text', { placeholder: type.label }))),
+        flight && [
+          h('div', { class: 'row3' }, f('Zbor', inp('flightNumber', 'text', { placeholder: 'TK 1040' })), f('De la (IATA)', up('from')), f('La (IATA)', up('to'))),
+          h('div', { class: 'row3' }, f('Companie', inp('airline', 'text', { placeholder: 'Turkish Airlines' })), f('Avion', inp('aircraft', 'text', { placeholder: 'Airbus A330' })), f('Cod avion (ICAO)', inp('aircraftCode', 'text', { placeholder: 'A333' }))),
+          h('div', { class: 'row2' }, f('Locuri', inp('seat', 'text', { placeholder: '11A, 11B' })), f('Durată (min)', inp('durationMin', 'number', { min: 0 })))],
         h('div', { class: 'row2' }, f(dateOnly ? 'Check-in' : 'Început', whenInp('start')), f(dateOnly ? 'Check-out' : 'Sfârșit', whenInp('end'))),
         h('div', { class: 'row2' }, f('Cod confirmare', inp('confirmation')), f(`Cost (${this.cur})`, inp('cost', 'number', { min: 0, step: 'any' }))),
         f('Link', inp('url', 'url', { placeholder: 'https://' })),

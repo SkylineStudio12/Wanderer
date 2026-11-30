@@ -17,7 +17,16 @@
       "confirmation": "RXP3EU",
       "cost": null,
       "url": "",
-      "notes": "Turkish Airlines, Airbus A330, economy. 2 pasageri, locurile 11A și 11B. Zborul 1 din 2 spre Bangkok. Ore locale."
+      "notes": "Turkish Airlines, Airbus A330, economy. 2 pasageri, locurile 11A și 11B. Zborul 1 din 2 spre Bangkok. Ore locale.",
+      "flightNumber": "TK 1040",
+      "airline": "Turkish Airlines",
+      "from": "OTP",
+      "to": "IST",
+      "aircraft": "Airbus A330",
+      "aircraftCode": "A330",
+      "seat": "11A, 11B",
+      "durationMin": 90,
+      "cabin": "Economy"
     },
     {
       "id": "r_tk64",
@@ -28,7 +37,16 @@
       "confirmation": "RXP3EU",
       "cost": null,
       "url": "",
-      "notes": "Turkish Airlines, Boeing 787-9, economy, 8 h 55 min. 2 pasageri, locurile 16A și 16B. Sosește a doua zi. Ore locale."
+      "notes": "Turkish Airlines, Boeing 787-9, economy, 8 h 55 min. 2 pasageri, locurile 16A și 16B. Sosește a doua zi. Ore locale.",
+      "flightNumber": "TK 64",
+      "airline": "Turkish Airlines",
+      "from": "IST",
+      "to": "BKK",
+      "aircraft": "Boeing 787-9",
+      "aircraftCode": "B789",
+      "seat": "16A, 16B",
+      "durationMin": 535,
+      "cabin": "Economy"
     },
     {
       "id": "r_sl510",
@@ -39,7 +57,16 @@
       "confirmation": "IJSFWP",
       "cost": null,
       "url": "",
-      "notes": "Thai Lion Air, Boeing 737-900, terminal 2. 2 pasageri, locurile 11A și 11B. Fără bagaj de cală. Ore locale."
+      "notes": "Thai Lion Air, Boeing 737-900, terminal 2. 2 pasageri, locurile 11A și 11B. Fără bagaj de cală. Ore locale.",
+      "flightNumber": "SL 510",
+      "airline": "Thai Lion Air",
+      "from": "DMK",
+      "to": "CNX",
+      "aircraft": "Boeing 737-900",
+      "aircraftCode": "B739",
+      "seat": "11A, 11B",
+      "durationMin": 75,
+      "cabin": "Economy"
     },
     {
       "id": "r_quarter_ari",
