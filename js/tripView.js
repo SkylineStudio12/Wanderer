@@ -152,7 +152,7 @@ export class TripView {
       h('div', { class: 'map-hint' }, 'Right-click (or long-press) the map to add a place'));
     this.layout = h('div', { class: 'trip-layout' },
       top,
-      h('div', { class: 'body' }, h('div', { class: 'content-wrap' }, this.banner, this.content), this.mapWrap),
+      h('div', { class: 'body' }, (this.rail = h('nav', { class: 'rail', 'aria-label': 'Trip sections' })), h('div', { class: 'content-wrap' }, this.banner, this.content), this.mapWrap),
       h('button', { class: 'mobile-toggle', onclick: () => this.toggleMobileMap() }, icon('map', 18), h('span', null, 'Map')));
     this.root.replaceChildren(this.layout);
 
@@ -446,11 +446,11 @@ export class TripView {
     this.sortables?.forEach((s) => s.destroy());
     this.content.replaceChildren(
       this.renderHero(),
-      this.renderTabs(),
-      h('div', { class: 'tab-panel', role: 'tabpanel' }, this.renderPanel()),
+      h('div', { class: 'tab-panel', role: 'tabpanel', 'aria-label': this.tabs().find((x) => x.key === this.tab)?.label }, this.renderPanel()),
       h('div', { class: 'content-end' }),
     );
     this.content.scrollTop = scroll;
+    this.renderTabs();
     // Flight cards and arcs need the airport list (city names, coordinates): load it once, then redraw.
     if (['res', 'budget'].includes(this.tab) && !airportsReady()) {
       loadAirports().then(() => { if (['res', 'budget'].includes(this.tab)) this.renderContent(); });
@@ -459,7 +459,7 @@ export class TripView {
     // Keep the day strip where it was across re-renders; the first time, bring today into view.
     const strip = this.content.querySelector('.day-strip');
     if (strip) {
-      const key = `${this.tab}:${window.innerWidth > 900 ? 'v' : 'h'}`;
+      const key = this.tab;
       if (this.stripScroll?.key === key) { strip.scrollTop = this.stripScroll.top; strip.scrollLeft = this.stripScroll.left; }
       else {
         const target = strip.querySelector('.side-day.today') || strip.querySelector('.side-day:not(.past)');
@@ -481,11 +481,11 @@ export class TripView {
 
   tabs() {
     return [
-      { key: 'res', label: 'Bookings', emoji: '🎫' },
-      { key: 'places', label: 'To visit', emoji: '📍' },
-      { key: 'itinerary', label: 'Itinerary', emoji: '🗓️' },
-      { key: 'compare', label: 'Compare stays', emoji: '🏨' },
-      { key: 'budget', label: 'Budget', emoji: '💰' },
+      { key: 'res', label: 'Bookings', icon: 'ticket' },
+      { key: 'places', label: 'To visit', icon: 'pin' },
+      { key: 'itinerary', label: 'Itinerary', icon: 'calendar' },
+      { key: 'compare', label: 'Compare stays', icon: 'bed' },
+      { key: 'budget', label: 'Budget', icon: 'wallet' },
     ];
   }
 
@@ -493,25 +493,18 @@ export class TripView {
     if (this.tab === key) return;
     this.tab = key;
     this.renderContent();
-    if (scroll) this.scrollToTabs();
+    if (scroll) this.content.scrollTop = 0;
   }
 
-  // Keep the tab bar at the top: scroll so the panel starts right under it.
-  scrollToTabs() {
-    // The bar is sticky, so its own offset moves with the scroll; measure from the header above it.
-    const hero = this.content.querySelector('.hero');
-    if (!hero) return;
-    const mb = parseFloat(getComputedStyle(hero).marginBottom) || 0;
-    const target = this.content.scrollTop + hero.getBoundingClientRect().bottom + mb - this.content.getBoundingClientRect().top;
-    if (this.content.scrollTop > target) this.content.scrollTop = target;
-  }
+  // Keep the section's start in view (used when jumping to a section).
+  scrollToTabs() { this.content.scrollTop = 0; }
 
+  // The trip's menu: a vertical rail of icons on the left; the name appears on hover.
   renderTabs() {
-    return h('nav', { class: 'tabs', role: 'tablist', 'aria-label': 'Trip sections' },
-      this.tabs().map((tb) => h('button', {
-        class: `tab${this.tab === tb.key ? ' on' : ''}`, role: 'tab', 'aria-selected': String(this.tab === tb.key),
-        onclick: () => this.setTab(tb.key),
-      }, h('span', { class: 'tab-emoji', 'aria-hidden': 'true' }, tb.emoji), h('span', { class: 'tab-label' }, tb.label))));
+    this.rail.replaceChildren(...this.tabs().map((tb) => h('button', {
+      class: `rail-btn${this.tab === tb.key ? ' on' : ''}`, 'aria-label': tb.label, 'aria-current': this.tab === tb.key ? 'page' : null,
+      onclick: () => this.setTab(tb.key),
+    }, icon(tb.icon, 22), h('span', { class: 'rail-tip', role: 'tooltip' }, tb.label))));
   }
 
   editNotes() {
