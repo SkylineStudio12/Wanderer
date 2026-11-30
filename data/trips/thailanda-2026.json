@@ -220,6 +220,23 @@
       "company": "Budget Catcher (BC 2 Wheels)",
       "city": "Chiang Mai",
       "title": "Honda Click 160 · Budget Catcher (BC 2 Wheels)"
+    },
+    {
+      "id": "r_m2qj0gj",
+      "type": "bus",
+      "title": "Green Bus Chiang Mai → Chiang Rai",
+      "start": "2026-11-21T11:00",
+      "end": "2026-11-21T14:45",
+      "cost": 500,
+      "priceNote": "2 × 218 THB per person + 64 THB fees, booked directly on the Green Bus website (12Go asked 819 THB)",
+      "notes": "Standard class (ป.1, 40 seats). From Arcade Terminal 3 (Chiang Mai) to Terminal 1 (Chiang Rai, near Night Bazaar). Seats 8C and 8D."
+    },
+    {
+      "id": "r_gmqscp1",
+      "type": "bus",
+      "title": "Green Bus Chiang Rai → Chiang Mai",
+      "start": "2026-11-28T12:00",
+      "notes": "About 3h45 to Arcade (around 15:45). Plan was to get off early at the PT gas station San Sai 4 on Chiang Mai–Doi Saket Road around 15:30, for the chalet booked 28 Nov – 5 Dec."
     }
   ],
   "places": [
