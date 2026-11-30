@@ -3205,7 +3205,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/forumhouse-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/300294/0/032573e09a43a1c24aad819884d9cb82.jpeg?ce=3",
-      "id": "h_o1nqaaj"
+      "id": "h_o1nqaaj",
+      "lat": 8.05924,
+      "lng": 98.91243
     }
   ]
 }
