@@ -1117,7 +1117,93 @@ export class TripView {
     const shown = this.resFilter === 'all' ? sorted : sorted.filter((r) => typeOf(r) === this.resFilter);
     return h('div', null, bar,
       !shown.length && h('p', { class: 'hint' }, `No ${(RES_TYPES[this.resFilter]?.plural || 'bookings').toLowerCase()} yet. Use “Add” to create one.`),
-      h('div', { class: 'res-list' }, shown.map((r) => this.renderReservation(r))));
+      h('div', { class: 'res-list' }, this.groupFlights(shown).map((x) => (Array.isArray(x) ? this.renderFlightGroup(x) : this.renderReservation(x)))));
+  }
+
+  // Flights with the same booking code (connecting flights bought together, one price)
+  // become one entry: an array of legs, placed where the first leg is.
+  groupFlights(list) {
+    const code = (r) => (r.type === 'flight' && r.confirmation ? r.confirmation.trim().toUpperCase() : null);
+    const groups = new Map();
+    for (const r of list) { const k = code(r); if (k) groups.set(k, [...(groups.get(k) || []), r]); }
+    const out = [], done = new Set();
+    for (const r of list) {
+      const k = code(r), g = k && groups.get(k);
+      if (g && g.length > 1) { if (!done.has(k)) { done.add(k); out.push(g); } } else out.push(r);
+    }
+    return out;
+  }
+
+  // One card for connecting flights: the whole journey, one total price; the legs and
+  // connections are listed when expanded, each leg with its own Edit button.
+  renderFlightGroup(legs) {
+    const key = `grp:${legs[0].id}`;
+    const isOpen = this.open.has(key);
+    const ids = legs.map((l) => l.id).join(',');
+    const toggle = () => {
+      if (isOpen) { this.open.delete(key); if (this.focusFlight === ids) this.focusFlight = null; }
+      else { this.open.add(key); this.focusFlight = ids; }
+      this.renderContent();
+    };
+    const first = legs[0], last = legs[legs.length - 1];
+    const R1 = flightRoute(first), R2 = flightRoute(last);
+    const place = (c, ap) => (ap?.city ? `${ap.city} (${c})` : c || '?');
+    const cityOf = (c) => airport(c)?.city || c || '?';
+    const numberOf = (r) => r.flightNumber || (r.title || '').match(/^[A-Z0-9]{2}\s?\d{1,4}/)?.[0] || 'Flight';
+    const time = (x) => (x && x.length > 10 ? x.slice(11, 16) : '');
+    const mins = (x) => (x && x.length > 10 ? Date.parse(`${x}:00Z`) / 60000 : NaN);
+    const vias = legs.slice(0, -1).map((l) => cityOf(flightRoute(l).to));
+    const t1 = time(first.start), t2 = time(last.end);
+    const plus = first.start && last.end ? Math.round((Date.parse(last.end.slice(0, 10)) - Date.parse(first.start.slice(0, 10))) / 864e5) : 0;
+    const times = t1 && t2 ? `${t1} → ${t2}${plus > 0 ? ` (+${plus})` : ''}` : '';
+    const stops = `${vias.length} ${vias.length === 1 ? 'stop' : 'stops'}, ${vias.join(', ')}`;
+    // Connections: arrival and next departure are both local times at the same airport.
+    const layovers = legs.slice(1).map((l, i) => mins(l.start) - mins(legs[i].end));
+    const durs = legs.map((l) => durationMin(l));
+    const total = durs.every((d) => d) && layovers.every((x) => x >= 0) ? durs.reduce((a, b) => a + b, 0) + layovers.reduce((a, b) => a + b, 0) : null;
+    // Total price, per currency.
+    const sums = new Map();
+    for (const l of legs) if (l.cost != null) { const c = l.currency || this.cur; sums.set(c, (sums.get(c) || 0) + l.cost); }
+    const price = [...sums].map(([c, v]) => fmtMoney(v, c)).join(' + ');
+    const airlines = [...new Set(legs.map((l) => l.airline).filter(Boolean))].join(', ');
+    const longest = [...legs].sort((a, b) => (durationMin(b) || 0) - (durationMin(a) || 0))[0];
+    const img = aircraftUrl(longest) || legs.map(aircraftUrl).find(Boolean);
+    const logo = logoUrl(airlineCode(first));
+    const ph = () => h('div', { class: 'scard-emoji', 'aria-hidden': 'true' }, logo ? h('img', { src: logo, alt: '', class: 'scard-logo' }) : '✈️');
+
+    const details = isOpen && h('div', { class: 'res-details flight-legs', onclick: (e) => e.stopPropagation() },
+      h('div', { class: 'legs' }, legs.map((l, i) => {
+        const R = flightRoute(l), d = durationMin(l);
+        const lg = logoUrl(airlineCode(l));
+        return [
+          i > 0 && h('div', { class: 'leg-connection' }, icon('clock', 14),
+            layovers[i - 1] >= 0 ? `${fmtDuration(layovers[i - 1] * 60)} connection in ${cityOf(R.from)}` : `Connection in ${cityOf(R.from)}`),
+          h('div', { class: 'leg' },
+            h('div', { class: 'leg-main' },
+              h('div', { class: 'leg-title' }, lg && h('img', { src: lg, alt: '', class: 'scard-airline' }), numberOf(l),
+                h('span', { class: 'leg-route' }, `${place(R.from, airport(R.from))} → ${place(R.to, airport(R.to))}`)),
+              h('div', { class: 'leg-meta' }, [l.start && fmtDateTime(l.start), time(l.end) && `arrives ${time(l.end)}`, d && fmtDuration(d * 60), l.seat && `Seats ${l.seat}`, l.cabin].filter(Boolean).join(' · ')),
+              l.notes && h('div', { class: 'leg-notes' }, l.notes)),
+            h('button', { class: 'icon-btn rd-edit', type: 'button', title: `Edit ${numberOf(l)}`, 'aria-label': `Edit ${numberOf(l)}`, onclick: () => this.editReservation(l.id) }, icon('edit', 16))),
+        ];
+      })),
+      h('div', { class: 'rd-grid' },
+        h('div', { class: 'rd-label' }, 'Booking code'),
+        h('div', { class: 'rd-value' }, first.confirmation, h('button', { class: 'icon-btn rd-copy', type: 'button', title: 'Copy', 'aria-label': 'Copy', onclick: () => copyText(first.confirmation, 'Copied.') }, icon('copy', 15))),
+        legs.map((l) => l.priceNote).filter(Boolean).length > 0 && [h('div', { class: 'rd-label' }, 'Price note'), h('div', { class: 'rd-value' }, legs.map((l) => l.priceNote).filter(Boolean).join(' · '))]));
+
+    return h('div', { class: `res is-card is-flight${isOpen ? ' open' : ''}` },
+      h('div', { class: `scard is-vehicle is-transit${isOpen ? ' open' : ''}`, onclick: toggle },
+        h('div', { class: 'scard-img' }, img ? h('img', { src: img, alt: '', loading: 'lazy', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
+        h('div', { class: 'scard-main' },
+          h('div', { class: 'scard-title' }, `${place(R1.from, airport(R1.from))} → ${place(R2.to, airport(R2.to))}`),
+          h('div', { class: 'scard-loc' }, logo && h('img', { src: logo, alt: '', class: 'scard-airline' }), [legs.map(numberOf).join(' + '), airlines].filter(Boolean).join(' · ')),
+          h('div', { class: 'scard-dates' }, [first.start ? fmtRange(first.start) : 'No date yet', times, stops].filter(Boolean).join(' · '))),
+        h('div', { class: 'scard-aside' },
+          price ? h('div', { class: 'scard-price' }, price) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
+          total && h('div', { class: 'scard-sub' }, `${fmtDuration(total * 60)} in total`),
+          chevBtn(isOpen, toggle)),
+        details));
   }
 
   renderReservation(r) {

@@ -139,15 +139,16 @@ export class TripMap {
     let focusPts = null;
     const add = (id, m) => { m.addTo(g); if (id) this.overlayMarkers.set(id, m); };
 
-    // Flight arcs
+    // Flight arcs. focusId may list several ids (a trip of connecting flights), comma-separated.
+    const focusIds = new Set(String(spec.focusId || '').split(',').filter(Boolean));
     const seen = new Set();
     for (const f of spec.flights || []) {
       const A = airport(f.from), B = airport(f.to);
       if (!A || !B) continue;
       const arc = arcPoints(A, B);
       pts.push(...arc);
-      const hot = spec.focusId === f.id;
-      if (hot) focusPts = arc;
+      const hot = focusIds.has(f.id);
+      if (hot) (focusPts ||= []).push(...arc);
       L.polyline(arc, {
         color: hot ? '#e8554e' : '#1c2027', weight: hot ? 3.5 : 2.5, opacity: spec.focusId && !hot ? 0.3 : 0.9,
         dashArray: '7 7', interactive: false,
