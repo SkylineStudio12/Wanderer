@@ -200,7 +200,8 @@ Research and analyse the options, then reply with ONE \`\`\`json code block in e
   "remove": []
 }
 
-Rules: "rating" on a 0-10 scale; prices as plain numbers, no symbols; the property's real coordinates; descriptions, pros and cons in English.
+"lat" / "lng" are REQUIRED for every property: the property's own coordinates in decimal degrees with 4–5 decimals, looked up (web search, Google Maps, the booking page's map) rather than guessed; if you can't find the exact spot, give your best estimate and add "approxLocation": true. Never leave them out.
+Rules: "rating" on a 0-10 scale; prices as plain numbers, no symbols; descriptions, pros and cons in English.
 To update a property I already have, send the same "name" (or "id") with only the changed fields. To delete one, put its name in "remove".
 ${existing.length ? `Properties I already have:\n${JSON.stringify(existing)}\n` : ''}
 If you can run code, also add a link under the block: ${appBaseUrl()}#/import/ followed by encodeURIComponent(the JSON above).`;

@@ -184,6 +184,7 @@ function cleanPlace(x) {
   if (x.url && /^https?:\/\//i.test(String(x.url).trim())) p.url = String(x.url).trim();
   for (const k of ['duration', 'cost']) { const v = num(x[k]); if (Number.isFinite(v) && v >= 0) p[k] = v; }
   if (CATEGORIES[x.category]) p.category = x.category;
+  if (p.lat != null && (x.approx === true || x.approx === 'true')) p.notes = [p.notes, '(Approximate location)'].filter(Boolean).join(' ');
   p.kind = KINDS[x.kind] ? x.kind : guessKind(p);
   return p;
 }
@@ -194,12 +195,13 @@ Reply with ONE \`\`\`json code block containing a list with one object per place
 [ { "name": "Wat Arun", "lat": 13.7437, "lng": 100.4888, "address": "158 Thanon Wang Doem, Bangkok", "kind": "temple", "category": "activities", "duration": 90, "cost": 200, "notes": "Go at sunset", "url": "" } ]
 Fields:
 - "name": the usual international name
-- "lat" / "lng": the real coordinates in decimal degrees; leave them out if you are not sure (then give "address")
+- "lat" / "lng": REQUIRED for every place. The coordinates of the place itself, in decimal degrees with 4–5 decimals (e.g. 13.74372, 100.48881). Look them up (web search, Google Maps, Wikipedia) rather than guessing; for an island, beach or park, give its middle. If you can't find the exact spot, give your best estimate and add "approx": true. Never leave them out
+- "address": area, district and province (helps place the pin)
 - "kind": one of ${Object.keys(KINDS).map((k) => `"${k}"`).join(', ')}
 - "category" (cost category): one of ${Object.keys(CATEGORIES).map((k) => `"${k}"`).join(', ')}
 - "duration": minutes to spend there; "cost": price for us, a plain number in ${trip.currency}
 - "notes": one short line (opening hours, tickets, tips)
-Rules: leave out fields you don't know, never invent anything; texts in English.`;
+Rules: apart from the coordinates, leave out fields you don't know and never invent anything; texts in English.`;
 }
 
 const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
