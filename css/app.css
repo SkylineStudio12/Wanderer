@@ -18,7 +18,7 @@
   --link: #2563eb;
   --shadow: 0 6px 24px rgba(16, 24, 40, .12), 0 1px 3px rgba(16, 24, 40, .08);
   /* Raised surfaces (dialogs, sheets, menus): lighter than the page in dark mode */
-  --sheet: #ffffff; --sheet-tile: #f2f3f6; --sheet-edge: transparent;
+  --sheet: #ffffff; --sheet-tile: #f2f3f6; --sheet-edge: transparent; --field: #ffffff; --sheet-hi: #ffffff;
   --radius: 12px;
   --side-w: 250px;
   --map-w: 44%;
@@ -30,7 +30,7 @@
     --text: #e9ebef; --muted: #a0a7b2; --faint: #747c88; --border: #2c3139;
     --dark: #e9ebef; --dark-ink: #15171b; --link: #7aa7ff;
     --shadow: 0 6px 24px rgba(0, 0, 0, .5); color-scheme: dark;
-    --sheet: #22262e; --sheet-tile: #2d323b; --sheet-edge: rgba(255, 255, 255, .08);
+    --sheet: #22262e; --sheet-tile: #2d323b; --sheet-edge: rgba(255, 255, 255, .08); --field: #2a2e36; --sheet-hi: #3b414c;
   }
 }
 :root[data-theme="dark"] {
@@ -38,7 +38,7 @@
   --text: #e9ebef; --muted: #a0a7b2; --faint: #747c88; --border: #2c3139;
   --dark: #e9ebef; --dark-ink: #15171b; --link: #7aa7ff;
   --shadow: 0 6px 24px rgba(0, 0, 0, .5); color-scheme: dark;
-  --sheet: #22262e; --sheet-tile: #2d323b; --sheet-edge: rgba(255, 255, 255, .08);
+  --sheet: #22262e; --sheet-tile: #2d323b; --sheet-edge: rgba(255, 255, 255, .08); --field: #2a2e36; --sheet-hi: #3b414c;
 }
 
 * { box-sizing: border-box; }
@@ -1179,3 +1179,10 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 .scard-loc:has(.scard-loc-text) { flex-wrap: nowrap; align-items: center; }
 .scard-loc-text { flex: 1 1 auto; min-width: 0; }
 .scard-airline { flex: none; }
+
+/* Fields inside dialogs and sheets sit on the raised surface (dark mode: a shade lighter than before) */
+.dialog input:not([type="checkbox"]):not([type="radio"]), .dialog select, .dialog textarea,
+.dialog .chip-opt:not(.on), .dialog .search-input { background: var(--field); }
+.dialog .mode-tabs { background: var(--sheet-tile); }
+.dialog .mode-tab.on { background: var(--sheet-hi); }
+.dialog .import-plan li { background: var(--sheet-tile); }
