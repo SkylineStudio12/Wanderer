@@ -230,8 +230,10 @@ export class TripMap {
     const focusChanged = (this.overlay.focusId || null) !== (spec.focusId || null);
     this.overlay.focusId = spec.focusId || null;
     if ((reframe || focusChanged) && target.length) {
-      if (target.length === 1) this.map.flyTo(target[0], 14, { duration: 0.8 });
-      else this.map.flyToBounds(L.latLngBounds(target), { padding: [70, 70], maxZoom: 14, duration: 0.8 });
+      this.frame(() => {
+        if (target.length === 1) this.map.flyTo(target[0], 14, { duration: 0.8 });
+        else this.map.flyToBounds(L.latLngBounds(target), { padding: [70, 70], maxZoom: 14, duration: 0.8 });
+      });
     }
     this.declutter();
   }
@@ -244,12 +246,22 @@ export class TripMap {
     this.overlayMarkers = null;
     this.map.off('zoomend', this._orient);
     if (!this.map.hasLayer(this.layer)) this.layer.addTo(this.map);
-    if (this.savedView) this.map.flyTo(this.savedView.center, this.savedView.zoom, { duration: 0.6 });
+    const v = this.savedView;
+    if (v) this.frame(() => this.map.flyTo(v.center, v.zoom, { duration: 0.6 }));
     this.savedView = null;
     this.declutter();
   }
 
   get flightsShown() { return !!this.overlay; }
+
+  // Moves the view now, or once the map is visible again: a hidden map (the mobile
+  // list view) has no size, and Leaflet cannot compute bounds for it.
+  frame(fn) {
+    const sz = this.map.getSize();
+    if (sz.x > 0 && sz.y > 0) { this.pendingFrame = null; fn(); } else this.pendingFrame = fn;
+  }
+  // Call after the map becomes visible (and after invalidateSize).
+  shown() { const fn = this.pendingFrame; this.pendingFrame = null; if (fn) this.frame(fn); }
 
   fit(key = this.focus) {
     const pts = (this.groups || []).filter((g) => !key || g.key === key).flatMap((g) => g.pts);

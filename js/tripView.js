@@ -132,6 +132,17 @@ function rentalSummary(r, cur) {
   return [`${n} ${n === 1 ? 'day' : 'days'}`, Number.isFinite(cost) && cost > 0 && `${fmtMoney(cost / n, cur)} per day`].filter(Boolean).join(' · ');
 }
 
+// "3–7 Nov 2026", "29 Nov – 5 Dec 2026", "29 Dec 2026 – 3 Jan 2027".
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtRange(a, b) {
+  const [y1, m1, d1] = a.slice(0, 10).split('-').map(Number);
+  if (!b) return `${d1} ${MON[m1 - 1]} ${y1}`;
+  const [y2, m2, d2] = b.slice(0, 10).split('-').map(Number);
+  if (y1 !== y2) return `${d1} ${MON[m1 - 1]} ${y1} – ${d2} ${MON[m2 - 1]} ${y2}`;
+  if (m1 !== m2) return `${d1} ${MON[m1 - 1]} – ${d2} ${MON[m2 - 1]} ${y2}`;
+  return `${d1}–${d2} ${MON[m2 - 1]} ${y2}`;
+}
+
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
   catch {
@@ -339,7 +350,7 @@ export class TripView {
     const on = this.layout.classList.toggle('show-map');
     const btn = this.layout.querySelector('.mobile-toggle');
     btn.replaceChildren(icon(on ? 'list' : 'map', 18), h('span', null, on ? 'List' : 'Map'));
-    setTimeout(() => this.map.map.invalidateSize(), 50);
+    setTimeout(() => { this.map.map.invalidateSize(); if (on) this.map.shown(); }, 50);
   }
 
   setMapFocus(key) {
@@ -500,6 +511,8 @@ export class TripView {
           h('button', { class: 'btn small primary-blue', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 14)))));
   }
 
+  // Accommodation card: photo, name, city + map link, dates and nights, price.
+  // Everything else (room, platform, code, notes) lives in "Details".
   stayCard(r, { toggle, open }) {
     const b = this.bookedStays().find((x) => x.id === r.id);
     const p = b?.place || {};
@@ -512,39 +525,28 @@ export class TripView {
       for (const a of airportsList()) { const d = haversine(p, a); if (d < bd) { bd = d; best = a; } }
       if (best && bd < 120000) city = best.city;
     }
-    const addrParts = (p.address || '').split(',').map((x) => x.trim()).filter(Boolean);
-    const showAddress = addrParts.length > 2; // "City, Country" alone adds nothing
     const n = r.start && r.end ? Math.round((Date.parse(r.end.slice(0, 10)) - Date.parse(r.start.slice(0, 10))) / 864e5) : 0;
     const cost = r.cost ?? p.cost;
     const cur = r.cost != null ? (r.currency || this.cur) : this.cur;
-    const platform = r.platform || p.platform;
     const image = r.image || p.image;
-    const nice = (d) => (d ? fmtDayMonthYear(d.slice(0, 10)) : '?');
     const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+    const ph = () => h('div', { class: 'cmp-ph' }, icon('bed', 30));
     return h('div', { class: `scard${open ? ' open' : ''}`, onclick: toggle },
       h('div', { class: 'scard-img' },
-        image ? h('img', { src: image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('div', { class: 'cmp-ph' }, icon('bed', 34))) })
-          : h('div', { class: 'cmp-ph' }, icon('bed', 34))),
+        image ? h('img', { src: image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
       h('div', { class: 'scard-main' },
-        h('div', { class: 'scard-title' }, name, platform && h('span', { class: 'scard-badge' }, platform)),
-        h('div', { class: 'scard-loc' },
+        h('div', { class: 'scard-title' }, name),
+        (city || b) && h('div', { class: 'scard-loc' },
           city && h('span', null, city),
-          b && h('button', { class: 'link-btn', onclick: stop(() => this.map.reveal(r.id)) }, 'Show on map'),
-          showAddress && h('span', { class: 'muted' }, p.address)),
-        h('div', { class: 'scard-room' },
-          h('div', { class: 'scard-room-title' }, r.room || 'Your stay'),
-          h('div', null, `${nice(r.start)} → ${nice(r.end)}`),
-          r.confirmation && h('div', { class: 'scard-ok' }, icon('check', 16), `Booking code ${r.confirmation}`),
-          (r.notes || p.notes) && h('div', { class: 'scard-note' }, r.notes || p.notes))),
+          city && b && h('span', { 'aria-hidden': 'true' }, '·'),
+          b && h('button', { class: 'link-btn', onclick: stop(() => this.map.reveal(r.id)) }, 'Map')),
+        r.start && h('div', { class: 'scard-dates' }, [fmtRange(r.start, r.end), n && `${n} ${n === 1 ? 'night' : 'nights'}`].filter(Boolean).join(' · '))),
       h('div', { class: 'scard-aside' },
-        h('div', { class: 'scard-stay' }, n ? `${n} ${n === 1 ? 'night' : 'nights'}` : ''),
         cost != null ? h('div', { class: 'scard-price' }, fmtMoney(cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
         cost != null && n > 1 && h('div', { class: 'scard-sub' }, `${fmtMoney(cost / n, cur)} per night`),
-        r.priceNote && h('div', { class: 'scard-sub' }, r.priceNote),
-        h('div', { class: 'scard-actions' },
-          r.url && h('a', { class: 'btn small', href: r.url, target: '_blank', rel: 'noopener', onclick: (e) => e.stopPropagation() }, 'Open booking'),
-          h('button', { class: 'btn small primary-blue', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 14)))));
+        h('button', { class: 'btn scard-btn', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 16))));
   }
+
 
   // Spending per city: each day's costs go to the city of the stay you were in that night
   // (day trips count for the base city); hotel bookings go to their own city. Only the trip's

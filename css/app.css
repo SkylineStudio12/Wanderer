@@ -929,37 +929,35 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .res.is-stay { padding: 0; background: none; }
 .res.is-stay .editor { background: var(--card); border-radius: 0 0 var(--radius) var(--radius); padding: 14px 16px; margin-top: -8px; }
 .scard {
-  display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; gap: 18px; padding: 14px; cursor: pointer;
-  background: var(--bg); border: 1px solid var(--border); border-radius: 14px; transition: box-shadow .15s;
+  display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 18px; padding: 18px; cursor: pointer; align-items: center;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 16px; transition: box-shadow .15s;
 }
 .scard:hover { box-shadow: var(--shadow); }
 .scard.open { border-color: var(--faint); }
-.scard-img { width: 180px; height: 180px; border-radius: 10px; overflow: hidden; background: var(--panel); }
+.scard-img { width: 128px; height: 128px; border-radius: 12px; overflow: hidden; background: var(--panel); }
 .scard-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .scard-main { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.scard-title { font-size: 20px; font-weight: 500; color: var(--link); line-height: 1.25; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.scard-badge { font-size: 12px; font-weight: 500; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; }
-.scard-loc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14px; }
-.scard-loc > span:first-child { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
-.scard-loc .link-btn { padding: 0; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
-.scard-loc .muted { width: 100%; font-size: 13px; }
-.scard-room { margin-top: 6px; padding-left: 12px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
-.scard-room-title { font-weight: 500; }
-.scard-ok { display: flex; align-items: center; gap: 6px; color: var(--ok); }
-.scard-note { color: var(--muted); }
-.scard-aside { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 4px; min-width: 170px; }
-.scard-stay { font-size: 13.5px; color: var(--muted); }
-.scard-price { font-size: 24px; font-weight: 500; letter-spacing: -.01em; }
-.scard-sub { font-size: 13px; color: var(--muted); }
-.scard-actions { margin-top: auto; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding-top: 10px; }
+.scard-title { font-size: 22px; font-weight: 500; line-height: 1.2; letter-spacing: -.01em; color: var(--text); }
+.scard-loc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 16px; color: var(--muted); }
+.scard-loc .link-btn { padding: 0; font-size: 16px; color: var(--link); text-decoration: none; }
+.scard-loc .link-btn:hover { text-decoration: underline; text-underline-offset: 2px; }
+.scard-dates { margin-top: 8px; font-size: 16px; }
+.scard-aside { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 200px; padding-left: 22px; border-left: 1px solid var(--border); }
+.scard-price { font-size: 26px; font-weight: 500; letter-spacing: -.015em; white-space: nowrap; }
+.scard-sub { font-size: 15px; color: var(--muted); white-space: nowrap; }
+.scard-btn { margin-top: 12px; justify-content: center; gap: 10px; min-height: 44px; border-radius: 12px; border: 1px solid var(--faint); background: var(--bg); font-size: 16px; }
+.scard-btn:hover { background: var(--panel); }
+@container (max-width: 640px) {
+  .scard { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; padding: 14px; }
+  .scard-img { width: 88px; height: 88px; }
+  .scard-title { font-size: 18px; }
+  .scard-loc, .scard-loc .link-btn, .scard-dates { font-size: 14px; }
+  .scard-aside { grid-column: 1 / -1; min-width: 0; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; column-gap: 12px; }
+  .scard-price { font-size: 22px; }
+  .scard-btn { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; padding: 0 18px; }
+}
 .btn.primary-blue { background: var(--link); border-color: var(--link); color: #fff; justify-content: center; }
 .btn.primary-blue:hover { filter: brightness(.95); background: var(--link); }
-@container (max-width: 640px) {
-  .scard { grid-template-columns: 96px minmax(0, 1fr); }
-  .scard-img { width: 96px; height: 96px; }
-  .scard-aside { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; min-width: 0; }
-  .scard-actions { flex-direction: row; margin-top: 0; padding-top: 0; }
-}
 
 /* ---------- Rental cards (Bookings) ---------- */
 .res.is-rental { padding: 0; background: none; }
@@ -978,6 +976,9 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .rcard-note { margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--border); color: var(--muted); white-space: pre-wrap; }
 .rcard-more { font-size: 13px; color: var(--link); }
 .rcard-aside { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 4px; min-width: 150px; }
+.rcard-aside .scard-stay { font-size: 13.5px; color: var(--muted); }
+.rcard-aside .scard-sub { font-size: 13px; }
+.rcard-aside .scard-actions { margin-top: auto; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding-top: 10px; }
 .rcard-price { font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
 @container (max-width: 640px) {
   .rcard { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
