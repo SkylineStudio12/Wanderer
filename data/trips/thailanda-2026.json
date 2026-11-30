@@ -91,7 +91,9 @@
       "confirmation": "",
       "cost": null,
       "notes": "Expensive for what it offers.",
-      "platform": "Booking.com"
+      "platform": "Booking.com",
+      "image": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/309718878.jpg?k=9b8a3dec53509039d0f84874eb92bef9cf183f299e5940cfa1b546bd2f27d18c&o=",
+      "room": "Villa"
     },
     {
       "id": "r_furama",
