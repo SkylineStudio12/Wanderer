@@ -1501,7 +1501,9 @@ export class TripView {
       if (it.duration) meta.push(fmtDuration(it.duration * 60));
     }
     if (it.cost) meta.push(fmtMoney(it.cost, this.cur));
-    const titleEl = h('div', { class: 'card-title' }, it.name || 'No name');
+    // The kind emoji before the name; in "To visit" the pin already shows it.
+    const titleEl = h('div', { class: 'card-title' },
+      key !== 'places' && h('span', { class: 'card-kind', 'aria-hidden': 'true' }, KINDS[kindOf(it)].emoji), it.name || 'No name');
     const toggle = () => { isOpen ? this.open.delete(it.id) : this.open.add(it.id); this.renderContent(); };
 
     wrap.append(h('div', {

@@ -202,10 +202,12 @@ h2.big { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; }
 .item { position: relative; }
 .card {
   display: flex; align-items: flex-start; gap: 12px; padding: 14px 8px 14px 16px; margin: 6px 0;
-  background: var(--card); border-radius: var(--radius); cursor: grab; position: relative;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 14px; cursor: grab; position: relative;
+  transition: box-shadow .15s;
 }
-.card:hover { background: var(--card-hover); }
-.card.open { cursor: default; background: var(--card-hover); }
+.card:hover { box-shadow: var(--shadow); }
+.card.open { cursor: default; border-color: var(--faint); }
+.card-kind { margin-right: 6px; font-size: 17px; line-height: 1; }
 .num {
   --c: var(--accent);
   flex: none; width: 28px; height: 28px; margin-top: -2px; border: 0; padding: 0;
