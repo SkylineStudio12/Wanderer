@@ -500,6 +500,31 @@ export class TripView {
         h('button', { class: 'btn scard-btn', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 16))));
   }
 
+  // Train / bus and ferry, same layout as the stay cards: route, times, date and
+  // duration, price. Booking code, price note and notes live in "Details".
+  transitCard(r, { toggle, open }) {
+    const T = RES_TYPES[r.type];
+    const cur = r.currency || this.cur;
+    const time = (x) => (x && x.length > 10 ? x.slice(11, 16) : '');
+    const t1 = time(r.start), t2 = time(r.end);
+    const times = t1 && t2 ? `${t1} → ${t2}` : t1 ? `Departs ${t1}` : t2 ? `Arrives ${t2}` : T.label;
+    const mins = t1 && t2 ? (Date.parse(`${r.end}:00Z`) - Date.parse(`${r.start}:00Z`)) / 60000 : NaN;
+    const sameDay = !r.end || r.end.slice(0, 10) === r.start?.slice(0, 10);
+    const date = r.start ? fmtRange(r.start, sameDay ? null : r.end) : '';
+    const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+    const ph = () => h('div', { class: 'scard-emoji', 'aria-hidden': 'true' }, T.emoji);
+    return h('div', { class: `scard is-transit${open ? ' open' : ''}`, onclick: toggle },
+      h('div', { class: 'scard-img' },
+        r.image ? h('img', { src: r.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
+      h('div', { class: 'scard-main' },
+        h('div', { class: 'scard-title' }, r.title || T.label),
+        h('div', { class: 'scard-loc' }, times),
+        h('div', { class: 'scard-dates' }, [date || 'No date yet', mins > 0 && fmtDuration(mins * 60)].filter(Boolean).join(' · '))),
+      h('div', { class: 'scard-aside' },
+        r.cost != null ? h('div', { class: 'scard-price' }, fmtMoney(r.cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
+        h('button', { class: 'btn scard-btn', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 16))));
+  }
+
   // Accommodation card: photo, name, city + map link, dates and nights, price.
   // Everything else (room, platform, code, notes) lives in "Details".
   stayCard(r, { toggle, open }) {
@@ -1059,11 +1084,13 @@ export class TripView {
     };
     const up = (key) => h('input', { value: r[key] || '', maxlength: 3, placeholder: 'OTP', style: { textTransform: 'uppercase' }, oninput: (e) => upd({ [key]: e.target.value.toUpperCase() }, key) });
     const stay = r.type === 'hotel';
-    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}${stay ? ' is-stay' : ''}${rental ? ' is-rental' : ''}` },
+    const transit = r.type === 'train' || r.type === 'boat';
+    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}${stay ? ' is-stay' : ''}${rental || transit ? ' is-rental' : ''}` },
       flight && flightCard(r, { money: (v) => fmtMoney(v, r.currency || this.cur), onToggle: toggle, open: isOpen }),
       stay && this.stayCard(r, { toggle, open: isOpen }),
       rental && this.rentalCard(r, { toggle, open: isOpen }),
-      !flight && !stay && !rental && h('div', { class: 'res-head', onclick: toggle },
+      transit && this.transitCard(r, { toggle, open: isOpen }),
+      !flight && !stay && !rental && !transit && h('div', { class: 'res-head', onclick: toggle },
         h('span', { class: 'res-icon' }, icon(type.icon, 18)),
         h('div', { class: 'res-main' },
           h('div', { class: 'res-title' }, r.title || type.label),
