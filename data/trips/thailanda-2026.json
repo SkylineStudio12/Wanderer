@@ -90,7 +90,8 @@
       "end": "2026-11-14",
       "confirmation": "",
       "cost": null,
-      "notes": "Expensive for what it offers."
+      "notes": "Expensive for what it offers.",
+      "platform": "Booking.com"
     },
     {
       "id": "r_furama",
