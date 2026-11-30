@@ -4173,9 +4173,9 @@
       "url": "https://www.booking.com/hotel/th/islandmansion.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/845232016.webp?k=ea2ea812d0e640be745af4831be52b64cc00dd01476c692cdf499da467ec3a0f&o=",
       "id": "h_j3twsw9",
-      "lat": 8.03357,
-      "lng": 98.816,
-      "approxLocation": true
+      "lat": 8.042,
+      "lng": 98.837,
+      "address": "431 Moo 2, Ao Nang"
     },
     {
       "pricePerNight": 27,
@@ -4192,9 +4192,10 @@
       "url": "https://www.booking.com/hotel/th/farm-bungalow.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/631701903.webp?k=805188edb2608cd759a8da871c65d90ae6b9e29f1735b9d04729b32f4d28043b&o=",
       "id": "h_tdhzbcr",
-      "lat": 8.03357,
-      "lng": 98.816,
-      "approxLocation": true
+      "lat": 8.03086,
+      "lng": 98.86289,
+      "approxLocation": true,
+      "address": "Ban Ao Nam Mao, Krabi"
     },
     {
       "pricePerNight": 21,
@@ -4213,8 +4214,7 @@
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/66039479.webp?k=4eb384b926b3e24ef63692afcdabdc462c3c512018560b352f708c9e13ef57b8&o=",
       "id": "h_uc01zvh",
       "lat": 8.059179846217646,
-      "lng": 98.91626188187219,
-      "approxLocation": true
+      "lng": 98.91626188187219
     },
     {
       "pricePerNight": 35,
@@ -4252,8 +4252,7 @@
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/931058894.webp?k=dbb9dea7cdc960e57362e945b686b3e7cbcaacb0ed2b58995bd14e40bdc10e70&o=",
       "id": "h_4f758fy",
       "lat": 8.085962714126017,
-      "lng": 98.87593199528573,
-      "approxLocation": true
+      "lng": 98.87593199528573
     },
     {
       "pricePerNight": 25,
@@ -4290,8 +4289,7 @@
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/113158182.webp?k=1f57b0951af3f8df4e3e4ae755a0581496593865388865e3f3eb9e3c26586217&o=",
       "id": "h_wabiu1k",
       "lat": 8.081426743206697,
-      "lng": 98.90585926168198,
-      "approxLocation": true
+      "lng": 98.90585926168198
     },
     {
       "pricePerNight": 32,
@@ -4310,8 +4308,7 @@
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/605584691.webp?k=aa02f1aa00caa8a8c32fe0b0c4bef7bb9d95bd963102abada57ac5f358ddd64f&o=",
       "id": "h_8gd8ewl",
       "lat": 8.05550552588821,
-      "lng": 98.9173068499529,
-      "approxLocation": true
+      "lng": 98.9173068499529
     },
     {
       "pricePerNight": 19,
@@ -4329,8 +4326,7 @@
       "image": "https://cf.bstatic.com/xdata/images/hotel/square600/737083732.webp?k=002fb7c141eb5ee8baf55463329a12200f54460dd8f19f8955ce4f9f17fee7e2&o=",
       "id": "h_dmbtalt",
       "lat": 8.066242023194482,
-      "lng": 98.91083575295994,
-      "approxLocation": true
+      "lng": 98.91083575295994
     },
     {
       "pricePerNight": 34,
@@ -4367,9 +4363,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/the-seens-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "id": "h_klact0i",
-      "lat": 8.05924,
-      "lng": 98.91243,
-      "approxLocation": true
+      "lat": 8.07668,
+      "lng": 98.91552,
+      "address": "316 Uttarakit Road, Krabi Town"
     },
     {
       "pricePerNight": 31,
@@ -4387,9 +4383,9 @@
       "url": "https://www.agoda.com/the-gene/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/15894915/0/4b57af5efffa33056135a2510bfe15a7.jpeg?ce=3",
       "id": "h_d4jemiy",
-      "lat": 8.05924,
-      "lng": 98.91243,
-      "approxLocation": true
+      "lat": 8.05917,
+      "lng": 98.91851,
+      "address": "287/11 Uttarakit Road, Krabi Town"
     },
     {
       "pricePerNight": 33,
@@ -4408,9 +4404,9 @@
       "url": "https://www.agoda.com/just-fine-krabi-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/546/546662/546662_14032811020018890839.jpg?ca=2&ce=1",
       "id": "h_2wjup0w",
-      "lat": 8.05924,
-      "lng": 98.91243,
-      "approxLocation": true
+      "lat": 8.0658,
+      "lng": 98.9167,
+      "address": "2/8 Maharaj Road Soi 10, Pak Nam, Krabi Town"
     },
     {
       "pricePerNight": 22,
@@ -4429,9 +4425,9 @@
       "url": "https://www.agoda.com/krabi-city-view-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/568321/0/07ac0818168435a309bea082682bc78c.jpeg?ce=2",
       "id": "h_84ur66i",
-      "lat": 8.05924,
-      "lng": 98.91243,
-      "approxLocation": true
+      "lat": 8.06274,
+      "lng": 98.91707,
+      "address": "1-3 Soi Maharaj 2, Pak Nam, Krabi Town"
     },
     {
       "pricePerNight": 27,
@@ -4449,10 +4445,10 @@
       "url": "https://www.agoda.com/jing-jit-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/727560/0/e4398d890cf9f891791482567c99c56c.jpeg?ce=0",
       "id": "h_gxjay1p",
-      "lat": 8.05924,
-      "lng": 98.91243,
+      "lat": 8.08048,
+      "lng": 98.91213,
       "notes": "Also on Booking.com: €31/night, €429 total (8.3/10, 22 reviews), Superior King Room. https://www.booking.com/hotel/th/jingjit.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
-      "approxLocation": true
+      "address": "49 Hutangkul Road, Pak Nam, Krabi Town"
     },
     {
       "pricePerNight": 37,
@@ -4509,9 +4505,9 @@
       "url": "https://www.agoda.com/krabi-p-n-boutique-house/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/2094074/0/1b397f5f6f2d1df244ea7d41b5a42b1d.jpeg?ce=3",
       "id": "h_6i9qm9q",
-      "lat": 8.05924,
-      "lng": 98.91243,
-      "approxLocation": true
+      "lat": 8.06998,
+      "lng": 98.91378,
+      "address": "140/7 Soi Maharat 24-26, Pak Nam, Krabi Town"
     },
     {
       "pricePerNight": 27,
@@ -4530,9 +4526,9 @@
       "url": "https://www.agoda.com/crystal-hotel-krabi/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/2605721/0/76f24be6efe7b29b4b9feb719ebf7dac.jpeg?ce=3",
       "id": "h_0h3ww08",
-      "lat": 8.05924,
-      "lng": 98.91243,
-      "approxLocation": true
+      "lat": 8.08445,
+      "lng": 98.90618,
+      "address": "331/9 Maharaj Road, Pak Nam, Krabi Town"
     },
     {
       "pricePerNight": 19,
@@ -4551,9 +4547,10 @@
       "url": "https://www.agoda.com/boonsiam-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/271569/0/cc82c9d5185b71abd75e2f65fd38b95c.jpeg?ce=3",
       "id": "h_wj6ewqy",
-      "lat": 8.05924,
-      "lng": 98.91243,
-      "approxLocation": true
+      "lat": 8.0632,
+      "lng": 98.9161,
+      "approxLocation": true,
+      "address": "27 Chao Fa Road, Pak Nam, Krabi Town"
     },
     {
       "pricePerNight": 21,
@@ -4590,9 +4587,10 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/the-palm-krabi-residence-and-resort/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "id": "h_hy9uusf",
-      "lat": 8.05924,
-      "lng": 98.91243,
-      "approxLocation": true
+      "lat": 8.07,
+      "lng": 98.912,
+      "approxLocation": true,
+      "address": "270 Maharaj Road, Pak Nam, Krabi Town"
     },
     {
       "pricePerNight": 32,
@@ -4703,9 +4701,9 @@
       "url": "https://www.agoda.com/hop-inn-krabi-building-b/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/64544541/0/ec8d0185446122b83035e9e260a7afa6.jpeg?ce=2",
       "id": "h_7x0gxhl",
-      "lat": 8.05924,
-      "lng": 98.91243,
-      "approxLocation": true
+      "lat": 8.06011,
+      "lng": 98.91513,
+      "address": "Ruamjit Road, Krabi Town"
     },
     {
       "pricePerNight": 43,
