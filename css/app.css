@@ -1267,3 +1267,6 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 
 /* Compared stay card highlighted from its pin on the map */
 .cmp-card.hover-hl { box-shadow: 0 0 0 3px var(--accent); }
+
+/* A stay placed only by its area: dashed, faded pin */
+.epin.hotel.approx { opacity: .7; box-shadow: none; outline: 2px dashed #7b4dff; outline-offset: 0; }

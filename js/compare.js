@@ -9,7 +9,7 @@ export const HOTEL_COLOR = '#7b4dff';
 const NUM = ['pricePerNight', 'totalPrice', 'rating', 'reviews', 'sizeSqm', 'bedrooms', 'beds', 'bathrooms', 'maxGuests', 'lat', 'lng', 'distanceKm'];
 const STR = ['name', 'group', 'badge', 'address', 'area', 'currency', 'checkIn', 'checkOut', 'cancellation', 'description', 'notes', 'source', 'bathroomsText', 'bedsText'];
 const URLS = ['url', 'image'];
-const BOOL = ['breakfast', 'favorite'];
+const BOOL = ['breakfast', 'favorite', 'approxLocation'];
 const ARR = ['amenities', 'pros', 'cons'];
 const ALIASES = {
   title: 'name', hotel: 'name', price: 'pricePerNight', pricePerNightTotal: 'totalPrice', nightlyPrice: 'pricePerNight',

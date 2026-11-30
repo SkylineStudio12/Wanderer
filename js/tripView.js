@@ -202,6 +202,8 @@ Fields:
 Rules: leave out fields you don't know, never invent anything; texts in English.`;
 }
 
+const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
   catch {
@@ -529,7 +531,7 @@ export class TripView {
       this.locateCompared(g);
       const near = this.compare.near;
       const stays = (t.compare || []).filter((x) => hasLL(x) && (!g || x.group === g) && this.compare.isNear(x)).map((x) => ({
-        id: x.id, name: x.name, lat: x.lat, lng: x.lng, label: x.name, compare: true, favorite: x.favorite,
+        id: x.id, name: x.name, lat: x.lat, lng: x.lng, label: x.name, compare: true, favorite: x.favorite, approx: x.approxLocation,
         sub: x.pricePerNight != null ? `${fmtMoney(x.pricePerNight, x.currency || t.currency)}/night` : '',
       }));
       spec = { key: `compare:${g}:${near?.name || ''}:${stays.map((x) => x.id)}`, stays, areas: near ? [{ ...near, color: '#2f66f2' }] : [] };
@@ -574,20 +576,30 @@ export class TripView {
       for (const x of todo) {
         this.geoTried.add(x.id);
         // The group usually names the place ("Krabi 5-12 Dec" → "Krabi").
-        const where = x.area || (x.group || '').replace(/\s*\d.*$/, '').trim();
-        const queries = [...new Set([
-          [x.name, where].filter(Boolean).join(', '),
-          x.address,
-          x.name,
-          where && x.area ? `${x.area}, ${(x.group || '').replace(/\s*\d.*$/, '').trim()}` : null,
-        ].filter(Boolean))];
-        let hit = null;
+        const town = (x.group || '').replace(/\s*\d.*$/, '').trim();
+        const where = x.area || town;
+        // The hotel itself: by name in its area, by address, by name alone.
+        const queries = [...new Set([[x.name, where].filter(Boolean).join(', '), x.address, x.name].filter(Boolean))];
+        let hit = null, approx = false;
         for (const q of queries) {
           hit = (await geocode(q, box, { bounded: !!box }).catch(() => [])).find(inRegion);
           await new Promise((r) => setTimeout(r, 1100));
           if (hit) break;
         }
-        if (hit) this.store.mutate((t) => { const y = t.compare.find((z) => z.id === x.id); if (y) { y.lat = +hit.lat.toFixed(5); y.lng = +hit.lng.toFixed(5); } }, { soft: true });
+        // Not on the map: the middle of your own places in that area (an area's official centre
+        // can be in the sea, as Ao Nang's is), else the area from the map. Marked approximate.
+        if (!hit && where) {
+          approx = true;
+          const word = foldText(where.split(',')[0]);
+          const mine = [...this.trip.places, ...this.trip.days.flatMap((d) => d.items)]
+            .filter((p) => hasLL(p) && word && foldText(`${p.address || ''} ${p.name}`).includes(word));
+          if (mine.length) hit = { lat: mine.reduce((s, p) => s + p.lat, 0) / mine.length, lng: mine.reduce((s, p) => s + p.lng, 0) / mine.length };
+          else {
+            hit = (await geocode(where, box, { bounded: !!box }).catch(() => [])).find(inRegion);
+            await new Promise((r) => setTimeout(r, 1100));
+          }
+        }
+        if (hit) this.store.mutate((t) => { const y = t.compare.find((z) => z.id === x.id); if (y) { y.lat = +hit.lat.toFixed(5); y.lng = +hit.lng.toFixed(5); if (approx) y.approxLocation = true; else delete y.approxLocation; } }, { soft: true });
       }
     } finally {
       this.locating = false;

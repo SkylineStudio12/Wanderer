@@ -178,12 +178,12 @@ export class TripMap {
       const m = L.marker([h.lat, h.lng], {
         icon: L.divIcon({
           className: 'epin-wrap',
-          html: `<div class="epin hotel${h.compare ? ' cmp' : ''}"><span>${h.compare ? (h.favorite ? '★' : '🏨') : '🏨'}</span></div><div class="epin-label">${esc(h.label)}${h.sub ? `<small>${esc(h.sub)}</small>` : ''}</div>`,
+          html: `<div class="epin hotel${h.compare ? ' cmp' : ''}${h.approx ? ' approx' : ''}"><span>${h.compare ? (h.favorite ? '★' : '🏨') : '🏨'}</span></div><div class="epin-label">${esc(h.label)}${h.sub ? `<small>${esc(h.sub)}</small>` : ''}</div>`,
           iconSize: [36, 36], iconAnchor: [18, 18], popupAnchor: [0, -18],
         }),
         title: h.name,
       });
-      m.bindPopup(`<strong>${esc(h.name)}</strong>${h.sub ? `<br><span class="muted">${esc(h.sub)}</span>` : ''}`);
+      m.bindPopup(`<strong>${esc(h.name)}</strong>${h.sub ? `<br><span class="muted">${esc(h.sub)}</span>` : ''}${h.approx ? '<br><span class="muted">📍 Approximate location (area), not the exact spot</span>' : ''}`);
       if (this.onMarkerClick && h.id) m.on('click', () => this.onMarkerClick(h.id));
       if (h.compare && h.id) { m.on('mouseover', () => this.onMarkerHover?.(h.id, true)); m.on('mouseout', () => this.onMarkerHover?.(h.id, false)); }
       add(h.id, m);

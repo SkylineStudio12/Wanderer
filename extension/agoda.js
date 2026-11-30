@@ -36,7 +36,9 @@
       const name = text($(card, '[data-selenium="hotel-name"]'));
       if (!name) return null;
       const link = $(card, 'a[data-selenium="hotel-name"]') || $(card, '[data-selenium="hotel-name"]')?.closest('a') || $(card, 'a[href*="/hotel/"], a[href*=".html"]');
-      const img = [...card.querySelectorAll('img[data-selenium="hotel-picture-image"], img')].find((i) => /^https?:|^\/\//.test(i.getAttribute('src') || ''));
+      // The hotel's photo, not a promotion badge or an icon (those are small SVGs from /images/icons/).
+      const isPhoto = (i) => /^https?:|^\/\//.test(i.getAttribute('src') || '') && !/\.svg(\?|$)|\/images\/(icons|promotions)\//i.test(i.src) && !(i.naturalWidth && i.naturalWidth < 80);
+      const img = [...card.querySelectorAll('img[data-selenium="hotel-picture-image"]')].find(isPhoto) || [...card.querySelectorAll('img')].find(isPhoto);
       const cur = text($(card, '[data-selenium="hotel-currency"]'));
       const price = parsePrice(`${cur} ${text($(card, '[data-selenium="display-price"]'))}`);
       const all = text(card);
