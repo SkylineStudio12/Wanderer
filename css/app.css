@@ -859,6 +859,8 @@ input.top-title:focus { outline: none; background: var(--panel); box-shadow: ins
   .mobile-toggle { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
   .mobile-toggle { transition: transform .25s ease, opacity .2s ease; }
   .fab-hidden .mobile-toggle { transform: translate(-50%, 24px); opacity: 0; pointer-events: none; }
+  .rail { transition: transform .25s ease, opacity .2s ease; }
+  .fab-hidden .rail { transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; }
   .mapwrap .leaflet-bottom { bottom: calc(70px + env(safe-area-inset-bottom)); }
   .content { padding-bottom: 150px; }
   .content-wrap { padding-bottom: env(safe-area-inset-bottom); }
