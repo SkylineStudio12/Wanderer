@@ -115,7 +115,9 @@ export function placeSearch({ placeholder = 'Add a place', onPick, getViewbox })
         class: `search-row${i === sel ? ' sel' : ''}`,
         onmousedown: (e) => e.preventDefault(),
         onclick: () => pick(i),
-      }, h('div', { class: 'search-name' }, r.name, r.kind && h('span', { class: 'search-kind' }, r.kind)), h('div', { class: 'search-addr' }, r.address))),
+      }, r.manual
+        ? [h('div', { class: 'search-name' }, `Add “${r.name}” manually`), h('div', { class: 'search-addr' }, 'Not in the list? Add it and type its address; the map finds it from there.')]
+        : [h('div', { class: 'search-name' }, r.name, r.kind && h('span', { class: 'search-kind' }, r.kind)), h('div', { class: 'search-addr' }, r.address)])),
     );
     list.hidden = !rs.length && !msg;
   };
@@ -135,11 +137,12 @@ export function placeSearch({ placeholder = 'Add a place', onPick, getViewbox })
     if (/maps\.app\.goo\.gl|goo\.gl\/maps/.test(q)) {
       return show([], 'Short Google links cannot be read. Open the link and copy the full address (with @lat,lng) or the coordinates.');
     }
-    show([], 'Searching…');
+    const manual = { name: q, manual: true };
+    show([manual], 'Searching…');
     try {
       const rs = await geocode(q, getViewbox?.());
-      if (my === seq) show(rs, rs.length ? null : 'No results. Try another name or paste coordinates.');
-    } catch (e) { if (my === seq) show([], e.message); }
+      if (my === seq) show([...rs, manual], rs.length ? null : 'No results. You can add it manually, or try another name or paste coordinates.');
+    } catch (e) { if (my === seq) show([manual], e.message); }
   }, 450);
 
   input.addEventListener('input', run);
@@ -200,4 +203,25 @@ export function modeTabs(panels, onChange) {
   }
   set(panels[0].key);
   return { el: h('div', null, bar, panels.map((p) => p.el)), set };
+}
+
+// Find coordinates for a typed address. Tries the whole address, then drops the most specific
+// parts one by one (house number, street…), also without non-Latin script. `approx` says
+// whether only a broader area was found.
+export async function locateAddress(address, viewbox) {
+  const clean = String(address || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return null;
+  const parts = clean.split(',').map((x) => x.trim()).filter(Boolean);
+  const latin = (x) => x.replace(/[^\p{Script=Latin}\p{N}\s,.'-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const tries = [];
+  const push = (q, approx) => { if (q && !tries.some((t) => t.q === q)) tries.push({ q, approx }); };
+  push(clean, false);
+  push(latin(clean), false);
+  for (let i = 1; i < parts.length; i++) { push(parts.slice(i).join(', '), true); push(latin(parts.slice(i).join(', ')), true); }
+  for (const { q, approx } of tries.slice(0, 6)) {
+    const r = (await geocode(q, viewbox).catch(() => []))[0];
+    if (r) return { lat: r.lat, lng: r.lng, approx, matched: q };
+    await new Promise((res) => setTimeout(res, 1100)); // OpenStreetMap search: max 1 request per second
+  }
+  return null;
 }

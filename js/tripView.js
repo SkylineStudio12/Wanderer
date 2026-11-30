@@ -6,7 +6,7 @@ import {
 import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
-import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, extractJson, modeTabs } from './ui.js';
+import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
 import { CompareView, parsePayload } from './compare.js';
 import { flightCard, loadAirports, airportsReady, airport, airportsList, route as flightRoute } from './flights.js';
 
@@ -926,12 +926,33 @@ export class TripView {
   }
 
   addPlace(key, p) {
+    if (p.manual) {
+      // Not found by the search: add it without a location and open it, so the address can be typed.
+      const it = { id: uid(), type: 'place', name: p.name, address: '' };
+      it.kind = guessKind(it);
+      this.open.add(it.id);
+      this.store.mutate((t) => listById(t, key).push(it));
+      this.content.querySelector(`.item[data-id="${CSS.escape(it.id)}"] .addr-input`)?.focus();
+      toast('Added. Type its address and the map will find it.');
+      return;
+    }
     const it = { id: uid(), type: 'place', name: p.name, lat: p.lat, lng: p.lng, address: p.address || '' };
     it.kind = guessKind(it, p.kind || '');
     if (p.gmapsUrl) it.gmapsUrl = p.gmapsUrl;
     this.store.mutate((t) => listById(t, key).push(it));
     this.map.reveal(it.id);
     toast(`“${it.name}” added.`);
+  }
+
+  // Move a place's pin to the address typed for it.
+  async placeFromAddress(id, address) {
+    if (!address?.trim()) return;
+    toast('Looking up the address…', 8000);
+    const r = await locateAddress(address, this.map.boundsBox());
+    if (!r) { toast('Address not found on the map. Try a simpler form (area, city) or paste coordinates in the search.', 6000); return; }
+    this.store.mutate((t) => { const f = findItem(t, id); if (f) { f.item.lat = +r.lat.toFixed(5); f.item.lng = +r.lng.toFixed(5); } });
+    this.map.reveal(id);
+    toast(r.approx ? `Exact address not found; placed at “${r.matched}”. Add more detail to the address for a more precise spot.` : 'Placed on the map from the address.', 6000);
   }
 
   addNote(key) {
@@ -1081,10 +1102,15 @@ export class TripView {
           cost),
         h('div', { class: 'row2' }, category, f('Link', inp('url', 'url', { placeholder: 'https://' })))],
       f('Notes', h('textarea', { rows: 2, value: it.notes || '', placeholder: lodging ? 'Room, access code, host contact…' : 'Opening hours, tickets, tips…', oninput: (e) => { autosize(e.target); this.edit(it.id, { notes: e.target.value }, 'notes'); } })),
-      f('Address', h('textarea', { rows: 2, value: it.address || '', oninput: (e) => { autosize(e.target); this.edit(it.id, { address: e.target.value }, 'address'); } })),
+      f('Address', h('textarea', {
+        class: 'addr-input', rows: 2, value: it.address || '', placeholder: 'Street, area, city',
+        oninput: (e) => { autosize(e.target); this.edit(it.id, { address: e.target.value }, 'address'); },
+        onchange: (e) => this.placeFromAddress(it.id, e.target.value), // when you leave the field
+      })),
       h('div', { class: 'editor-foot' },
         h('div', { class: 'gap' },
           h('a', { href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 14), 'Google Maps'),
+          it.address && h('button', { type: 'button', class: 'link-btn', onclick: () => this.placeFromAddress(it.id, this.trip && findItem(this.trip, it.id)?.item.address) }, icon('crosshair', 14), 'Find address on map'),
           !lodging && it.url && h('a', { href: it.url, target: '_blank', rel: 'noopener' }, icon('link', 14), 'Link')),
         h('button', { class: 'btn small primary', onclick: () => { this.open.delete(it.id); this.renderContent(); } }, 'Done')));
   }
