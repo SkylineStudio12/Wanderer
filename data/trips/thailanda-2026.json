@@ -2911,7 +2911,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/the-seens-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://cdn6.agoda.net/images/LOY-5758/default/VIP.svg",
-      "id": "h_klact0i"
+      "id": "h_klact0i",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 434,
@@ -2928,7 +2930,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/the-gene/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/15894915/0/4b57af5efffa33056135a2510bfe15a7.jpeg?ce=3",
-      "id": "h_d4jemiy"
+      "id": "h_d4jemiy",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 462,
