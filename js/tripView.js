@@ -224,6 +224,14 @@ export class TripView {
         h('button', { class: 'icon-btn', title: 'More', onclick: (e) => this.tripMenu(e.currentTarget) }, icon('more'))));
 
     this.content = h('main', { class: 'content', tabindex: '-1' });
+    // Phones: the floating Map button hides while scrolling down and comes back when scrolling up.
+    let lastY = 0;
+    this.content.addEventListener('scroll', () => {
+      const y = this.content.scrollTop, dy = y - lastY;
+      if (Math.abs(dy) < 6) return;
+      this.layout?.classList.toggle('fab-hidden', dy > 0 && y > 60);
+      lastY = y;
+    }, { passive: true });
     this.banner = h('div', { class: 'banner', hidden: true });
     const mapEl = h('div', { class: 'map' });
     this.mapAllBtn = h('button', { class: 'map-chip', hidden: true, onclick: () => this.setMapFocus(null) }, icon('layers', 16), 'All days');
@@ -353,6 +361,7 @@ export class TripView {
   }
 
   toggleMobileMap() {
+    this.layout.classList.remove('fab-hidden');
     const on = this.layout.classList.toggle('show-map');
     const btn = this.layout.querySelector('.mobile-toggle');
     btn.replaceChildren(icon(on ? 'list' : 'map', 18), h('span', null, on ? 'List' : 'Map'));
@@ -752,6 +761,7 @@ export class TripView {
   setTab(key, { scroll = true } = {}) {
     if (this.tab === key) return;
     this.tab = key;
+    this.layout?.classList.remove('fab-hidden');
     this.renderContent();
     if (scroll) this.content.scrollTop = 0;
   }
