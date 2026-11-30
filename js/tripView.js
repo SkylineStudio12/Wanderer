@@ -1341,10 +1341,9 @@ export class TripView {
       // Not found by the search: add it without a location and open it, so the address can be typed.
       const it = { id: uid(), type: 'place', name: p.name, address: '' };
       it.kind = guessKind(it);
-      this.open.add(it.id);
       this.store.mutate((t) => listById(t, key).push(it));
-      this.content.querySelector(`.item[data-id="${CSS.escape(it.id)}"] .addr-input`)?.focus();
-      toast('Added. Type its address and the map will find it.');
+      this.editPlace(it.id, { focus: 'address' });
+      toast('Added. Type its address and the map will find it when you save.');
       return;
     }
     const it = { id: uid(), type: 'place', name: p.name, lat: p.lat, lng: p.lng, address: p.address || '' };
@@ -1450,10 +1449,11 @@ export class TripView {
     }, h('span', null, num ?? (key === 'places' ? KINDS[kindOf(it)].emoji : hasLL(it) ? '' : '?'))),
     h('div', { class: 'card-body' },
       h('div', { class: 'card-head', onclick: toggle }, titleEl,
-        meta.length > 0 && h('div', { class: 'card-meta' }, meta.join(' · ')),
-        !isOpen && it.notes && h('div', { class: 'card-notes' }, it.notes)),
-      isOpen && this.renderEditor(it, titleEl)),
-    h('button', { class: 'icon-btn card-more', title: 'Options', onclick: (e) => this.itemMenu(e.currentTarget, it, key) }, icon('more'))));
+        meta.length > 0 && h('div', { class: 'card-meta' }, meta.join(' · '))),
+      isOpen && this.placeDetails(it)),
+    h('div', { class: 'card-side' },
+      chevBtn(isOpen, toggle),
+      h('button', { class: 'icon-btn card-more', title: 'Options', onclick: (e) => this.itemMenu(e.currentTarget, it, key) }, icon('more')))));
     return wrap;
   }
 
@@ -1475,62 +1475,106 @@ export class TripView {
       h('a', { href: directionsUrl(a, b, mode), target: '_blank', rel: 'noopener' }, 'Directions'));
   }
 
-  renderEditor(it, titleEl) {
-    const f = (label, el, cls = '') => h('label', { class: `field ${cls}` }, h('span', null, label), el);
-    const inp = (key, type = 'text', extra = {}) => h('input', {
-      type, value: it[key] ?? '', ...extra,
-      oninput: (e) => {
-        const v = type === 'number' ? (e.target.value === '' ? null : +e.target.value) : e.target.value;
-        if (key === 'name') titleEl.textContent = v || 'No name';
-        this.edit(it.id, { [key]: v }, key);
-      },
+  // Expanded place card: what the card face doesn't show, as a list, and an Edit button (modal).
+  placeDetails(it) {
+    const rows = [];
+    const row = (label, ...value) => { if (value[0] == null || value[0] === '') return; rows.push(h('div', { class: 'rd-label' }, label), h('div', { class: 'rd-value' }, ...value)); };
+    const K = KINDS[kindOf(it)];
+    row('Type', `${K.emoji} ${K.label}`);
+    row('Cost category', CATEGORIES[it.category]);
+    row('Address', it.address);
+    if (it.url && it.category !== 'lodging') { let host = it.url; try { host = new URL(it.url).hostname.replace(/^www\./, ''); } catch { /* keep */ } row('Link', h('a', { href: it.url, target: '_blank', rel: 'noopener' }, host, icon('external', 13))); }
+    row('Notes', it.notes);
+    row('Map', h('a', { href: placeUrl(it), target: '_blank', rel: 'noopener' }, 'Open in Google Maps', icon('external', 13)));
+    return h('div', { class: 'res-details place-details', onclick: (e) => e.stopPropagation() },
+      h('div', { class: 'rd-grid' }, rows),
+      h('button', { class: 'icon-btn rd-edit', type: 'button', title: 'Edit place', 'aria-label': 'Edit place', onclick: () => this.editPlace(it.id) }, icon('edit', 18)));
+  }
+
+  // Edit a place in a modal; nothing changes until "Save changes". A changed address moves the pin.
+  editPlace(id, { focus = null } = {}) {
+    const found = findItem(this.trip, id);
+    if (!found) return;
+    const it = found.item;
+    const fields = {};
+    const summaries = [];
+    const refresh = () => { for (const fn of summaries) fn(); stay.hidden = fields.category.value !== 'lodging'; visit.hidden = !stay.hidden; };
+    const f = (label, el) => h('label', { class: 'field' }, h('span', null, label), el);
+    const inp = (key, attrs = {}) => (fields[key] = h('input', { autocomplete: 'off', value: it[key] ?? '', oninput: refresh, ...attrs }));
+    const sel = (key, opts) => (fields[key] = h('select', { onchange: refresh }, opts));
+    const area = (key, ph) => (fields[key] = h('textarea', { rows: 3, placeholder: ph, value: it[key] || '', oninput: refresh }));
+    const row = (n, ...kids) => h('div', { class: `row${n}` }, ...kids);
+    const sec = (title, ...kids) => h('section', { class: 'rf-sec' }, title && h('h3', null, title), ...kids);
+    const more = (title, summary, ...kids) => {
+      const sum = h('span', { class: 'rf-sum' });
+      summaries.push(() => { sum.textContent = summary(); });
+      return h('details', { class: 'rf-more' },
+        h('summary', null, h('span', { class: 'rf-more-title' }, title), sum, h('span', { class: 'rf-chev' }, icon('right', 18))),
+        h('div', { class: 'rf-more-body' }, ...kids));
+    };
+    const val = (k) => fields[k].value.trim();
+    const cost = () => f(`Cost (${this.cur})`, h('input', { type: 'number', min: 0, step: 'any', value: it.cost ?? '', oninput: (e) => { costs.forEach((c) => { if (c !== e.target) c.value = e.target.value; }); } }));
+    const costA = cost(), costB = cost();
+    const costs = [costA.querySelector('input'), costB.querySelector('input')];
+    const kindSel = sel('kind', Object.entries(KINDS).map(([k, x]) => h('option', { value: k, selected: kindOf(it) === k }, `${x.emoji} ${x.label}`)));
+    const catSel = sel('category', [h('option', { value: '' }, '—'), ...Object.entries(CATEGORIES).map(([k, x]) => h('option', { value: k, selected: it.category === k }, x))]);
+    const visit = sec('Visit', row(3, f('Time', inp('time', { type: 'time' })), f('Duration (min)', inp('duration', { type: 'number', min: 0, step: 15 })), costA));
+    const stay = sec('Stay',
+      row(2, f('Check-in', inp('checkIn', { type: 'date' })), f('Check-out', inp('checkOut', { type: 'date' }))),
+      row(2, f('Platform', inp('platform', { list: 'pl-edit', placeholder: 'Booking.com, Agoda…' })), costB),
+      h('datalist', { id: 'pl-edit' }, PLATFORMS.map((x) => h('option', { value: x }))));
+    const addr = area('address', 'Street, area, city');
+    const err = h('p', { class: 'hint err-text' });
+    const body = h('div', { class: 'form rform' },
+      sec(null, row(2, f('Name', inp('name')), f('Place type', kindSel))),
+      visit, stay,
+      sec('Location', f('Address', addr), h('small', { class: 'hint' }, 'When the address changes, the pin moves to it on save.')),
+      h('div', { class: 'rf-rows' },
+        more('Notes', () => val('notes').split('\n')[0], f('Notes', area('notes', 'Opening hours, tickets, tips…'))),
+        more('Category and link', () => [CATEGORIES[val('category')], val('url') && 'Link added'].filter(Boolean).join(' · '),
+          row(2, f('Cost category', catSel), f('Link', inp('url', { type: 'url', placeholder: 'https://' }))))),
+      err);
+    refresh();
+    const okDate = (d) => !d || (/^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1950-01-01' && d <= '2150-12-31');
+    openDialog({
+      title: 'Edit place',
+      wide: true,
+      body,
+      actions: [
+        { label: 'Delete', danger: true, left: true, onClick: () => { if (!confirm('Delete this place?')) return false; this.removeItem(id); return true; } },
+        { label: 'Cancel' },
+        { label: 'Save changes', primary: true, onClick: () => {
+          const lodging = val('category') === 'lodging';
+          if (lodging && (!okDate(val('checkIn')) || !okDate(val('checkOut')))) { err.textContent = 'Check the dates: use the full year.'; return false; }
+          if (lodging && val('checkIn') && val('checkOut') && val('checkOut') < val('checkIn')) { err.textContent = 'Check-out is before check-in.'; return false; }
+          const num = (v) => (v === '' ? null : Number(v));
+          const costV = (lodging ? costs[1] : costs[0]).value.trim();
+          if (costV !== '' && !Number.isFinite(Number(costV))) { err.textContent = 'The cost must be a number.'; return false; }
+          const patch = {
+            name: val('name') || 'No name', kind: val('kind'), category: val('category'),
+            time: lodging ? '' : val('time'), duration: lodging ? null : num(val('duration')), cost: num(costV),
+            checkIn: lodging ? val('checkIn') : '', checkOut: lodging ? val('checkOut') : '', platform: lodging ? val('platform') : '',
+            url: val('url'), notes: val('notes'), address: val('address'),
+          };
+          const newAddress = patch.address && patch.address !== (it.address || '');
+          this.store.mutate((t) => {
+            const x = findItem(t, id)?.item;
+            if (!x) return;
+            for (const [k, v] of Object.entries(patch)) { if (v === '' || v == null) delete x[k]; else x[k] = v; }
+          });
+          if (newAddress) this.placeFromAddress(id, patch.address);
+          return true;
+        } },
+      ],
     });
-    const lodging = it.category === 'lodging';
-    // Date fields: keep only complete, plausible dates (typing the year fires partial values).
-    const dateInp = (key) => h('input', {
-      type: 'date', value: it[key] || '',
-      onchange: (e) => {
-        const v = e.target.value;
-        if (v && !(/^\d{4}-\d{2}-\d{2}$/.test(v) && v >= '1950-01-01' && v <= '2150-12-31')) return;
-        this.edit(it.id, { [key]: v || null }, key);
-      },
-    });
-    const category = f('Cost category', h('select', { onchange: (e) => this.edit(it.id, { category: e.target.value }, 'category', false) },
-      h('option', { value: '' }, '—'),
-      Object.entries(CATEGORIES).map(([k, v]) => h('option', { value: k, selected: it.category === k }, v))));
-    const cost = f(`Cost (${this.cur})`, inp('cost', 'number', { min: 0, step: 'any' }));
-    const kind = f('Place type', h('select', { onchange: (e) => this.edit(it.id, { kind: e.target.value }, 'kind', false) },
-      Object.entries(KINDS).map(([k, v]) => h('option', { value: k, selected: kindOf(it) === k }, `${v.emoji} ${v.label}`))));
-    const platforms = h('datalist', { id: `pl-${it.id}` }, PLATFORMS.map((p) => h('option', { value: p })));
-    return h('div', { class: 'editor', onclick: (e) => e.stopPropagation() },
-      h('div', { class: 'row2 name-row' }, f('Name', inp('name')), kind),
-      lodging
-        ? [h('div', { class: 'row2' }, f('Check-in', dateInp('checkIn')), f('Check-out', dateInp('checkOut'))),
-          h('div', { class: 'row2' }, f('Platform', inp('platform', 'text', { list: `pl-${it.id}`, placeholder: 'Booking, Agoda…' })), cost), category, platforms]
-        : [h('div', { class: 'row3' },
-          f('Time', inp('time', 'time')),
-          f('Duration (min)', inp('duration', 'number', { min: 0, step: 15 })),
-          cost),
-        h('div', { class: 'row2' }, category, f('Link', inp('url', 'url', { placeholder: 'https://' })))],
-      f('Notes', h('textarea', { rows: 2, value: it.notes || '', placeholder: lodging ? 'Room, access code, host contact…' : 'Opening hours, tickets, tips…', oninput: (e) => { autosize(e.target); this.edit(it.id, { notes: e.target.value }, 'notes'); } })),
-      f('Address', h('textarea', {
-        class: 'addr-input', rows: 2, value: it.address || '', placeholder: 'Street, area, city',
-        oninput: (e) => { autosize(e.target); this.edit(it.id, { address: e.target.value }, 'address'); },
-        onchange: (e) => this.placeFromAddress(it.id, e.target.value), // when you leave the field
-      })),
-      h('div', { class: 'editor-foot' },
-        h('div', { class: 'gap' },
-          h('a', { href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 14), 'Google Maps'),
-          it.address && h('button', { type: 'button', class: 'link-btn', onclick: () => this.placeFromAddress(it.id, this.trip && findItem(this.trip, it.id)?.item.address) }, icon('crosshair', 14), 'Find address on map'),
-          !lodging && it.url && h('a', { href: it.url, target: '_blank', rel: 'noopener' }, icon('link', 14), 'Link')),
-        h('button', { class: 'btn small primary', onclick: () => { this.open.delete(it.id); this.renderContent(); } }, 'Done')));
+    setTimeout(() => (focus === 'address' ? addr : fields.name).focus(), 50);
   }
 
   itemMenu(anchor, it, key) {
     const t = this.trip;
     const move = (to) => this.store.mutate((tr) => { const f = findItem(tr, it.id); const [x] = f.list.splice(f.index, 1); listById(tr, to).push(x); });
     openMenu(anchor, [
-      { label: this.open.has(it.id) ? 'Close editor' : 'Edit', icon: 'edit', onClick: () => { this.open.has(it.id) ? this.open.delete(it.id) : this.open.add(it.id); this.renderContent(); } },
+      { label: 'Edit', icon: 'edit', onClick: () => this.editPlace(it.id) },
       hasLL(it) && { label: 'Show on map', icon: 'crosshair', onClick: () => this.map.reveal(it.id) },
       { label: 'Open in Google Maps', icon: 'external', onClick: () => window.open(placeUrl(it), '_blank', 'noopener') },
       { label: 'Duplicate', icon: 'copy', onClick: () => this.store.mutate((tr) => { const f = findItem(tr, it.id); f.list.splice(f.index + 1, 0, { ...structuredClone(f.item), id: uid() }); }) },

@@ -219,7 +219,9 @@ h2.big { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; }
 .card-title { font-weight: 500; font-size: 16.5px; overflow-wrap: anywhere; }
 .card-meta { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
 .card-notes { color: var(--muted); font-size: 14px; margin-top: 4px; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.card-more { opacity: .6; margin-top: -4px; }
+.card-side { display: flex; align-items: center; gap: 2px; margin-top: -4px; flex: none; }
+.card-side .res-chev { width: 30px; height: 30px; }
+.card-more { opacity: .6; }
 .card:hover .card-more { opacity: 1; }
 .item.flash .card { animation: flash 1.4s ease; }
 @keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--c, var(--accent)); } 100% { box-shadow: 0 0 0 0 transparent; } }
@@ -977,3 +979,6 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
 .rf-more-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 16px; }
 .rform .err-text:empty { display: none; }
 .rform .err-text { margin: 12px 0 0; }
+
+/* Expanded place card */
+.card .place-details { margin-top: 12px; padding-top: 12px; }
