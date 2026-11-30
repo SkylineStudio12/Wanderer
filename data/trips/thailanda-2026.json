@@ -58,7 +58,7 @@
       "start": "2026-11-07T11:30",
       "end": "2026-11-07T12:45",
       "confirmation": "IJSFWP",
-      "cost": null,
+      "cost": 2450,
       "url": "",
       "notes": "Thai Lion Air, Boeing 737-900, terminal 2. 2 pasageri, locurile 11A și 11B. Fără bagaj de cală. Ore locale.",
       "flightNumber": "SL 510",
@@ -69,7 +69,8 @@
       "aircraftCode": "B739",
       "seat": "11A, 11B",
       "durationMin": 75,
-      "cabin": "Economy"
+      "cabin": "Economy",
+      "priceNote": "2 persoane"
     },
     {
       "id": "r_quarter_ari",
