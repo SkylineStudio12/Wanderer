@@ -512,7 +512,7 @@ h2.big { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; }
 .cmp-empty p { margin: 0 0 8px; color: var(--text); }
 .cmp-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .cmp-steps .link-btn { display: inline-flex; }
-.cmp-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px 8px; -webkit-overflow-scrolling: touch; }
+.cmp-scroll { overflow-x: auto; margin: 0 -4px 0 0; padding: 0 4px 8px 0; -webkit-overflow-scrolling: touch; }
 .cmp { border-collapse: separate; border-spacing: 0; width: max-content; }
 .cmp th, .cmp td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; font-weight: 400; }
 .cmp tbody tr > * { border-top: 1px solid var(--border); }
