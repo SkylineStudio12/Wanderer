@@ -61,6 +61,16 @@ for (const f of files) {
     if (r.type && !RES.includes(r.type)) e(`reservations #${i + 1}: type invalid "${r.type}"`);
     if (r.cost != null && typeof r.cost !== 'number') e(`reservations #${i + 1}: cost trebuie număr`);
   });
+  (t.compare || []).forEach((x, i) => {
+    const w = `compare #${i + 1}`;
+    if (!x.id) e(`${w}: lipsește "id"`); else if (ids.has(x.id)) e(`id duplicat "${x.id}"`); else ids.add(x.id);
+    if (!x.name) e(`${w}: lipsește "name"`);
+    for (const k of ['pricePerNight', 'totalPrice', 'rating', 'reviews', 'sizeSqm', 'bedrooms', 'beds', 'bathrooms', 'maxGuests', 'lat', 'lng']) {
+      if (x[k] != null && typeof x[k] !== 'number') e(`${w}: "${k}" trebuie să fie număr`);
+    }
+    for (const k of ['url', 'image']) if (x[k] && !/^https?:\/\//.test(x[k])) e(`${w}: "${k}" trebuie să înceapă cu http(s)://`);
+    for (const k of ['checkIn', 'checkOut']) if (x[k] && !DATE.test(x[k])) e(`${w}: "${k}" trebuie YYYY-MM-DD`);
+  });
   trips.push({ id: t.id, title: t.title, startDate: t.startDate, endDate: t.endDate });
 }
 

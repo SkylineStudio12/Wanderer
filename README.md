@@ -11,6 +11,7 @@ Planificator personal de călătorii: itinerar pe zile, hartă cu traseu, timpi 
 - Optimizarea ordinii locurilor dintr-o zi și deschiderea traseului zilei în Google Maps
 - Căutare de locuri după nume, coordonate sau link lung Google Maps
 - Rezervări (zboruri, cazări, mașini etc.) și buget pe categorii și pe zile
+- Comparare de cazări una lângă alta (preț, notă, suprafață, paturi, facilități, pro și contra). Le poate adăuga orice conversație cu Claude: aplicația îi dă instrucțiunile, iar tu lipești răspunsul sau deschizi linkul de import, fără commit-uri manuale
 - Anulează / Refă, salvare automată, export JSON și KML (Google My Maps), import JSON
 - Funcționează pe mobil (comutare Listă / Hartă)
 

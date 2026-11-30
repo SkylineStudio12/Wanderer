@@ -49,6 +49,21 @@ Item (`days[].items[]` and `places[]`):
 
 All fields except `id`, `type` and `name` (or `text` for notes) are optional. When you change the date range, add or remove `days` entries to match. The app moves items from out-of-range days to `places`.
 
+### Accommodation comparison (`compare`)
+
+The optional top-level `compare` array feeds the "Compară cazări" section. Each entry describes one hotel or apartment; only `id` and `name` are required:
+
+```jsonc
+{ "id": "h_x", "name": "Tamarind Village", "group": "Chiang Mai 5-12 dec", "badge": "Recomandat",
+  "url": "https://...", "image": "https://.../photo.jpg", "address": "", "area": "Old City", "lat": 18.79, "lng": 98.99,
+  "pricePerNight": 4200, "currency": "THB", "totalPrice": 29400, "checkIn": "2026-12-05", "checkOut": "2026-12-12",
+  "rating": 9.2, "reviews": 2100, "sizeSqm": 36, "bedrooms": 1, "beds": 1, "bathrooms": 1, "maxGuests": 2,
+  "breakfast": true, "cancellation": "", "amenities": [], "pros": [], "cons": [], "description": "", "notes": "",
+  "source": "Booking.com, 30 nov 2026", "favorite": true }
+```
+
+Claudes without repo access don't edit this file. They reply with a JSON payload `{ "trip", "group", "hotels": [...], "remove": [names or ids] }`, and the user pastes it into the app ("Importă de la Claude") or opens `<app>/#/import/<encodeURIComponent(JSON)>`. Hotels are matched by `id` or by name, ignoring case and accents, and only the fields sent are updated. The app shows a preview and then saves to GitHub itself. "Copiază instrucțiunile pentru Claude" in the app generates the full prompt (`claudePrompt` in `js/compare.js`).
+
 ## Code map
 
 - `index.html`: shell. Leaflet 1.9.4 and SortableJS 1.15.2 load from cdnjs.
@@ -59,6 +74,7 @@ All fields except `id`, `type` and `name` (or `text` for notes) are optional. Wh
 - `js/map.js`: Leaflet map (OSM tiles, Esri street and satellite).
 - `js/routing.js`: travel times via routing.openstreetmap.de (OSRM), with caching and estimated fallbacks; route optimizer.
 - `js/ui.js`: menus, dialogs, place search (Nominatim, coordinates, Google Maps links).
+- `js/compare.js`: accommodation comparison (data cleanup, import parsing and preview, the prompt for other Claudes, the comparison table).
 - `css/app.css`: all styles. Light and dark themes come from CSS variables.
 
 No dependencies to install. To try it locally: `python3 -m http.server` in the repo root, then open http://localhost:8000.

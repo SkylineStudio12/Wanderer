@@ -3,6 +3,7 @@ import { Store, blankTrip, normalizeTrip } from './store.js';
 import * as sync from './sync.js';
 import { TripView } from './tripView.js';
 import { openDialog } from './ui.js';
+import { parsePayload } from './compare.js';
 
 const app = document.getElementById('app');
 const INDEX = 'data/trips/index.json';
@@ -187,6 +188,7 @@ async function openTrip(id) {
   ctrl.setStatus(dirty ? (sync.hasRemote() ? 'dirty' : 'local') : 'saved');
   ctrl.view.render();
   if (dirty && sync.hasRemote() && sync.getSettings().autosave) ctrl.scheduleSave();
+  ctrl.view.checkPendingImport();
 }
 
 // Pick up edits made elsewhere (e.g. by Claude committing to the repo).
@@ -338,7 +340,23 @@ function newTripDialog() {
 }
 
 // ---------------- Router ----------------
+// #/import/<payload>: hotels sent by another Claude as a link.
+async function handleImportLink(raw) {
+  let payload;
+  try { payload = parsePayload(raw); } catch (e) { toast(e.message, 6000); location.replace('#/'); return; }
+  let id = payload.trip;
+  if (!id) {
+    try { const r = await sync.read(INDEX); const trips = r ? JSON.parse(r.text).trips || [] : []; if (trips.length === 1) id = trips[0].id; } catch { /* ignore */ }
+  }
+  if (!id) { toast('Linkul nu spune pentru ce călătorie e. Deschide călătoria și folosește „Importă de la Claude”.', 6000); location.replace('#/'); return; }
+  try { sessionStorage.setItem('hoinar:pendingImport', raw); } catch { /* ignore */ }
+  if (ctrl.id === id && ctrl.view) { location.replace(`#/trip/${id}`); ctrl.view.checkPendingImport(); return; }
+  location.replace(`#/trip/${id}`);
+}
+
 function route() {
+  const imp = location.hash.match(/^#\/import\/(.+)$/s);
+  if (imp) { handleImportLink(imp[1]); return; }
   const m = location.hash.match(/^#\/trip\/([\w-]+)/);
   if (m) openTrip(m[1]);
   else showHome();

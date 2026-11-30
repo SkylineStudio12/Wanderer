@@ -32,6 +32,7 @@ export function normalizeTrip(t) {
   t.notes ??= '';
   t.reservations ||= [];
   t.places ||= [];
+  t.compare ||= [];
   t.days ||= [];
   const byDate = new Map(t.days.map((d) => [d.date, d]));
   const days = dateRange(t.startDate, t.endDate).map((date) => {
@@ -52,6 +53,8 @@ export function normalizeTrip(t) {
   t.places.forEach(fix);
   t.days.forEach((d) => d.items.forEach(fix));
   t.reservations.forEach((r) => { r.id ||= uid('r'); r.type ||= 'other'; });
+  t.compare = t.compare.filter((x) => x && x.name);
+  t.compare.forEach((x) => { x.id ||= uid('h'); });
   return t;
 }
 

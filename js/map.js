@@ -1,5 +1,6 @@
 /* global L */
 import { DAY_COLORS, IDEA_COLOR } from './store.js';
+import { HOTEL_COLOR } from './compare.js';
 import { hasLL, fmtShort } from './utils.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53,6 +54,10 @@ export class TripMap {
       key: 'places', color: IDEA_COLOR, label: 'Locuri de vizitat', idea: true,
       pts: trip.places.filter(hasLL).map((it) => ({ id: it.id, name: it.name, lat: it.lat, lng: it.lng, n: '' })),
     });
+    groups.push({
+      key: 'compare', color: HOTEL_COLOR, label: 'Cazare de comparat', idea: true,
+      pts: (trip.compare || []).filter(hasLL).map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, n: x.favorite ? '★' : 'H', big: true })),
+    });
     return groups;
   }
 
@@ -72,7 +77,7 @@ export class TripMap {
       }
       for (const p of g.pts) {
         const m = L.marker([p.lat, p.lng], {
-          icon: pinIcon(g.color, p.n, g.idea),
+          icon: pinIcon(g.color, p.n, g.idea && !p.big),
           opacity: dim ? 0.35 : 1,
           zIndexOffset: dim ? -500 : 0,
           title: p.name,

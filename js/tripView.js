@@ -7,6 +7,7 @@ import { DAY_COLORS, IDEA_COLOR, CATEGORIES, RES_TYPES, findItem, listById, norm
 import { TripMap } from './map.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode } from './ui.js';
+import { CompareView, parsePayload } from './compare.js';
 
 const STATUS = {
   saved: { label: 'Salvat', cls: 'ok' },
@@ -25,6 +26,7 @@ export class TripView {
     this.open = new Set();
     this.collapsed = new Set();
     this.sidebarHidden = localStorage.getItem('hoinar:sidebar') === 'hidden';
+    this.compare = new CompareView(this);
     this.build();
   }
 
@@ -121,6 +123,19 @@ export class TripView {
     try { localStorage.setItem('hoinar:sidebar', hide ? 'hidden' : 'shown'); } catch { /* ignore */ }
   }
 
+  toggleMapPane() {
+    this.layout.classList.toggle('no-map');
+    setTimeout(() => this.map.map.invalidateSize(), 50);
+  }
+
+  // An import waiting from a #/import/... link (see app.js).
+  checkPendingImport() {
+    let raw = null;
+    try { raw = sessionStorage.getItem('hoinar:pendingImport'); sessionStorage.removeItem('hoinar:pendingImport'); } catch { /* ignore */ }
+    if (!raw) return;
+    try { this.compare.preview(parsePayload(raw)); } catch (e) { toast(e.message, 5000); }
+  }
+
   toggleMobileMap() {
     const on = this.layout.classList.toggle('show-map');
     const btn = this.layout.querySelector('.mobile-toggle');
@@ -142,6 +157,17 @@ export class TripView {
   }
 
   revealItem(id) {
+    if (id.startsWith('h_') || (this.trip.compare || []).some((x) => x.id === id)) {
+      const hotel = this.trip.compare.find((x) => x.id === id);
+      if (hotel?.group && this.compare.group && this.compare.group !== hotel.group) { this.compare.group = null; this.renderContent(); }
+      if (this.collapsed.has('sec-compare')) { this.collapsed.delete('sec-compare'); this.renderContent(); }
+      const col = this.content.querySelector(`[data-hotel="${CSS.escape(id)}"]`);
+      if (this.layout.classList.contains('show-map')) this.toggleMobileMap();
+      col?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      col?.querySelector('.cmp-card')?.classList.add('flash-card');
+      setTimeout(() => col?.querySelector('.cmp-card')?.classList.remove('flash-card'), 1500);
+      return;
+    }
     const f = findItem(this.trip, id);
     if (f?.day && this.collapsed.has(f.day.date)) { this.collapsed.delete(f.day.date); this.renderContent(); }
     const el = this.content.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
@@ -176,6 +202,7 @@ export class TripView {
             (d.subtitle || names.length) ? h('span', { class: 'side-day-sub' }, d.subtitle || names.join(' • ')) : null);
           })),
         h('div', { class: 'side-group' },
+          h('button', { class: 'side-head', onclick: () => this.scrollTo('sec-compare') }, icon('bed', 18), `Compară cazări${t.compare?.length ? ` (${t.compare.length})` : ''}`),
           h('button', { class: 'side-head', onclick: () => this.scrollTo('sec-budget') }, icon('wallet', 18), 'Buget'))),
       h('div', { class: 'side-foot' },
         h('button', { class: 'side-link', onclick: () => this.ctrl.openSettings() }, icon('settings', 16), 'Setări'),
@@ -191,6 +218,7 @@ export class TripView {
       this.renderHero(),
       this.renderOverview(),
       this.renderItinerary(),
+      this.compare.render(),
       this.renderBudget(),
       h('div', { class: 'content-end' }),
     );
@@ -643,6 +671,7 @@ export class TripView {
   tripMenu(anchor) {
     openMenu(anchor, [
       { label: 'Reîncarcă de pe GitHub', icon: 'refresh', onClick: () => this.ctrl.reloadRemote() },
+      { label: 'Importă cazări de la Claude', icon: 'bed', onClick: () => this.compare.openImport() },
       { label: 'Exportă JSON', icon: 'download', onClick: () => this.ctrl.exportJSON() },
       { label: 'Importă JSON (înlocuiește)', icon: 'upload', onClick: () => this.ctrl.importJSON() },
       { label: 'Exportă locurile pentru Google My Maps (KML)', icon: 'map', onClick: () => this.ctrl.exportKML() },
