@@ -96,7 +96,7 @@ The same `#/import/` link also takes bookings: a JSON list of reservations that 
 - `js/ui.js`: menus, dialogs, place search (Nominatim, coordinates, Google Maps links).
 - `js/flights.js`: flight cards, airports (`data/airports.json`), airline logos and aircraft illustrations (`assets/`, from the Airlog flight log).
 - `js/areas.js`: groups "To visit" places into areas (within ~10 km of a centre) and counts places near a stay; used by the Areas view and the "Near you" row in Compare stays.
-- `js/gmaps.js`: Google Maps saved lists (Takeout CSV: Title, Note, URL…) for To visit → Add → "Google Maps list"; the CSV has no coordinates, so places are looked up by name (kept only when the name matches) and the rest are fixed with "Copy prompt to fix locations".
+- `js/gmaps.js`: Google Maps saved lists (Takeout CSV: Title, Note, URL…) for To visit → Add → "Google Maps list". The CSV has no coordinates column, but each link holds Google's place id (`1s0x…:0x…`), whose first half is the S2 cell of the place: `coordsFromPlaceKey` turns it into exact lat/lng. Use it whenever you have a Google Maps place link.
 - `js/compare.js`: accommodation comparison (data cleanup, import parsing and preview, the prompt for other Claudes, the comparison table).
 - `css/app.css`: all styles. Light and dark themes come from CSS variables.
 - `extension/`: Chrome extension (load unpacked) that sends the hotels of a Booking.com or Agoda results page to Compare stays through `#/import/` (see `extension/README.md`).
