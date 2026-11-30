@@ -8,6 +8,42 @@ const isPhone = () => matchMedia('(max-width: 640px)').matches;
 document.addEventListener('pointerdown', (e) => { if (openMenuEl && !openMenuEl.contains(e.target)) closeMenu(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
+// Swipe down to close a bottom sheet (phones only). The drag starts anywhere on the sheet,
+// except in text fields, and only while `scroller` is at its top (so scrolling the content
+// still works). A long drag, or a quick flick, closes it; a short one snaps back.
+function sheetSwipe(sheet, scroller, onClose) {
+  let y0 = null, x0 = 0, t0 = 0, dy = 0, dragging = false, startedAtTop = false;
+  sheet.addEventListener('touchstart', (e) => {
+    if (!isPhone() || e.touches.length !== 1) { y0 = null; return; }
+    if (e.target.closest('input, textarea, select, [contenteditable], .leaflet-container')) { y0 = null; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; dragging = false;
+    startedAtTop = !scroller || !scroller.contains(e.target) || scroller.scrollTop <= 0;
+  }, { passive: true });
+  sheet.addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    const ddy = e.touches[0].clientY - y0, ddx = e.touches[0].clientX - x0;
+    if (!dragging) {
+      if (!startedAtTop || ddy <= 6 || Math.abs(ddx) > ddy) { if (Math.abs(ddy) > 6 || Math.abs(ddx) > 6) y0 = null; return; }
+      dragging = true;
+      sheet.style.transition = 'none';
+    }
+    e.preventDefault(); // the sheet moves instead of the content scrolling
+    dy = Math.max(0, ddy);
+    sheet.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  const end = () => {
+    if (y0 == null) return;
+    y0 = null;
+    if (!dragging) return;
+    dragging = false;
+    const fast = dy > 30 && dy / Math.max(1, Date.now() - t0) > 0.6;
+    sheet.style.transition = 'transform .2s ease';
+    if (dy > 110 || fast) { sheet.style.transform = 'translateY(100%)'; setTimeout(onClose, 180); } else sheet.style.transform = '';
+  };
+  sheet.addEventListener('touchend', end);
+  sheet.addEventListener('touchcancel', end);
+}
+
 // items: [{label, icon, onClick, danger, header, disabled}] or null for a divider
 export function openMenu(anchor, items) {
   closeMenu();
@@ -27,14 +63,7 @@ export function openMenu(anchor, items) {
     el.classList.add('sheet');
     menuBackdrop = h('div', { class: 'menu-backdrop' });
     document.body.append(menuBackdrop, el);
-    let y0 = null, dy = 0;
-    el.addEventListener('touchstart', (e) => { if (el.scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; el.style.transition = 'none'; }, { passive: true });
-    el.addEventListener('touchmove', (e) => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); el.style.transform = `translateY(${dy}px)`; }, { passive: true });
-    el.addEventListener('touchend', () => {
-      if (y0 == null) return;
-      y0 = null; el.style.transition = 'transform .2s ease';
-      if (dy > 80) closeMenu(); else el.style.transform = '';
-    });
+    sheetSwipe(el, el, closeMenu);
     openMenuEl = el;
     return;
   }
@@ -74,17 +103,8 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
     }, a.label))),
   );
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  // Bottom sheet on phones: drag the top of the sheet down to close it.
-  const head = dlg.querySelector('.dialog-head');
-  let y0 = null, dy = 0;
-  head.addEventListener('touchstart', (e) => { if (!matchMedia('(max-width: 640px)').matches) return; y0 = e.touches[0].clientY; dy = 0; dlg.style.transition = 'none'; }, { passive: true });
-  head.addEventListener('touchmove', (e) => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); dlg.style.transform = `translateY(${dy}px)`; }, { passive: true });
-  head.addEventListener('touchend', () => {
-    if (y0 == null) return;
-    y0 = null;
-    dlg.style.transition = 'transform .2s ease';
-    if (dy > 90) { dlg.style.transform = 'translateY(100%)'; setTimeout(close, 180); } else dlg.style.transform = '';
-  });
+  // Bottom sheet on phones: swipe down to close.
+  sheetSwipe(dlg, dlg.querySelector('.dialog-body'), close);
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
   document.body.append(dlg);
   dlg.showModal();
