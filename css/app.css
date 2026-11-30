@@ -907,3 +907,16 @@ input.top-title { flex: 1 1 auto; text-align: left; font-size: 17px; margin-left
   input.top-title { font-size: 15px; }
   .topbar .status { display: none; }
 }
+
+/* Map resize handle on the map's left edge */
+.map-resizer {
+  position: absolute; left: -5px; top: 0; bottom: 0; width: 10px; z-index: 900; cursor: col-resize; touch-action: none;
+}
+.map-resizer::after {
+  content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .15s;
+}
+.map-resizer:hover::after, .map-resizer:focus-visible::after, .resizing .map-resizer::after { background: var(--link); }
+.map-resizer:focus-visible { outline: none; }
+.resizing, .resizing * { cursor: col-resize !important; user-select: none !important; }
+.resizing .map { pointer-events: none; }
+@media (max-width: 900px) { .map-resizer { display: none; } }

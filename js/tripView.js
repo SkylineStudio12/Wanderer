@@ -149,12 +149,17 @@ export class TripView {
       h('div', { class: 'map-top' },
         this.mapAllBtn,
         h('button', { class: 'map-chip', title: 'Fit all', onclick: () => this.map.fit() }, icon('expand', 16))),
-      h('div', { class: 'map-hint' }, 'Right-click (or long-press) the map to add a place'));
+      h('div', { class: 'map-hint' }, 'Right-click (or long-press) the map to add a place'),
+      (this.mapResizer = h('div', {
+        class: 'map-resizer', role: 'separator', 'aria-orientation': 'vertical', 'aria-label': 'Resize the map', tabindex: '0',
+        title: 'Drag to resize the map (double-click to reset)',
+      })));
     this.layout = h('div', { class: 'trip-layout' },
       top,
       h('div', { class: 'body' }, (this.rail = h('nav', { class: 'rail', 'aria-label': 'Trip sections' })), h('div', { class: 'content-wrap' }, this.banner, this.content), this.mapWrap),
       h('button', { class: 'mobile-toggle', onclick: () => this.toggleMobileMap() }, icon('map', 18), h('span', null, 'Map')));
     this.root.replaceChildren(this.layout);
+    this.initMapResizer();
 
     this.map = new TripMap(mapEl, {
       onMarkerClick: (id) => this.revealItem(id),
@@ -202,6 +207,52 @@ export class TripView {
     } else {
       this.banner.hidden = true;
     }
+  }
+
+  // Drag the map's left edge to resize it, between 1/3 and 2/3 of the area under the top bar.
+  // The width is remembered on this device; double-click the edge to go back to the default.
+  initMapResizer() {
+    const MIN = 1 / 3, MAX = 2 / 3;
+    const body = this.layout.querySelector('.body');
+    const apply = (frac, save) => {
+      if (frac == null) { this.layout.style.removeProperty('--map-w'); }
+      else {
+        frac = Math.min(MAX, Math.max(MIN, frac));
+        this.layout.style.setProperty('--map-w', `${(frac * 100).toFixed(2)}%`);
+        this.mapResizer.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
+      }
+      if (save) { try { frac == null ? localStorage.removeItem('wanderer:mapWidth') : localStorage.setItem('wanderer:mapWidth', String(frac)); } catch { /* ignore */ } }
+    };
+    let saved = null;
+    try { saved = parseFloat(localStorage.getItem('wanderer:mapWidth')); } catch { /* ignore */ }
+    if (Number.isFinite(saved)) apply(saved, false);
+    this.mapResizer.setAttribute('aria-valuemin', '33');
+    this.mapResizer.setAttribute('aria-valuemax', '67');
+
+    const fracAt = (x) => { const r = body.getBoundingClientRect(); return (r.right - x) / r.width; };
+    this.mapResizer.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      this.mapResizer.setPointerCapture(e.pointerId);
+      this.layout.classList.add('resizing');
+      const move = (ev) => apply(fracAt(ev.clientX), false);
+      const up = (ev) => {
+        this.mapResizer.removeEventListener('pointermove', move);
+        this.mapResizer.removeEventListener('pointerup', up);
+        this.layout.classList.remove('resizing');
+        apply(fracAt(ev.clientX), true);
+        this.map.map.invalidateSize();
+      };
+      this.mapResizer.addEventListener('pointermove', move);
+      this.mapResizer.addEventListener('pointerup', up);
+    });
+    this.mapResizer.addEventListener('dblclick', () => { apply(null, true); setTimeout(() => this.map.map.invalidateSize(), 50); });
+    this.mapResizer.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const cur = this.mapWrap.getBoundingClientRect().width / body.getBoundingClientRect().width;
+      apply(cur + (e.key === 'ArrowLeft' ? 0.02 : -0.02), true);
+    });
   }
 
   toggleMapPane() {
