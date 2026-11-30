@@ -57,6 +57,17 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
     }, a.label))),
   );
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  // Bottom sheet on phones: drag the top of the sheet down to close it.
+  const head = dlg.querySelector('.dialog-head');
+  let y0 = null, dy = 0;
+  head.addEventListener('touchstart', (e) => { if (!matchMedia('(max-width: 640px)').matches) return; y0 = e.touches[0].clientY; dy = 0; dlg.style.transition = 'none'; }, { passive: true });
+  head.addEventListener('touchmove', (e) => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); dlg.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  head.addEventListener('touchend', () => {
+    if (y0 == null) return;
+    y0 = null;
+    dlg.style.transition = 'transform .2s ease';
+    if (dy > 90) { dlg.style.transform = 'translateY(100%)'; setTimeout(close, 180); } else dlg.style.transform = '';
+  });
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
   document.body.append(dlg);
   dlg.showModal();
