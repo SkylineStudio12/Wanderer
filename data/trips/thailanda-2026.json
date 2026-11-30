@@ -3169,27 +3169,6 @@
       "lng": 98.96236
     },
     {
-      "pricePerNight": 132,
-      "totalPrice": 1846,
-      "rating": 8.6,
-      "reviews": 7370,
-      "name": "Ava Sea Krabi Resort",
-      "group": "Krabi 5 Dec–19 Dec",
-      "area": "Ao Nang, Krabi",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "cancellation": "Free cancellation",
-      "description": "9.4 km to center 462 m from Ao Nang Beach • 1.3 km from Noppharathara Beach",
-      "source": "Agoda, 30 Nov 2026",
-      "url": "https://www.agoda.com/ava-sea-resort/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
-      "id": "h_78azby7",
-      "lat": 8.0368,
-      "lng": 98.8226,
-      "address": "834 Ao Nang, Mueang Krabi District, Krabi 81000",
-      "approxLocation": true
-    },
-    {
       "rating": 8.7,
       "reviews": 5878,
       "name": "Krabi SeaBass Hotel",
