@@ -773,7 +773,7 @@ export class TripView {
       { key: 'res', label: 'Bookings', icon: 'ticket' },
       { key: 'places', label: 'To visit', icon: 'pin' },
       { key: 'itinerary', label: 'Itinerary', icon: 'calendar' },
-      { key: 'compare', label: 'Compare stays', icon: 'bed' },
+      { key: 'compare', label: 'Compare stays', short: 'Stays', icon: 'bed' },
       { key: 'budget', label: 'Budget', icon: 'wallet' },
     ];
   }
@@ -790,11 +790,39 @@ export class TripView {
   scrollToTabs() { this.content.scrollTop = 0; }
 
   // The trip's menu: a vertical rail of icons on the left; the name appears on hover.
+  // Section menu. Desktop: a vertical icon rail with labels on hover. Phones: a floating bar where
+  // the current section shows its label; sections that don't fit move into the ☰ menu at the end.
   renderTabs() {
-    this.rail.replaceChildren(...this.tabs().map((tb) => h('button', {
+    const tabs = this.tabs();
+    const btns = tabs.map((tb) => h('button', {
       class: `rail-btn${this.tab === tb.key ? ' on' : ''}`, 'aria-label': tb.label, 'aria-current': this.tab === tb.key ? 'page' : null,
-      onclick: () => this.setTab(tb.key),
-    }, icon(tb.icon, 22), h('span', { class: 'rail-tip', role: 'tooltip' }, tb.label))));
+      'data-key': tb.key, onclick: () => this.setTab(tb.key),
+    }, icon(tb.icon, 22), h('span', { class: 'rail-label' }, tb.short || tb.label), h('span', { class: 'rail-tip', role: 'tooltip' }, tb.label)));
+    const more = h('button', {
+      class: 'rail-btn rail-more', 'aria-label': 'More sections', hidden: true,
+      onclick: (e) => openMenu(e.currentTarget, tabs.filter((tb) => btns.find((b) => b.dataset.key === tb.key).hidden)
+        .map((tb) => ({ label: tb.label, icon: tb.icon, onClick: () => this.setTab(tb.key) }))),
+    }, icon('menu', 22));
+    this.rail.replaceChildren(...btns, more);
+    this.fitRail();
+    requestAnimationFrame(() => this.fitRail()); // once the bar is laid out
+    if (!this._railResize) { this._railResize = () => this.fitRail(); window.addEventListener('resize', this._railResize); }
+  }
+
+  fitRail() {
+    const btns = [...this.rail.querySelectorAll('.rail-btn:not(.rail-more)')];
+    const more = this.rail.querySelector('.rail-more');
+    btns.forEach((b) => { b.hidden = false; });
+    more.hidden = true;
+    if (getComputedStyle(this.rail).flexDirection !== 'row') return; // desktop rail: everything fits
+    const fits = () => this.rail.scrollWidth <= this.rail.clientWidth + 1;
+    if (fits()) return;
+    more.hidden = false;
+    // Hide sections from the end (never the current one) until the bar fits.
+    for (const b of [...btns].reverse()) {
+      if (fits()) break;
+      if (!b.classList.contains('on')) b.hidden = true;
+    }
   }
 
   editNotes() {

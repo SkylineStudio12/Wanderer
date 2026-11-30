@@ -36,6 +36,7 @@ const ICONS = {
   up: '<path d="m6 15 6-6 6 6"/>',
   left2: '<path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>',
   right2: '<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
   walk: '<circle cx="13" cy="4" r="2"/><path d="m8 21 3-7 3 3v4"/><path d="m6 12 3-4 4 1 2 3 3 1"/><path d="m11 14 1-5"/>',
   car: '<path d="M4 16V12l2-5h12l2 5v4z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/><path d="M4 12h16"/>',
