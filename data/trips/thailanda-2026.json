@@ -9,6 +9,39 @@
   "notes": "Locuri vizitate, importate din jurnalul de progres. Călătorie 2 nov 2026 - 30 apr 2027. Bangkok (3-7 nov) → Chiang Mai (7-21 nov) → Chiang Rai (21-28 nov) → San Sai (28 nov - 5 dec) → în continuare de planificat.\nUnele locuri au poziție aproximativă pe hartă (scrie în notițele lor); le poți corecta din aplicație căutând locul exact.",
   "reservations": [
     {
+      "id": "r_tk1040",
+      "type": "flight",
+      "title": "TK 1040 București (OTP) → Istanbul (IST)",
+      "start": "2026-11-02T15:35",
+      "end": "2026-11-02T18:05",
+      "confirmation": "RXP3EU",
+      "cost": null,
+      "url": "",
+      "notes": "Turkish Airlines, Airbus A330, economy. 2 pasageri, locurile 11A și 11B. Zborul 1 din 2 spre Bangkok. Ore locale."
+    },
+    {
+      "id": "r_tk64",
+      "type": "flight",
+      "title": "TK 64 Istanbul (IST) → Bangkok (BKK)",
+      "start": "2026-11-02T19:55",
+      "end": "2026-11-03T08:50",
+      "confirmation": "RXP3EU",
+      "cost": null,
+      "url": "",
+      "notes": "Turkish Airlines, Boeing 787-9, economy, 8 h 55 min. 2 pasageri, locurile 16A și 16B. Sosește a doua zi. Ore locale."
+    },
+    {
+      "id": "r_sl510",
+      "type": "flight",
+      "title": "SL 510 Bangkok Don Mueang (DMK) → Chiang Mai (CNX)",
+      "start": "2026-11-07T11:30",
+      "end": "2026-11-07T12:45",
+      "confirmation": "IJSFWP",
+      "cost": null,
+      "url": "",
+      "notes": "Thai Lion Air, Boeing 737-900, terminal 2. 2 pasageri, locurile 11A și 11B. Fără bagaj de cală. Ore locale."
+    },
+    {
       "id": "r_quarter_ari",
       "type": "hotel",
       "title": "The Quarter Ari by UHG (Bangkok)",
@@ -124,13 +157,24 @@
   "days": [
     {
       "date": "2026-11-02",
-      "subtitle": "Începutul călătoriei",
+      "subtitle": "Zbor București → Istanbul → Bangkok",
       "items": []
     },
     {
       "date": "2026-11-03",
       "subtitle": "Sosire în Bangkok, Ari",
       "items": [
+        {
+          "id": "p_bkk_arr",
+          "type": "place",
+          "name": "Suvarnabhumi Airport (BKK)",
+          "lat": 13.69,
+          "lng": 100.7501,
+          "address": "Bang Phli, Samut Prakan",
+          "category": "transport",
+          "time": "08:50",
+          "notes": "Sosire cu TK 64 din Istanbul."
+        },
         {
           "id": "p_the_quarter_ari_by_uhg",
           "type": "place",
@@ -246,10 +290,10 @@
           "id": "p_lao_lao",
           "type": "place",
           "name": "Lao Lao",
-          "lat": 13.7797,
-          "lng": 100.5446,
-          "address": "Ari, Bangkok",
-          "notes": "Ari; poziție aproximativă (Ari)",
+          "lat": 13.78173,
+          "lng": 100.54378,
+          "address": "Lay Lao, 65-67 Soi Ari, Phaya Thai, Bangkok",
+          "notes": "Ari; localul Lay Lao (presupun că e același)",
           "category": "food"
         }
       ]
@@ -294,10 +338,9 @@
           "id": "p_roti_sai_mai_abeedeen",
           "type": "place",
           "name": "Roti Sai Mai Abeedeen",
-          "lat": 14.356,
-          "lng": 100.575,
-          "address": "centrul Ayutthaya, Ayutthaya",
-          "notes": "poziție aproximativă (centrul Ayutthaya)",
+          "lat": 14.3447,
+          "lng": 100.55985,
+          "address": "32/1 Mu 4, U Thong Rd, Pratu Chai, Ayutthaya (vizavi de spitalul Phra Nakhon Si Ayutthaya)",
           "cost": 60,
           "category": "food"
         }
@@ -307,6 +350,29 @@
       "date": "2026-11-07",
       "subtitle": "Mutare la Chiang Mai",
       "items": [
+        {
+          "id": "p_dmk",
+          "type": "place",
+          "name": "Don Mueang Airport (DMK)",
+          "lat": 13.9126,
+          "lng": 100.6068,
+          "address": "Don Mueang, Bangkok",
+          "category": "transport",
+          "time": "11:30",
+          "notes": "Plecare cu Thai Lion Air SL 510."
+        },
+        {
+          "id": "p_cnx",
+          "type": "place",
+          "name": "Chiang Mai International Airport (CNX)",
+          "lat": 18.7668,
+          "lng": 98.9626,
+          "address": "Suthep, Chiang Mai",
+          "category": "transport",
+          "time": "12:45",
+          "travelMode": "flight",
+          "notes": "Sosire."
+        },
         {
           "id": "p_khum_phaya_resort_spa",
           "type": "place",
@@ -343,9 +409,9 @@
           "id": "p_wua_lai_walking_street",
           "type": "place",
           "name": "Wua Lai Walking Street",
-          "lat": 18.7801,
-          "lng": 98.9858,
-          "address": "Wua Lai Walking Street, Chiang Mai",
+          "lat": 18.78091,
+          "lng": 98.98789,
+          "address": "Wua Lai Rd, Hai Ya, Chiang Mai",
           "notes": "Piața de sâmbătă seara; și pe 14 nov",
           "cost": 360,
           "category": "activities"
@@ -401,10 +467,10 @@
           "id": "p_khoei_chiang_mai",
           "type": "place",
           "name": "Khoei Chiang Mai",
-          "lat": 18.801,
-          "lng": 98.979,
-          "address": "Santitham, Chiang Mai",
-          "notes": "Santitham; bucătărie nordică; poziție aproximativă (Santitham)",
+          "lat": 18.80048,
+          "lng": 98.97829,
+          "address": "Santitham Rd, Si Phum, Chiang Mai",
+          "notes": "Santitham; bucătărie nordică",
           "cost": 470,
           "category": "food"
         },
@@ -503,10 +569,10 @@
           "id": "p_kanomjeen_sanpakoi",
           "type": "place",
           "name": "Kanomjeen Sanpakoi",
-          "lat": 18.788,
-          "lng": 99.006,
-          "address": "San Pa Koi / Wat Ket, Chiang Mai",
-          "notes": "Wat Ket; Michelin; poziție aproximativă (San Pa Koi / Wat Ket)",
+          "lat": 18.78566,
+          "lng": 99.00864,
+          "address": "Tha Sathoi Rd, Wat Ket, Chiang Mai",
+          "notes": "Wat Ket; Michelin",
           "cost": 140,
           "category": "food"
         }
@@ -549,9 +615,9 @@
           "id": "p_one_nimman_weekend_market",
           "type": "place",
           "name": "One Nimman weekend market",
-          "lat": 18.8001,
-          "lng": 98.9679,
-          "address": "One Nimman weekend market, Chiang Mai",
+          "lat": 18.80013,
+          "lng": 98.96807,
+          "address": "One Nimman, Suthep, Chiang Mai",
           "cost": 70,
           "category": "food"
         },
@@ -559,10 +625,10 @@
           "id": "p_fumo_1",
           "type": "place",
           "name": "FUMO+1",
-          "lat": 18.8001,
-          "lng": 98.9679,
-          "address": "One Nimman, Chiang Mai",
-          "notes": "One Nimman; poziție aproximativă (One Nimman)",
+          "lat": 18.80013,
+          "lng": 98.96807,
+          "address": "One Nimman, Suthep, Chiang Mai",
+          "notes": "One Nimman",
           "cost": 159,
           "category": "food"
         },
@@ -581,9 +647,9 @@
           "id": "p_wua_lai_walking_street_2",
           "type": "place",
           "name": "Wua Lai Walking Street",
-          "lat": 18.7801,
-          "lng": 98.9858,
-          "address": "Wua Lai Walking Street, Chiang Mai",
+          "lat": 18.78091,
+          "lng": 98.98789,
+          "address": "Wua Lai Rd, Hai Ya, Chiang Mai",
           "notes": "A doua vizită",
           "category": "activities"
         }
@@ -597,9 +663,9 @@
           "id": "p_wat_phra_that_doi_suthep",
           "type": "place",
           "name": "Wat Phra That Doi Suthep",
-          "lat": 18.8048,
+          "lat": 18.80484,
           "lng": 98.9216,
-          "address": "Wat Phra That Doi Suthep, Chiang Mai",
+          "address": "Doi Suthep, Chiang Mai",
           "category": "activities"
         },
         {
@@ -616,10 +682,10 @@
           "id": "p_dinky_s_bbq",
           "type": "place",
           "name": "Dinky's BBQ",
-          "lat": 18.7765,
-          "lng": 98.949,
-          "address": "Suthep, Chiang Mai",
-          "notes": "Suthep; scump; poziție aproximativă (Suthep)",
+          "lat": 18.77803,
+          "lng": 98.95028,
+          "address": "Soi 3 Kingphai, Suthep, Chiang Mai",
+          "notes": "Suthep; scump",
           "cost": 1289,
           "category": "food"
         },
@@ -627,10 +693,10 @@
           "id": "p_soy_pao",
           "type": "place",
           "name": "Soy-Pao",
-          "lat": 18.8001,
-          "lng": 98.9679,
-          "address": "One Nimman, Chiang Mai",
-          "notes": "One Nimman; poziție aproximativă (One Nimman)",
+          "lat": 18.80013,
+          "lng": 98.96807,
+          "address": "One Nimman, Suthep, Chiang Mai",
+          "notes": "One Nimman",
           "cost": 165,
           "category": "food"
         }
@@ -762,10 +828,10 @@
           "id": "p_waan_jai",
           "type": "place",
           "name": "Waan Jai",
-          "lat": 19.9095,
-          "lng": 99.831,
-          "address": "centrul orașului Chiang Rai, Chiang Rai",
-          "notes": "Deserturi thailandeze; poziție aproximativă (centrul orașului Chiang Rai)",
+          "lat": 19.9077,
+          "lng": 99.83,
+          "address": "422/4-5 Banphaprakan Rd, Wiang, Chiang Rai",
+          "notes": "Deserturi thailandeze; poziție aproximativă (pe Banphaprakan Rd)",
           "cost": 190,
           "category": "food"
         }
@@ -818,10 +884,10 @@
           "id": "p_monmin_farmstay",
           "type": "place",
           "name": "MonMin Farmstay",
-          "lat": 18.865,
-          "lng": 99.042,
-          "address": "San Sai, San Sai",
-          "notes": "Căsuță 28 nov-5 dec; poziție aproximativă (San Sai)",
+          "lat": 18.8957,
+          "lng": 99.0493,
+          "address": "Ban Mae Cho, Pa Phai, San Sai, Chiang Mai",
+          "notes": "Căsuță 28 nov-5 dec; poziție aproximativă (centrul comunei Pa Phai)",
           "category": "lodging"
         },
         {
