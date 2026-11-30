@@ -1081,9 +1081,11 @@
           "name": "a Place on earth",
           "lat": 40.545217,
           "lng": -74.1596782,
-          "address": "Hair On Earth, Saint Albans Place, Woods of Arden, Staten Island, Richmond County, New York, 10312, United States",
+          "address": "",
           "kind": "restaurant",
-          "time": "11:20"
+          "time": "11:20",
+          "category": "food",
+          "cost": 500
         }
       ]
     },
