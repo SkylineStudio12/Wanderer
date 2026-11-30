@@ -97,5 +97,6 @@ The same `#/import/` link also takes bookings: a JSON list of reservations that 
 - `js/flights.js`: flight cards, airports (`data/airports.json`), airline logos and aircraft illustrations (`assets/`, from the Airlog flight log).
 - `js/compare.js`: accommodation comparison (data cleanup, import parsing and preview, the prompt for other Claudes, the comparison table).
 - `css/app.css`: all styles. Light and dark themes come from CSS variables.
+- `sw.js`: service worker; loads the app's own files network-first (revalidated on every load), so updates show immediately and the last version works offline.
 
 No dependencies to install. To try it locally: `python3 -m http.server` in the repo root, then open http://localhost:8000.
