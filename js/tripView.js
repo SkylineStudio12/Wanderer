@@ -548,14 +548,17 @@ export class TripView {
     const cur = r.currency || this.cur;
     const time = (x) => (x && x.length > 10 ? x.slice(11, 16) : '');
     const t1 = time(r.start), t2 = time(r.end);
-    const times = t1 && t2 ? `${t1} → ${t2}` : t1 ? `Departs ${t1}` : t2 ? `Arrives ${t2}` : T.label;
+    // Trains, buses and ferries travel (wide side-view tile, "Departs"); activities and
+    // other bookings happen somewhere (square photo, "Starts").
+    const moving = ['train', 'bus', 'boat'].includes(r.type);
+    const times = t1 && t2 ? `${t1} → ${t2}` : t1 ? `${moving ? 'Departs' : 'Starts'} ${t1}` : t2 ? `${moving ? 'Arrives' : 'Ends'} ${t2}` : (moving ? T.label : 'All day');
     const mins = t1 && t2 ? (Date.parse(`${r.end}:00Z`) - Date.parse(`${r.start}:00Z`)) / 60000 : NaN;
     const sameDay = !r.end || r.end.slice(0, 10) === r.start?.slice(0, 10);
     const date = r.start ? fmtRange(r.start, sameDay ? null : r.end) : '';
     const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
     const ph = () => h('div', { class: 'scard-emoji', 'aria-hidden': 'true' }, T.emoji);
     const image = r.image || DEFAULT_IMAGES[r.type];
-    return h('div', { class: `scard is-vehicle is-transit${open ? ' open' : ''}`, onclick: toggle },
+    return h('div', { class: `scard${moving ? ' is-vehicle is-transit' : ''}${open ? ' open' : ''}`, onclick: toggle },
       h('div', { class: 'scard-img' },
         image ? h('img', { src: imgSrc(image), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
       h('div', { class: 'scard-main' },

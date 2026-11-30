@@ -46,9 +46,10 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
       class: `btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}`,
       onclick: async (e) => {
         if (a.onClick) {
-          e.currentTarget.disabled = true;
-          const keep = await a.onClick(dlg);
-          if (dlg.isConnected) e.currentTarget.disabled = false;
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          let keep;
+          try { keep = await a.onClick(dlg); } catch (err) { console.error(err); keep = false; } finally { if (dlg.isConnected) btn.disabled = false; }
           if (keep === false) return;
         }
         close();
