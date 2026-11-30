@@ -1091,12 +1091,14 @@ export class TripView {
             h('div', { class: 'area-name' }, a.name),
             h('div', { class: 'area-meta' }, [`${a.places.length} ${a.places.length === 1 ? 'place' : 'places'}`, a.hours > 0 && `⏱ ${hours(a.hours)} of visits`, a.places.length > 1 && `within ${Math.ceil(a.radiusKm)} km`].filter(Boolean).join(' · ')),
             h('div', { class: 'area-kinds', 'aria-hidden': 'true' }, kinds.map((k) => KINDS[k].emoji).join(' '))),
+          h('button', { type: 'button', class: 'icon-btn area-more', title: 'Area options', 'aria-label': `Options for ${a.name}`, onclick: (e) => { e.stopPropagation(); this.areaMenu(e.currentTarget, a); } }, icon('more')),
           chevBtn(isOpen, toggle)),
         isOpen && h('div', { class: 'area-body', onclick: (e) => e.stopPropagation() },
           h('ul', { class: 'area-places' }, [...a.places].sort((x, y) => (y.duration || 0) - (x.duration || 0)).map((p) => h('li', null,
             h('button', { type: 'button', class: 'link-btn area-place', onclick: () => { if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); this.map.reveal(p.id); } },
               h('span', { 'aria-hidden': 'true' }, KINDS[kindOf(p)].emoji), p.name),
-            p.duration ? h('span', { class: 'muted' }, ` ⏱ ${fmtDuration(p.duration * 60)}`) : null))),
+            p.duration ? h('span', { class: 'muted' }, ` ⏱ ${fmtDuration(p.duration * 60)}`) : null,
+            h('button', { type: 'button', class: 'icon-btn area-x', title: `Delete ${p.name}`, 'aria-label': `Delete ${p.name}`, onclick: () => this.removePlaces([p.id]) }, icon('x', 15))))),
           h('button', { type: 'button', class: 'btn small primary', onclick: () => {
             this.compare.near = { name: a.name, lat: a.lat, lng: a.lng, radiusKm: a.radiusKm, places: a.places.map((p) => ({ lat: p.lat, lng: p.lng })) };
             this.setTab('compare');
@@ -2160,6 +2162,34 @@ ${JSON.stringify(rows, null, 1)}`;
     });
     const firstFuture = [...dlg.querySelectorAll('.move-opt')].find((b) => !b.disabled && b !== dlg.querySelector('.move-opt'));
     firstFuture?.scrollIntoView({ block: 'center' });
+  }
+
+  // Delete places at once, with Undo in the toast.
+  removePlaces(ids) {
+    const set = new Set(ids);
+    ids.forEach((id) => this.open.delete(id));
+    this.store.mutate((t) => {
+      t.places = t.places.filter((x) => !set.has(x.id));
+      for (const d of t.days) d.items = d.items.filter((x) => !set.has(x.id));
+    });
+    toast(ids.length === 1 ? 'Place deleted.' : `${ids.length} places deleted.`, 6000, { label: 'Undo', onClick: () => this.store.undo() });
+  }
+
+  areaMenu(anchor, a) {
+    const showMap = () => { this.openArea(a.name); if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); };
+    openMenu(anchor, [
+      { label: 'Show on map', short: 'Map', icon: 'map', emoji: '🗺️', tile: true, onClick: showMap },
+      { label: 'Find stays here', short: 'Stays', icon: 'bed', emoji: '🏨', tile: true, onClick: () => {
+        this.compare.near = { name: a.name, lat: a.lat, lng: a.lng, radiusKm: a.radiusKm, places: a.places.map((p) => ({ lat: p.lat, lng: p.lng })) };
+        this.setTab('compare');
+      } },
+      null,
+      { label: `Delete all ${a.places.length} ${a.places.length === 1 ? 'place' : 'places'} in ${a.name}`, icon: 'trash', danger: true, onClick: () => {
+        if (!confirm(`Delete the ${a.places.length} places of “${a.name}” from To visit?`)) return;
+        this.closeAreas(false);
+        this.removePlaces(a.places.map((p) => p.id));
+      } },
+    ]);
   }
 
   removeItem(id) {

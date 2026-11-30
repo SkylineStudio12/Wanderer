@@ -1275,3 +1275,10 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 .area-circle { cursor: pointer; }
 .area-label.focus span { font-size: 13px; padding: 4px 11px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .leaflet-marker-icon.area-label { cursor: pointer; }
+
+/* Areas: options menu and one-click delete of a place */
+.area-more { flex: none; margin-top: -2px; }
+.area-places li { display: flex; align-items: center; gap: 4px; }
+.area-x { width: 26px; height: 26px; margin-left: auto; color: var(--faint); flex: none; }
+.area-x:hover { color: var(--err); }
+.area-body .area-places { align-self: stretch; }
