@@ -313,6 +313,7 @@ export class TripView {
     this.map = new TripMap(mapEl, {
       onMarkerClick: (id) => this.revealItem(id),
       onMarkerHover: (id, on) => this.hoverStay(id, on),
+      onAreaClick: (name) => this.openArea(name),
       onMapClick: (ll) => this.addFromMap(ll),
     });
   }
@@ -524,10 +525,13 @@ export class TripView {
       const hotels = (f === 'all' || f === 'hotel') ? this.bookedStays() : [];
       spec = { key: `res:${f}:${flights.map((x) => x.id)}:${hotels.map((x) => x.id)}`, flights, hotels, focusId: this.focusFlight };
     } else if (this.tab === 'places') {
-      const places = t.places.filter(hasLL).filter((x) => this.placeFilter === 'all' || kindOf(x) === this.placeFilter)
-        .map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, emoji: KINDS[kindOf(x)].emoji }));
-      const areas = this.placesView === 'areas' ? this.placeAreas().map((a, i) => ({ name: a.name, lat: a.lat, lng: a.lng, radiusKm: a.radiusKm, color: DAY_COLORS[i % DAY_COLORS.length] })) : [];
-      spec = { key: `places:${this.placeFilter}:${this.placesView}:${places.map((x) => x.id)}`, places, areas };
+      const all = this.placesView === 'areas' ? this.placeAreas() : [];
+      const open = all.find((a) => this.open.has(`area:${a.name}`));
+      // Areas view: only the open area's pins; the other areas show as circles to click.
+      const shown = this.placesView === 'areas' ? (open ? open.places : []) : t.places.filter(hasLL).filter((x) => this.placeFilter === 'all' || kindOf(x) === this.placeFilter);
+      const places = shown.map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, emoji: KINDS[kindOf(x)].emoji }));
+      const areas = all.map((a, i) => ({ name: a.name, lat: a.lat, lng: a.lng, radiusKm: a.radiusKm, color: DAY_COLORS[i % DAY_COLORS.length], focus: a === open }));
+      spec = { key: `places:${this.placeFilter}:${this.placesView}:${open?.name || ''}:${places.map((x) => x.id)}`, places, areas, focusId: open?.name };
     } else if (this.tab === 'compare') {
       const g = this.compare.group;
       this.locateCompared(g);
@@ -1045,6 +1049,19 @@ export class TripView {
       this.addRow('places'));
   }
 
+  // One area open at a time: the map zooms to it and shows only its places.
+  openArea(name) {
+    this.closeAreas(false);
+    this.open.add(`area:${name}`);
+    this.renderContent();
+    requestAnimationFrame(() => this.content.querySelector(`.area-card[data-area="${CSS.escape(name)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }
+
+  closeAreas(render = true) {
+    for (const k of [...this.open]) if (k.startsWith('area:')) this.open.delete(k);
+    if (render) this.renderContent();
+  }
+
   // "To visit" places (with the current type filter) grouped into areas, see areas.js.
   placeAreas() {
     const pts = this.trip.places.filter((x) => x.type !== 'note' && hasLL(x) && (this.placeFilter === 'all' || kindOf(x) === this.placeFilter));
@@ -1060,9 +1077,9 @@ export class TripView {
       const color = DAY_COLORS[i % DAY_COLORS.length];
       const key = `area:${a.name}`;
       const isOpen = this.open.has(key);
-      const toggle = () => { isOpen ? this.open.delete(key) : this.open.add(key); this.renderContent(); };
+      const toggle = () => (isOpen ? this.closeAreas() : this.openArea(a.name));
       const kinds = [...new Set(a.places.map((p) => kindOf(p)))].slice(0, 8);
-      return h('div', { class: `area-card${isOpen ? ' open' : ''}`, style: `--c:${color}` },
+      return h('div', { class: `area-card${isOpen ? ' open' : ''}`, style: `--c:${color}`, 'data-area': a.name },
         h('div', { class: 'area-head', onclick: toggle },
           h('span', { class: 'area-dot' }),
           h('div', { class: 'area-main' },

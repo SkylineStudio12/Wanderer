@@ -1270,3 +1270,8 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 
 /* A stay placed only by its area: dashed, faded pin */
 .epin.hotel.approx { opacity: .7; box-shadow: none; outline: 2px dashed #7b4dff; outline-offset: 0; }
+
+/* Areas on the map: circles to click, the open one on top */
+.area-circle { cursor: pointer; }
+.area-label.focus span { font-size: 13px; padding: 4px 11px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.leaflet-marker-icon.area-label { cursor: pointer; }

@@ -28,8 +28,9 @@ function emojiIcon(emoji, name) {
 }
 
 export class TripMap {
-  constructor(el, { onMarkerClick, onMapClick, onMarkerHover }) {
+  constructor(el, { onMarkerClick, onMapClick, onMarkerHover, onAreaClick }) {
     this.onMarkerHover = onMarkerHover;
+    this.onAreaClick = onAreaClick;
     this.map = L.map(el, { zoomControl: false, worldCopyJump: true }).setView([25, 10], 2);
     const bases = {
       Map: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -198,17 +199,25 @@ export class TripMap {
       add(p.id, m);
     }
 
-    // Areas of "To visit": a dashed circle per area, with its name on top
+    // Areas of "To visit": a dashed circle per area, with its name on top. Click one to open it;
+    // the open area (a.focus) gets a solid outline and the map zooms to it.
+    const anyFocus = (spec.areas || []).some((a) => a.focus);
     for (const a of spec.areas || []) {
       const dLat = a.radiusKm / 111, dLng = a.radiusKm / (111 * Math.cos((a.lat * Math.PI) / 180));
-      pts.push([a.lat - dLat, a.lng - dLng], [a.lat + dLat, a.lng + dLng]);
-      L.circle([a.lat, a.lng], {
-        radius: a.radiusKm * 1000, color: a.color, weight: 2, opacity: 0.85, fillColor: a.color, fillOpacity: 0.08, dashArray: '6 6', interactive: false,
+      const corners = [[a.lat - dLat, a.lng - dLng], [a.lat + dLat, a.lng + dLng]];
+      pts.push(...corners);
+      if (a.focus) focusPts = corners;
+      const clickable = !!(this.onAreaClick && a.name);
+      const circle = L.circle([a.lat, a.lng], {
+        radius: a.radiusKm * 1000, color: a.color, weight: a.focus ? 3 : 2, opacity: anyFocus && !a.focus ? 0.55 : 0.9,
+        fillColor: a.color, fillOpacity: a.focus ? 0.05 : anyFocus ? 0.12 : 0.08, dashArray: a.focus ? null : '6 6',
+        interactive: clickable, className: clickable ? 'area-circle' : '',
       }).addTo(g);
-      L.marker([a.lat + dLat, a.lng], {
-        icon: L.divIcon({ className: 'area-label', html: `<span style="--c:${a.color}">${esc(a.name)}</span>`, iconSize: [0, 0] }),
-        interactive: false, keyboard: false, zIndexOffset: -500,
+      const label = L.marker([a.lat + dLat, a.lng], {
+        icon: L.divIcon({ className: `area-label${a.focus ? ' focus' : ''}`, html: `<span style="--c:${a.color}">${esc(a.name)}</span>`, iconSize: [0, 0] }),
+        interactive: clickable, keyboard: false, zIndexOffset: a.focus ? 500 : -500, title: a.name,
       }).addTo(g);
+      if (clickable && !a.focus) { circle.on('click', () => this.onAreaClick(a.name)); label.on('click', () => this.onAreaClick(a.name)); }
     }
 
     // Budget: one bubble per city, sized by what was spent there
