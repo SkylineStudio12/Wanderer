@@ -366,7 +366,9 @@
       "notes": "Over 1,200 steps to the summit. Bring plenty of water.",
       "duration": 150,
       "category": "activities",
-      "kind": "temple"
+      "kind": "temple",
+      "lat": 8.12515,
+      "lng": 98.92591
     },
     {
       "id": "i_7b8rbqp",
@@ -376,7 +378,9 @@
       "notes": "Natural freshwater swimming pool. Visit early to avoid crowds.",
       "duration": 90,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.11117,
+      "lng": 99.10973
     },
     {
       "id": "i_wusaydj",
@@ -386,7 +390,9 @@
       "notes": "Brilliant blue natural pool. Swimming is prohibited.",
       "duration": 30,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 7.93232,
+      "lng": 99.32868
     },
     {
       "id": "i_w0dhw3r",
@@ -396,7 +402,9 @@
       "notes": "Natural geothermal rock pools. Combine with Emerald Pool.",
       "duration": 60,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.11117,
+      "lng": 99.10973
     },
     {
       "id": "i_p5iw0uh",
@@ -406,7 +414,9 @@
       "notes": "White sand and turquoise water. Part of the Four Islands tour.",
       "duration": 90,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 8.02472,
+      "lng": 98.8144
     },
     {
       "id": "i_3i7h2q2",
@@ -416,7 +426,9 @@
       "notes": "Distinctive chicken-shaped limestone formation and snorkeling.",
       "duration": 45,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 8.11117,
+      "lng": 99.10973
     },
     {
       "id": "i_fx6ug4z",
@@ -426,7 +438,9 @@
       "notes": "Visit at low tide to experience the connecting sandbar.",
       "duration": 45,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 7.96096,
+      "lng": 98.81003
     },
     {
       "id": "i_97l8lm6",
