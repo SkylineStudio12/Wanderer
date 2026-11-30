@@ -323,6 +323,21 @@ export class TripView {
       type: type2, value: r[key] ?? '', ...extra,
       oninput: (e) => upd({ [key]: type2 === 'number' ? (e.target.value === '' ? null : +e.target.value) : e.target.value }, key),
     });
+    // Accommodation uses whole dates; everything else (flights, trains…) a date and time.
+    // Values may be stored either way ("2026-11-28" or "2026-11-28T14:00"), so adapt them to the input.
+    const dateOnly = r.type === 'hotel';
+    const whenInp = (key) => {
+      const v = r[key] || '';
+      return h('input', {
+        type: dateOnly ? 'date' : 'datetime-local',
+        value: dateOnly ? v.slice(0, 10) : (v.length === 10 ? `${v}T00:00` : v),
+        onchange: (e) => {
+          const nv = e.target.value;
+          if (nv && !(nv.slice(0, 4) >= '1950' && nv.slice(0, 4) <= '2150')) return;
+          upd({ [key]: nv }, key);
+        },
+      });
+    };
     const f = (label, el) => h('label', { class: 'field' }, h('span', null, label), el);
     const when = [fmtDateTime(r.start), fmtDateTime(r.end)].filter(Boolean).join(' → ');
     return h('div', { class: `res${isOpen ? ' open' : ''}` },
@@ -337,7 +352,7 @@ export class TripView {
           f('Tip', h('select', { onchange: (e) => upd({ type: e.target.value }, 'type', false) },
             Object.entries(RES_TYPES).map(([k, v]) => h('option', { value: k, selected: k === r.type }, v.label)))),
           f('Titlu', inp('title', 'text', { placeholder: type.label }))),
-        h('div', { class: 'row2' }, f('Început', inp('start', 'datetime-local')), f('Sfârșit', inp('end', 'datetime-local'))),
+        h('div', { class: 'row2' }, f(dateOnly ? 'Check-in' : 'Început', whenInp('start')), f(dateOnly ? 'Check-out' : 'Sfârșit', whenInp('end'))),
         h('div', { class: 'row2' }, f('Cod confirmare', inp('confirmation')), f(`Cost (${this.cur})`, inp('cost', 'number', { min: 0, step: 'any' }))),
         f('Link', inp('url', 'url', { placeholder: 'https://' })),
         f('Notițe', h('textarea', { rows: 2, value: r.notes || '', oninput: (e) => { autosize(e.target); upd({ notes: e.target.value }, 'notes'); } })),
