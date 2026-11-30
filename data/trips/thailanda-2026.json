@@ -3209,7 +3209,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/hop-inn-krabi-building-b/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/64544541/0/ec8d0185446122b83035e9e260a7afa6.jpeg?ce=2",
-      "id": "h_7x0gxhl"
+      "id": "h_7x0gxhl",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 43,
@@ -3226,7 +3228,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/krabi-river-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/680615/0/5c1e476764f9fb361c0f2a65f0219b72.jpeg?ce=3",
-      "id": "h_v0l17i3"
+      "id": "h_v0l17i3",
+      "lat": 8.05883,
+      "lng": 98.92001
     }
   ]
 }
