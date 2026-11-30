@@ -2523,8 +2523,8 @@
   ],
   "compare": [
     {
-      "pricePerNight": 43,
-      "totalPrice": 599,
+      "pricePerNight": 29,
+      "totalPrice": 412,
       "rating": 8.6,
       "reviews": 176,
       "sizeSqm": 31,
@@ -3004,7 +3004,7 @@
       "lng": 98.91243
     },
     {
-      "pricePerNight": 18,
+      "pricePerNight": 19,
       "totalPrice": 259,
       "rating": 7.2,
       "reviews": 840,
@@ -3122,7 +3122,7 @@
       "lng": 98.91679
     },
     {
-      "pricePerNight": 16,
+      "pricePerNight": 17,
       "totalPrice": 231,
       "rating": 8.2,
       "reviews": 173,
@@ -3141,6 +3141,86 @@
       "lat": 8.06399,
       "lng": 98.91001,
       "notes": "Also on Booking.com: €18/night, €253 total (7.7/10, 464 reviews, free cancellation), Superior Double or Twin Room. https://www.booking.com/hotel/th/forumhouse.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2"
+    },
+    {
+      "pricePerNight": 42,
+      "totalPrice": 591,
+      "rating": 7.9,
+      "reviews": 4891,
+      "name": "B2 Krabi Premier Hotel",
+      "group": "Krabi 5 Dec–19 Dec",
+      "area": "Krabi Noi, Krabi",
+      "currency": "EUR",
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-19",
+      "description": "3.4 km to center 1.9 km from Tiger Cave Temple (Wat Tham Suea)",
+      "source": "Agoda, 30 Nov 2026",
+      "url": "https://www.agoda.com/nap-krabi-hotel_2/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
+      "image": "https://pix8.agoda.net/hotelImages/2175593/0/8921d0ee403300ebfee58587c52a9955.jpg?ce=4",
+      "id": "h_7wmsvp2"
+    },
+    {
+      "pricePerNight": 132,
+      "totalPrice": 1846,
+      "rating": 8.6,
+      "reviews": 7370,
+      "name": "Ava Sea Krabi Resort",
+      "group": "Krabi 5 Dec–19 Dec",
+      "area": "Ao Nang, Krabi",
+      "currency": "EUR",
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-19",
+      "cancellation": "Free cancellation",
+      "description": "9.4 km to center 462 m from Ao Nang Beach • 1.3 km from Noppharathara Beach",
+      "source": "Agoda, 30 Nov 2026",
+      "url": "https://www.agoda.com/ava-sea-resort/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
+      "image": "https://cdn6.agoda.net/images/icons/promotions/mega-sale-2026-q1-v1.svg",
+      "id": "h_78azby7"
+    },
+    {
+      "rating": 8.7,
+      "reviews": 5878,
+      "name": "Krabi SeaBass Hotel",
+      "group": "Krabi 5 Dec–19 Dec",
+      "area": "Krabi Town, Krabi",
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-19",
+      "description": "City center",
+      "source": "Agoda, 30 Nov 2026",
+      "url": "https://www.agoda.com/krabi-seabass-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
+      "image": "https://pix8.agoda.net/hotelImages/1989587/0/adc340148e3c3cea76941674c3ab361f.jpeg?ce=2",
+      "id": "h_3hlqjvp"
+    },
+    {
+      "rating": 9.1,
+      "reviews": 458,
+      "name": "HOP INN Krabi Building B",
+      "group": "Krabi 5 Dec–19 Dec",
+      "area": "Krabi Town, Krabi",
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-19",
+      "description": "99 m to center",
+      "source": "Agoda, 30 Nov 2026",
+      "url": "https://www.agoda.com/hop-inn-krabi-building-b/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
+      "image": "https://pix8.agoda.net/hotelImages/64544541/0/ec8d0185446122b83035e9e260a7afa6.jpeg?ce=2",
+      "id": "h_7x0gxhl"
+    },
+    {
+      "pricePerNight": 43,
+      "totalPrice": 601,
+      "rating": 8.5,
+      "reviews": 2098,
+      "name": "Krabi River Hotel",
+      "group": "Krabi 5 Dec–19 Dec",
+      "area": "Krabi Town, Krabi",
+      "currency": "EUR",
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-19",
+      "description": "0.1 km to center",
+      "source": "Agoda, 30 Nov 2026",
+      "url": "https://www.agoda.com/krabi-river-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
+      "image": "https://pix8.agoda.net/hotelImages/680615/0/5c1e476764f9fb361c0f2a65f0219b72.jpeg?ce=3",
+      "id": "h_v0l17i3"
     }
   ]
 }
