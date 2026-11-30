@@ -209,8 +209,14 @@ export class TripView {
 
   renderHero() {
     const t = this.trip;
-    const start = h('input', { type: 'date', value: t.startDate || '', 'aria-label': 'Data de început', onchange: (e) => this.setDates(e.target.value, t.endDate) });
-    const end = h('input', { type: 'date', value: t.endDate || '', 'aria-label': 'Data de sfârșit', onchange: (e) => this.setDates(t.startDate, e.target.value) });
+    // Apply only when the field is left (or Enter is pressed), so the year can be typed in full.
+    const dateInput = (value, label, apply) => h('input', {
+      type: 'date', value: value || '', 'aria-label': label,
+      onblur: (e) => { if (e.target.value !== (value || '')) apply(e.target.value); },
+      onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); },
+    });
+    const start = dateInput(t.startDate, 'Data de început', (v) => this.setDates(v, t.endDate));
+    const end = dateInput(t.endDate, 'Data de sfârșit', (v) => this.setDates(t.startDate, v));
     return h('section', { class: 'hero', id: 'sec-overview' },
       h('input', {
         class: 'trip-title', value: t.title, 'aria-label': 'Titlul călătoriei',
@@ -221,9 +227,12 @@ export class TripView {
   }
 
   setDates(a, b) {
-    if (!a || !b) return;
-    if (a > b) { toast('Data de sfârșit trebuie să fie după data de început.'); this.renderContent(); return; }
+    const ok = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && s >= '1950-01-01' && s <= '2150-12-31';
+    const bad = (msg) => { toast(msg); this.renderContent(); };
+    if (!ok(a) || !ok(b)) return bad('Dată invalidă. Scrie anul complet (ex.: 2027).');
+    if (a > b) return bad('Data de sfârșit trebuie să fie după data de început.');
     const n = (Date.parse(b) - Date.parse(a)) / 864e5 + 1;
+    if (n > 366) return bad('O călătorie poate avea cel mult 366 de zile.');
     if (n > 120 && !confirm(`Călătoria va avea ${n} zile. Continui?`)) { this.renderContent(); return; }
     const lost = this.trip.days.filter((d) => (d.date < a || d.date > b) && d.items.length).length;
     if (lost && !confirm(`${lost} ${lost === 1 ? 'zi cu locuri iese' : 'zile cu locuri ies'} din interval. Locurile vor fi mutate în „Locuri de vizitat”. Continui?`)) { this.renderContent(); return; }
