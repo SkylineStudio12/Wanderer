@@ -8,7 +8,7 @@ window.wandererKit = (() => {
   const DEFAULT_APP = 'https://skylinestudio12.github.io/Wanderer/';
   const store = {
     async get() {
-      try { return await chrome.storage.sync.get({ app: DEFAULT_APP, trip: '' }); } catch { return { app: DEFAULT_APP, trip: '' }; }
+      try { return await chrome.storage.sync.get({ app: DEFAULT_APP, trip: '', exact: true }); } catch { return { app: DEFAULT_APP, trip: '', exact: true }; }
     },
     async set(v) { try { await chrome.storage.sync.set(v); } catch { /* not in an extension (tests) */ } },
   };
@@ -47,15 +47,40 @@ window.wandererKit = (() => {
   // shows, or by dorm beds in the offered room.
   const isHostel = (name, cardText) => /\bhostels?\b|backpacker/i.test(name)
     || /\b(?:hostel|dormitory|dorm room|dorm bed|bed in (?:a |an )?\d*[- ]?(?:bed )?(?:mixed |female |male )?dorm)/i.test(cardText);
+  // Exact coordinates from a hotel's own page (same site, so the browser's session is used).
+  // Looks for the map pin attribute Booking uses, then "latitude"/"longitude" pairs in the page's
+  // data (Agoda, JSON-LD). Returns { lat, lng } or null.
+  async function coordsFromPage(url) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      const r = await fetch(url, { credentials: 'include', signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!r.ok) return null;
+      const html = await r.text();
+      const num = '(-?\\d{1,3}\\.\\d{3,})';
+      const pats = [
+        new RegExp(`data-atlas-latlng="${num},${num}"`),
+        new RegExp(`b_map_center_latitude\\s*[=:]\\s*${num}[\\s\\S]{0,200}?b_map_center_longitude\\s*[=:]\\s*${num}`),
+        new RegExp(`"latitude"\\s*:\\s*"?${num}"?\\s*,\\s*"longitude"\\s*:\\s*"?${num}`),
+        new RegExp(`"lat(?:itude)?"\\s*:\\s*${num}\\s*,\\s*"(?:lng|lon|longitude)"\\s*:\\s*${num}`),
+      ];
+      for (const re of pats) {
+        const m = html.match(re);
+        if (m) { const lat = +m[1], lng = +m[2]; if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng)) return { lat: +lat.toFixed(5), lng: +lng.toFixed(5) }; }
+      }
+    } catch { /* timeout or blocked */ }
+    return null;
+  }
   const clean = (h) => Object.fromEntries(Object.entries(h).filter(([, v]) => v !== undefined && v !== '' && v !== null && !Number.isNaN(v)));
-  return { DEFAULT_APP, store, $, text, MON, parsePrice, nightsBetween, sourceLabel, clean, isHostel };
+  return { DEFAULT_APP, store, $, text, MON, parsePrice, nightsBetween, sourceLabel, clean, isHostel, coordsFromPage };
 })();
 
 // site = { name, search() → { checkIn, checkOut, nights, dest, adults }, readCards() → hotels[], count() → number }
 window.wandererPanel = (site) => {
   if (window.__wandererPanel) return;
   window.__wandererPanel = true;
-  const { DEFAULT_APP, store, MON } = window.wandererKit;
+  const { DEFAULT_APP, store, MON, coordsFromPage } = window.wandererKit;
 
   // ---------- Panel (in a shadow root, so the site's styles don't apply) ----------
   const host = document.createElement('div');
@@ -75,6 +100,7 @@ window.wandererPanel = (site) => {
     .x { border: 0; background: none; font-size: 20px; cursor: pointer; color: #6b7280; }
     .opts { padding: 10px 16px; display: grid; gap: 8px; border-bottom: 1px solid #e4e6ea; }
     label { display: grid; gap: 4px; font-size: 12px; color: #6b7280; }
+    label.check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #1c2027; }
     input[type=text] { width: 100%; padding: 8px 10px; border: 1px solid #e4e6ea; border-radius: 8px; font-size: 14px; color: #1c2027; }
     .list { overflow: auto; padding: 6px 8px; flex: 1; }
     .row { display: grid; grid-template-columns: 20px 56px 1fr; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; cursor: pointer; }
@@ -113,6 +139,7 @@ window.wandererPanel = (site) => {
       <div class="head"><h2>Send to Wanderer</h2><button class="all" type="button">Select none</button><button class="x" type="button" aria-label="Close">×</button></div>
       <div class="opts">
         <label>Group in Compare stays<input type="text" name="group" value="${esc(groupDefault)}"></label>
+        <label class="check"><input type="checkbox" name="exact" ${cfg.exact === false ? '' : 'checked'}> Exact locations (opens each hotel's page in the background, a few seconds each)</label>
       </div>
       <div class="list">${hotels.length ? hotels.map((h, i) => `
         <label class="row"><input type="checkbox" data-i="${i}" checked>
@@ -127,7 +154,7 @@ window.wandererPanel = (site) => {
       <div class="foot"><span class="hint"></span><button class="btn copy" type="button">Copy JSON</button><button class="btn primary send" type="button">Send</button></div>`;
     shadow.append(panel);
     fab.style.display = 'none';
-    const boxes = [...panel.querySelectorAll('input[type=checkbox]')];
+    const boxes = [...panel.querySelectorAll('input[data-i]')];
     const hint = panel.querySelector('.hint');
     const sendBtn = panel.querySelector('.send');
     const update = () => {
@@ -147,19 +174,48 @@ window.wandererPanel = (site) => {
     };
     const saveCfg = () => {
       const val = (n) => panel.querySelector(`input[name=${n}]`).value.trim();
-      return store.set({ app: val('app') || DEFAULT_APP, trip: val('trip') });
+      return store.set({ app: val('app') || DEFAULT_APP, trip: val('trip'), exact: panel.querySelector('input[name=exact]').checked });
     };
     panel.querySelector('.copy').onclick = async () => {
       await saveCfg();
-      await navigator.clipboard.writeText(JSON.stringify(payload(), null, 2));
+      busy(true);
+      const p = payload();
+      await locate(p.hotels);
+      busy(false);
+      await navigator.clipboard.writeText(JSON.stringify(p, null, 2));
       hint.textContent = 'Copied. Paste it in Wanderer: Compare stays → Import from Claude.';
     };
+    // Exact coordinates for the ticked hotels, 3 pages at a time.
+    const locate = async (list) => {
+      if (!panel.querySelector('input[name=exact]').checked) return;
+      let done = 0, found = 0;
+      const queue = list.filter((h) => h.url && h.lat == null);
+      const work = async () => {
+        while (queue.length) {
+          const h = queue.shift();
+          const c = await coordsFromPage(h.url);
+          if (c) { h.lat = c.lat; h.lng = c.lng; found++; }
+          hint.textContent = `Getting exact locations… ${++done} of ${done + queue.length}`;
+        }
+      };
+      hint.textContent = 'Getting exact locations…';
+      await Promise.all([work(), work(), work()]);
+      hint.textContent = `Exact location found for ${found} of ${list.length}.`;
+    };
+    const busy = (on) => { sendBtn.disabled = on; panel.querySelector('.copy').disabled = on; };
     sendBtn.onclick = async () => {
       await saveCfg();
       let app = panel.querySelector('input[name=app]').value.trim() || DEFAULT_APP;
       if (!app.endsWith('/')) app += '/';
-      window.open(`${app}#/import/${encodeURIComponent(JSON.stringify(payload()))}`, '_blank', 'noopener');
-      hint.textContent = 'Opened in Wanderer: check the preview and press Apply.';
+      // Open the tab now (a tab opened after waiting would be blocked), fill it in when ready.
+      const tab = window.open('about:blank', '_blank');
+      busy(true);
+      const p = payload();
+      await locate(p.hotels);
+      busy(false);
+      const url = `${app}#/import/${encodeURIComponent(JSON.stringify(p))}`;
+      if (tab) { tab.opener = null; tab.location.href = url; } else window.open(url, '_blank', 'noopener');
+      hint.textContent += ' Opened in Wanderer: check the preview and press Apply.';
     };
     update();
   }

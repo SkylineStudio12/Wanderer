@@ -13,7 +13,7 @@ Sends the hotels of a Booking.com or Agoda search (with your filters) to Wandere
 
 1. On booking.com or agoda.com, search (destination, dates, guests) and apply your filters.
 2. Press **Send N hotels to Wanderer** (bottom right). Untick the ones you don't want and check the group name.
-3. **Send** opens Wanderer with the import preview; press **Apply**. Hotels are placed on the map from their name and area (about one per second).
+3. **Send** opens Wanderer with the import preview; press **Apply**. With **Exact locations** on (default), the extension first reads each ticked hotel's own page for its map pin (a few seconds per hotel, 3 at a time). Hotels without one are placed by Wanderer from their name and area.
 4. In Compare stays, sort by **most places nearby** to see which hotel is closest to your "To visit" places.
 
 **Hostels are never sent**: properties with "hostel" or "backpackers" in the name, or offering dorm beds, are left out (the panel says how many).
