@@ -3145,7 +3145,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/tharapark-view-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/240470/0/bc6952030be9b2a586cf608e3a72a1b8.jpeg?ce=3",
-      "id": "h_1g3j2ef"
+      "id": "h_1g3j2ef",
+      "lat": 8.05025,
+      "lng": 98.91654
     },
     {
       "pricePerNight": 309,
@@ -3163,7 +3165,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/krabi-grand-hotel-h28009882/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/32301934/0/74d12a2a1ecc4a3c1a7b339cdcdfbf60.jpeg",
-      "id": "h_fi126bb"
+      "id": "h_fi126bb",
+      "lat": 8.06217,
+      "lng": 98.91791
     },
     {
       "pricePerNight": 286,
@@ -3181,7 +3185,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/hometel-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/296/296537/296537_17052810390053281616.jpg?ca=6&ce=1",
-      "id": "h_okf9yfa"
+      "id": "h_okf9yfa",
+      "lat": 8.06502,
+      "lng": 98.91679
     },
     {
       "pricePerNight": 231,
