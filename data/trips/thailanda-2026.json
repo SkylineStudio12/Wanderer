@@ -195,6 +195,17 @@
       "notes": "Old City; visited (exact date unknown)",
       "category": "activities",
       "kind": "temple"
+    },
+    {
+      "id": "p_wat_chiang_man",
+      "type": "place",
+      "name": "Wat Chiang Man",
+      "lat": 18.79356,
+      "lng": 98.98938,
+      "address": "Chiang Mai, Thailanda",
+      "notes": "Old City; visited (exact date unknown)",
+      "category": "activities",
+      "kind": "temple"
     }
   ],
   "days": [
@@ -1097,19 +1108,7 @@
     {
       "date": "2026-12-04",
       "subtitle": "",
-      "items": [
-        {
-          "id": "p_wat_chiang_man",
-          "type": "place",
-          "name": "Wat Chiang Man",
-          "lat": 18.79356,
-          "lng": 98.98938,
-          "address": "Chiang Mai, Thailanda",
-          "notes": "Old City; visited (exact date unknown)",
-          "category": "activities",
-          "kind": "temple"
-        }
-      ]
+      "items": []
     },
     {
       "date": "2026-12-05",
