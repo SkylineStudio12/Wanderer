@@ -2970,7 +2970,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/krabi-city-view-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/568321/0/07ac0818168435a309bea082682bc78c.jpeg?ce=2",
-      "id": "h_84ur66i"
+      "id": "h_84ur66i",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 376,
