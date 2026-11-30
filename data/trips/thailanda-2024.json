@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "id": "thailanda-2024",
+  "title": "Thailanda",
+  "startDate": "2024-12-20",
+  "endDate": "2025-01-11",
+  "currency": "THB",
+  "budget": null,
+  "notes": "Exemplu pornit de la itinerarul din captură. Zilele 4-23 sunt goale: completează-le în aplicație sau cere-i lui Claude.",
+  "reservations": [],
+  "places": [
+    {
+      "id": "p_samui",
+      "type": "place",
+      "name": "Koh Samui",
+      "lat": 9.512,
+      "lng": 100.0136,
+      "address": "Ko Samui, Surat Thani"
+    },
+    {
+      "id": "p_krabi",
+      "type": "place",
+      "name": "Krabi (Ao Nang)",
+      "lat": 8.032,
+      "lng": 98.822,
+      "address": "Ao Nang, Krabi"
+    },
+    {
+      "id": "p_phiphi",
+      "type": "place",
+      "name": "Koh Phi Phi",
+      "lat": 7.7407,
+      "lng": 98.7784,
+      "address": "Ko Phi Phi Don, Krabi"
+    }
+  ],
+  "days": [
+    {
+      "date": "2024-12-20",
+      "subtitle": "Templele din Rattanakosin",
+      "items": [
+        {
+          "id": "p_emerald",
+          "type": "place",
+          "name": "The Temple of the Emerald Buddha",
+          "lat": 13.75155,
+          "lng": 100.49254,
+          "address": "Na Phra Lan Rd, Phra Borom Maha Ratchawang, Phra Nakhon, Bangkok",
+          "time": "09:00",
+          "duration": 120,
+          "notes": "Grand Palace + Wat Phra Kaew. Ținută decentă: umeri și genunchi acoperiți."
+        },
+        {
+          "id": "p_watpho",
+          "type": "place",
+          "name": "Wat Phra Chetuphon Wimon Mangkhalaram Rajwaramahawihan",
+          "lat": 13.74654,
+          "lng": 100.49303,
+          "address": "2 Sanam Chai Rd, Phra Borom Maha Ratchawang, Phra Nakhon, Bangkok",
+          "duration": 90,
+          "notes": "Wat Pho, Buddha culcat."
+        },
+        {
+          "id": "p_khaosan",
+          "type": "place",
+          "name": "Thanon Khao San",
+          "lat": 13.7589,
+          "lng": 100.49744,
+          "address": "Khao San Rd, Talat Yot, Phra Nakhon, Bangkok"
+        },
+        {
+          "id": "p_saket",
+          "type": "place",
+          "name": "Saket Temple (The Golden Mount)",
+          "lat": 13.75386,
+          "lng": 100.5066,
+          "address": "344 Chakkraphatdi Phong Rd, Ban Bat, Pom Prap Sattru Phai, Bangkok",
+          "duration": 60
+        },
+        {
+          "id": "p_suthat",
+          "type": "place",
+          "name": "Wat Suthat Thepwararam Ratchaworamahawihan",
+          "lat": 13.75099,
+          "lng": 100.50133,
+          "address": "146 Bamrung Mueang Rd, Wat Ratchabophit, Phra Nakhon, Bangkok"
+        },
+        {
+          "id": "p_benja",
+          "type": "place",
+          "name": "Wat Benchamabophit Dusitwanaram",
+          "lat": 13.76643,
+          "lng": 100.5141,
+          "address": "69 Rama V Rd, Dusit, Bangkok",
+          "travelMode": "drive"
+        }
+      ]
+    },
+    {
+      "date": "2024-12-21",
+      "subtitle": "",
+      "items": [
+        {
+          "id": "p_china",
+          "type": "place",
+          "name": "China Town",
+          "lat": 13.7397,
+          "lng": 100.5098,
+          "address": "Yaowarat Rd, Samphanthawong, Bangkok"
+        },
+        {
+          "id": "p_arun",
+          "type": "place",
+          "name": "Wat Arun",
+          "lat": 13.7437,
+          "lng": 100.48885,
+          "address": "158 Thanon Wang Doem, Wat Arun, Bangkok Yai, Bangkok",
+          "travelMode": "transit"
+        }
+      ]
+    },
+    {
+      "date": "2024-12-22",
+      "subtitle": "",
+      "items": [
+        {
+          "id": "p_siam",
+          "type": "place",
+          "name": "Siam Area",
+          "lat": 13.7456,
+          "lng": 100.5341,
+          "address": "Siam, Pathum Wan, Bangkok"
+        },
+        {
+          "id": "p_damnoen",
+          "type": "place",
+          "name": "Damnoen Saduak Floating Market",
+          "lat": 13.5197,
+          "lng": 99.9592,
+          "address": "Damnoen Saduak, Ratchaburi",
+          "travelMode": "drive"
+        }
+      ]
+    },
+    {
+      "date": "2024-12-23",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2024-12-24",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2024-12-25",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2024-12-26",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2024-12-27",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2024-12-28",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2024-12-29",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2024-12-30",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2024-12-31",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-01",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-02",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-03",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-04",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-05",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-06",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-07",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-08",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-09",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-10",
+      "subtitle": "",
+      "items": []
+    },
+    {
+      "date": "2025-01-11",
+      "subtitle": "",
+      "items": []
+    }
+  ]
+}

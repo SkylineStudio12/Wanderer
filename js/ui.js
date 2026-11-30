@@ -1,0 +1,161 @@
+// Popover menus, modal dialogs and the place search box.
+import { h, icon, debounce } from './utils.js';
+
+// ---------- Menu ----------
+let openMenuEl = null;
+function closeMenu() { openMenuEl?.remove(); openMenuEl = null; }
+document.addEventListener('pointerdown', (e) => { if (openMenuEl && !openMenuEl.contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+// items: [{label, icon, onClick, danger, header, disabled}] or null for a divider
+export function openMenu(anchor, items) {
+  closeMenu();
+  const el = h('div', { class: 'menu', role: 'menu' },
+    items.map((it) => {
+      if (!it) return h('div', { class: 'menu-sep' });
+      if (it.header) return h('div', { class: 'menu-header' }, it.header);
+      return h('button', {
+        class: `menu-item${it.danger ? ' danger' : ''}`,
+        role: 'menuitem',
+        disabled: it.disabled,
+        onclick: (e) => { e.stopPropagation(); closeMenu(); it.onClick?.(); },
+      }, it.icon && icon(it.icon, 16), it.swatch && h('span', { class: 'swatch', style: { background: it.swatch } }), h('span', null, it.label));
+    }));
+  document.body.append(el);
+  const r = anchor.getBoundingClientRect();
+  const mw = el.offsetWidth, mh = el.offsetHeight;
+  let left = Math.min(r.right - mw, window.innerWidth - mw - 8);
+  left = Math.max(8, left);
+  let top = r.bottom + 6;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+  el.style.left = `${left}px`;
+  el.style.top = `${top}px`;
+  openMenuEl = el;
+  el.querySelector('button')?.focus({ preventScroll: true });
+}
+
+// ---------- Dialog ----------
+// actions: [{label, primary, danger, onClick}] ; onClick returning false keeps it open.
+export function openDialog({ title, body, actions = [{ label: 'Închide' }], wide = false }) {
+  const dlg = h('dialog', { class: `dialog${wide ? ' wide' : ''}` });
+  const close = () => { dlg.close(); dlg.remove(); };
+  dlg.append(
+    h('div', { class: 'dialog-head' }, h('h2', null, title), h('button', { class: 'icon-btn', 'aria-label': 'Închide', onclick: close }, icon('x'))),
+    h('div', { class: 'dialog-body' }, body),
+    h('div', { class: 'dialog-actions' }, actions.map((a) => h('button', {
+      class: `btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}`,
+      onclick: async (e) => {
+        if (a.onClick) {
+          e.currentTarget.disabled = true;
+          const keep = await a.onClick(dlg);
+          if (dlg.isConnected) e.currentTarget.disabled = false;
+          if (keep === false) return;
+        }
+        close();
+      },
+    }, a.label))),
+  );
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+  document.body.append(dlg);
+  dlg.showModal();
+  return dlg;
+}
+
+// ---------- Geocoding ----------
+export function parseLocation(q) {
+  const s = q.trim();
+  const m = s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)
+    || s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)
+    || s.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)
+    || s.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = +m[1], lng = +m[2];
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  const nm = s.match(/\/place\/([^/@?]+)/);
+  const name = nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : 'Locație fixată';
+  return { name, lat, lng, address: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, gmapsUrl: /^https?:/.test(s) ? s : undefined };
+}
+
+export async function geocode(q, viewbox) {
+  const p = new URLSearchParams({ format: 'jsonv2', q, limit: '8', 'accept-language': 'ro,en' });
+  if (viewbox) p.set('viewbox', viewbox.join(','));
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?${p}`);
+  if (!r.ok) throw new Error(`Căutare indisponibilă (${r.status})`);
+  const j = await r.json();
+  return j.map((x) => ({
+    name: x.name || x.display_name.split(',')[0],
+    address: x.display_name,
+    lat: +x.lat,
+    lng: +x.lon,
+    kind: (x.type || '').replace(/_/g, ' '),
+  }));
+}
+
+export async function reverseGeocode(lat, lng) {
+  const p = new URLSearchParams({ format: 'jsonv2', lat, lon: lng, 'accept-language': 'ro,en', zoom: '18' });
+  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?${p}`);
+  if (!r.ok) return null;
+  const x = await r.json();
+  return x.display_name ? { name: x.name || x.display_name.split(',')[0], address: x.display_name } : null;
+}
+
+// Search box: type a name, paste coordinates or a Google Maps link.
+export function placeSearch({ placeholder = 'Adaugă un loc', onPick, getViewbox }) {
+  const input = h('input', { type: 'search', class: 'search-input', placeholder, autocomplete: 'off', 'aria-label': placeholder });
+  const list = h('div', { class: 'search-results', hidden: true });
+  const wrap = h('div', { class: 'search' }, icon('pin', 18), input, list);
+  let results = [], sel = 0, seq = 0;
+
+  const show = (rs, msg) => {
+    results = rs; sel = 0;
+    list.replaceChildren(
+      ...(msg ? [h('div', { class: 'search-msg' }, msg)] : []),
+      ...rs.map((r, i) => h('button', {
+        class: `search-row${i === sel ? ' sel' : ''}`,
+        onmousedown: (e) => e.preventDefault(),
+        onclick: () => pick(i),
+      }, h('div', { class: 'search-name' }, r.name, r.kind && h('span', { class: 'search-kind' }, r.kind)), h('div', { class: 'search-addr' }, r.address))),
+    );
+    list.hidden = !rs.length && !msg;
+  };
+  const pick = (i) => {
+    const r = results[i];
+    if (!r) return;
+    onPick({ ...r });
+    input.value = '';
+    show([]);
+  };
+  const run = debounce(async () => {
+    const q = input.value.trim();
+    const my = ++seq;
+    if (q.length < 2) return show([]);
+    const loc = parseLocation(q);
+    if (loc) return show([loc]);
+    if (/maps\.app\.goo\.gl|goo\.gl\/maps/.test(q)) {
+      return show([], 'Linkurile scurte Google nu pot fi citite. Deschide linkul și copiază adresa lungă (cu @lat,lng) sau coordonatele.');
+    }
+    show([], 'Se caută…');
+    try {
+      const rs = await geocode(q, getViewbox?.());
+      if (my === seq) show(rs, rs.length ? null : 'Niciun rezultat. Încearcă alt nume sau lipește coordonatele.');
+    } catch (e) { if (my === seq) show([], e.message); }
+  }, 450);
+
+  input.addEventListener('input', run);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!results.length) return;
+      sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
+      [...list.querySelectorAll('.search-row')].forEach((b, i) => b.classList.toggle('sel', i === sel));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (results.length) pick(sel);
+      else { run.cancel(); run(); }
+    } else if (e.key === 'Escape') { show([]); input.blur(); }
+  });
+  input.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 150));
+  input.addEventListener('focus', () => { if (results.length) list.hidden = false; });
+  return wrap;
+}

@@ -1,0 +1,647 @@
+/* global Sortable */
+import {
+  h, icon, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
+  hasLL, uid, autosize, toast, LOGO_SVG,
+} from './utils.js';
+import { DAY_COLORS, IDEA_COLOR, CATEGORIES, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
+import { TripMap } from './map.js';
+import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
+import { openMenu, openDialog, placeSearch, reverseGeocode } from './ui.js';
+
+const STATUS = {
+  saved: { label: 'Salvat', cls: 'ok' },
+  dirty: { label: 'Modificări nesalvate', cls: 'warn' },
+  saving: { label: 'Se salvează…', cls: 'warn' },
+  local: { label: 'Doar pe acest dispozitiv', cls: 'muted' },
+  error: { label: 'Eroare la salvare', cls: 'err' },
+  conflict: { label: 'Conflict', cls: 'err' },
+};
+
+export class TripView {
+  constructor(root, ctrl) {
+    this.root = root;
+    this.ctrl = ctrl;
+    this.store = ctrl.store;
+    this.open = new Set();
+    this.collapsed = new Set();
+    this.sidebarHidden = localStorage.getItem('hoinar:sidebar') === 'hidden';
+    this.build();
+  }
+
+  get trip() { return this.store.trip; }
+  get cur() { return this.trip.currency; }
+
+  // ---------------- Layout ----------------
+  build() {
+    this.statusEl = h('div', { class: 'status' });
+    this.undoBtn = h('button', { class: 'hist-btn', onclick: () => this.store.undo(), title: 'Anulează (Ctrl+Z)' }, icon('undo', 16), h('span', null, 'Anulează'));
+    this.redoBtn = h('button', { class: 'hist-btn', onclick: () => this.store.redo(), title: 'Refă (Ctrl+Shift+Z)' }, icon('redo', 16), h('span', null, 'Refă'));
+    this.topTitle = h('div', { class: 'top-title' });
+    this.saveBtn = h('button', { class: 'btn', onclick: () => this.ctrl.save() }, icon('cloud', 16), h('span', null, 'Salvează'));
+
+    const top = h('header', { class: 'topbar' },
+      h('a', { class: 'logo', href: '#/', title: 'Toate călătoriile', html: LOGO_SVG }),
+      h('div', { class: 'history' }, this.statusEl, h('div', { class: 'hist-btns' }, this.undoBtn, this.redoBtn)),
+      this.topTitle,
+      h('div', { class: 'top-actions' },
+        this.saveBtn,
+        h('button', { class: 'btn dark', onclick: () => this.share() }, icon('share', 16), h('span', null, 'Partajează')),
+        h('button', { class: 'icon-btn', title: 'Mai multe', onclick: (e) => this.tripMenu(e.currentTarget) }, icon('more'))));
+
+    this.sidebar = h('aside', { class: 'sidebar' });
+    this.content = h('main', { class: 'content', tabindex: '-1' });
+    this.banner = h('div', { class: 'banner', hidden: true });
+    const mapEl = h('div', { class: 'map' });
+    this.mapAllBtn = h('button', { class: 'map-chip', hidden: true, onclick: () => this.setMapFocus(null) }, icon('layers', 16), 'Toate zilele');
+    this.mapWrap = h('section', { class: 'mapwrap' }, mapEl,
+      h('div', { class: 'map-top' },
+        this.mapAllBtn,
+        h('button', { class: 'map-chip', title: 'Încadrează tot', onclick: () => this.map.fit() }, icon('expand', 16))),
+      h('div', { class: 'map-hint' }, 'Clic dreapta (sau apăsare lungă) pe hartă pentru a adăuga un loc'));
+    this.showSidebarBtn = h('button', { class: 'show-sidebar', title: 'Arată bara laterală', onclick: () => this.toggleSidebar(false) }, icon('right2', 16));
+    this.layout = h('div', { class: `trip-layout${this.sidebarHidden ? ' no-sidebar' : ''}` },
+      top,
+      h('div', { class: 'body' }, this.sidebar, h('div', { class: 'content-wrap' }, this.showSidebarBtn, this.banner, this.content), this.mapWrap),
+      h('button', { class: 'mobile-toggle', onclick: () => this.toggleMobileMap() }, icon('map', 18), h('span', null, 'Hartă')));
+    this.root.replaceChildren(this.layout);
+
+    this.map = new TripMap(mapEl, {
+      onMarkerClick: (id) => this.revealItem(id),
+      onMapClick: (ll) => this.addFromMap(ll),
+    });
+  }
+
+  render() {
+    this.renderSidebar();
+    this.renderContent();
+    this.map.update(this.trip);
+    this.updateChrome();
+  }
+
+  onChange(ev) {
+    if (!ev.soft) this.renderContent();
+    this.renderSidebar();
+    this.map.update(this.trip);
+    this.updateChrome();
+  }
+
+  updateChrome() {
+    this.undoBtn.disabled = !this.store.past.length;
+    this.redoBtn.disabled = !this.store.future.length;
+    this.topTitle.textContent = this.trip.title;
+    document.title = `${this.trip.title} · Hoinar`;
+    this.updateStatus(this.ctrl.status);
+  }
+
+  updateStatus(s) {
+    const st = STATUS[s] || STATUS.saved;
+    this.statusEl.className = `status ${st.cls}`;
+    this.statusEl.textContent = st.label;
+    this.saveBtn.hidden = !(s === 'dirty' || s === 'error' || s === 'local');
+    if (s === 'conflict') {
+      this.banner.hidden = false;
+      this.banner.replaceChildren(
+        h('div', null, h('strong', null, 'Fișierul a fost modificat pe GitHub'), ' (de exemplu de Claude sau de pe alt dispozitiv) după ce l-ai deschis aici.'),
+        h('div', { class: 'banner-actions' },
+          h('button', { class: 'btn', onclick: () => this.ctrl.reloadRemote() }, 'Încarcă versiunea de pe GitHub'),
+          h('button', { class: 'btn danger', onclick: () => this.ctrl.save({ force: true }) }, 'Suprascrie cu versiunea mea')));
+    } else if (s === 'local' && !this.ctrl.remoteConfigured()) {
+      this.banner.hidden = false;
+      this.banner.replaceChildren(
+        h('div', null, 'Modificările se păstrează doar în acest browser. Conectează GitHub ca să le salvezi în repo.'),
+        h('div', { class: 'banner-actions' }, h('button', { class: 'btn', onclick: () => this.ctrl.openSettings() }, icon('settings', 16), 'Setări GitHub')));
+    } else {
+      this.banner.hidden = true;
+    }
+  }
+
+  toggleSidebar(hide) {
+    this.sidebarHidden = hide;
+    this.layout.classList.toggle('no-sidebar', hide);
+    try { localStorage.setItem('hoinar:sidebar', hide ? 'hidden' : 'shown'); } catch { /* ignore */ }
+  }
+
+  toggleMobileMap() {
+    const on = this.layout.classList.toggle('show-map');
+    const btn = this.layout.querySelector('.mobile-toggle');
+    btn.replaceChildren(icon(on ? 'list' : 'map', 18), h('span', null, on ? 'Listă' : 'Hartă'));
+    setTimeout(() => this.map.map.invalidateSize(), 50);
+  }
+
+  setMapFocus(key) {
+    this.map.setFocus(key, this.trip);
+    this.mapAllBtn.hidden = !key;
+    this.sidebar.querySelectorAll('.side-day').forEach((el) => el.classList.toggle('focused', el.dataset.key === key));
+  }
+
+  scrollTo(id) {
+    const el = this.content.querySelector(`#${CSS.escape(id)}`);
+    if (!el) return;
+    if (this.layout.classList.contains('show-map')) this.toggleMobileMap();
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  revealItem(id) {
+    const f = findItem(this.trip, id);
+    if (f?.day && this.collapsed.has(f.day.date)) { this.collapsed.delete(f.day.date); this.renderContent(); }
+    const el = this.content.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    if (this.layout.classList.contains('show-map')) this.toggleMobileMap();
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+  }
+
+  // ---------------- Sidebar ----------------
+  renderSidebar() {
+    const t = this.trip;
+    const link = (label, target, cls = '') => h('button', { class: `side-link ${cls}`, onclick: () => this.scrollTo(target) }, label);
+    this.sidebar.replaceChildren(
+      h('nav', { class: 'side-nav' },
+        h('div', { class: 'side-group' },
+          h('button', { class: 'side-head', onclick: () => this.scrollTo('sec-overview') }, icon('home', 18), 'Prezentare'),
+          link('Note', 'sec-notes', 'sub'),
+          link(`Rezervări${t.reservations.length ? ` (${t.reservations.length})` : ''}`, 'sec-res', 'sub'),
+          link(`Locuri de vizitat${t.places.length ? ` (${t.places.length})` : ''}`, 'sec-places', 'sub')),
+        h('div', { class: 'side-group' },
+          h('button', { class: 'side-head active', onclick: () => this.scrollTo('sec-itinerary') }, icon('calendar', 18), 'Itinerar'),
+          t.days.map((d, i) => {
+            const names = d.items.filter((x) => x.type !== 'note').map((x) => x.name).filter(Boolean);
+            return h('button', {
+              class: `side-day${this.map.focus === d.date ? ' focused' : ''}`, 'data-key': d.date,
+              onclick: () => { this.scrollTo(`day-${d.date}`); this.setMapFocus(d.date); },
+            },
+            h('span', { class: 'side-day-title' }, h('span', { class: 'dot', style: { background: DAY_COLORS[i % DAY_COLORS.length] } }), fmtShort(d.date)),
+            (d.subtitle || names.length) ? h('span', { class: 'side-day-sub' }, d.subtitle || names.join(' • ')) : null);
+          })),
+        h('div', { class: 'side-group' },
+          h('button', { class: 'side-head', onclick: () => this.scrollTo('sec-budget') }, icon('wallet', 18), 'Buget'))),
+      h('div', { class: 'side-foot' },
+        h('button', { class: 'side-link', onclick: () => this.ctrl.openSettings() }, icon('settings', 16), 'Setări'),
+        h('button', { class: 'side-link', onclick: () => this.toggleSidebar(true) }, icon('left2', 16), 'Ascunde bara laterală')),
+    );
+  }
+
+  // ---------------- Content ----------------
+  renderContent() {
+    const scroll = this.content.scrollTop;
+    this.sortables?.forEach((s) => s.destroy());
+    this.content.replaceChildren(
+      this.renderHero(),
+      this.renderOverview(),
+      this.renderItinerary(),
+      this.renderBudget(),
+      h('div', { class: 'content-end' }),
+    );
+    this.content.scrollTop = scroll;
+    this.content.querySelectorAll('textarea').forEach(autosize);
+    this.initSortables();
+  }
+
+  edit(id, patch, key, soft = true) {
+    this.store.mutate((t) => { const f = findItem(t, id); if (f) Object.assign(f.item, patch); }, { soft, coalesce: soft ? `${id}:${key}` : null });
+  }
+
+  setTrip(patch, key, soft = true) {
+    this.store.mutate((t) => Object.assign(t, patch), { soft, coalesce: soft ? `trip:${key}` : null });
+  }
+
+  renderHero() {
+    const t = this.trip;
+    const start = h('input', { type: 'date', value: t.startDate || '', 'aria-label': 'Data de început', onchange: (e) => this.setDates(e.target.value, t.endDate) });
+    const end = h('input', { type: 'date', value: t.endDate || '', 'aria-label': 'Data de sfârșit', onchange: (e) => this.setDates(t.startDate, e.target.value) });
+    return h('section', { class: 'hero', id: 'sec-overview' },
+      h('input', {
+        class: 'trip-title', value: t.title, 'aria-label': 'Titlul călătoriei',
+        oninput: (e) => { this.setTrip({ title: e.target.value }, 'title'); },
+      }),
+      h('div', { class: 'date-chip' }, icon('calendar', 16), start, h('span', null, '–'), end),
+      h('div', { class: 'hero-sub' }, t.startDate && t.endDate ? `${t.days.length} ${t.days.length === 1 ? 'zi' : 'zile'} · ${fmtDM(t.startDate)} – ${fmtDM(t.endDate)}` : 'Alege datele călătoriei'));
+  }
+
+  setDates(a, b) {
+    if (!a || !b) return;
+    if (a > b) { toast('Data de sfârșit trebuie să fie după data de început.'); this.renderContent(); return; }
+    const n = (Date.parse(b) - Date.parse(a)) / 864e5 + 1;
+    if (n > 120 && !confirm(`Călătoria va avea ${n} zile. Continui?`)) { this.renderContent(); return; }
+    const lost = this.trip.days.filter((d) => (d.date < a || d.date > b) && d.items.length).length;
+    if (lost && !confirm(`${lost} ${lost === 1 ? 'zi cu locuri iese' : 'zile cu locuri ies'} din interval. Locurile vor fi mutate în „Locuri de vizitat”. Continui?`)) { this.renderContent(); return; }
+    this.store.mutate((t) => { t.startDate = a; t.endDate = b; normalizeTrip(t); });
+  }
+
+  section(id, title, body, { actions = null, collapsible = true } = {}) {
+    const collapsed = this.collapsed.has(id);
+    return h('section', { class: `sec${collapsed ? ' collapsed' : ''}`, id },
+      h('div', { class: 'sec-head' },
+        collapsible && h('button', { class: 'icon-btn chev', 'aria-label': collapsed ? 'Extinde' : 'Restrânge', onclick: () => { collapsed ? this.collapsed.delete(id) : this.collapsed.add(id); this.renderContent(); } }, icon(collapsed ? 'right' : 'down', 20)),
+        h('h2', null, title), actions),
+      !collapsed && body);
+  }
+
+  renderOverview() {
+    const t = this.trip;
+    const notes = h('textarea', {
+      class: 'notes-area', rows: 2, placeholder: 'Scrie sau lipește note generale: idei, sfaturi, liste de bagaje…', value: t.notes,
+      oninput: (e) => { autosize(e.target); this.setTrip({ notes: e.target.value }, 'notes'); },
+    });
+    return h('div', { class: 'overview' },
+      this.section('sec-notes', 'Note', notes),
+      this.section('sec-res', 'Rezervări', this.renderReservations(), {
+        actions: h('button', { class: 'btn small', onclick: (e) => this.addReservationMenu(e.currentTarget) }, icon('plus', 16), 'Adaugă'),
+      }),
+      this.section('sec-places', 'Locuri de vizitat', h('div', null,
+        h('p', { class: 'hint' }, 'Idei încă neprogramate. Trage-le într-o zi din itinerar.'),
+        this.renderList('places', t.places, IDEA_COLOR, false),
+        this.addRow('places'))));
+  }
+
+  // ---------------- Reservations ----------------
+  addReservationMenu(anchor) {
+    openMenu(anchor, Object.entries(RES_TYPES).map(([k, v]) => ({
+      label: v.label, icon: v.icon,
+      onClick: () => {
+        const r = { id: uid('r'), type: k, title: '', start: '', end: '', confirmation: '', cost: null, notes: '' };
+        this.open.add(r.id);
+        this.store.mutate((t) => t.reservations.push(r));
+      },
+    })));
+  }
+
+  renderReservations() {
+    const t = this.trip;
+    if (!t.reservations.length) return h('p', { class: 'hint' }, 'Zboruri, cazări, mașini închiriate, bilete. Adaugă-le ca să le ai la îndemână și în buget.');
+    const sorted = [...t.reservations].sort((a, b) => (a.start || '9').localeCompare(b.start || '9'));
+    return h('div', { class: 'res-list' }, sorted.map((r) => this.renderReservation(r)));
+  }
+
+  renderReservation(r) {
+    const type = RES_TYPES[r.type] || RES_TYPES.other;
+    const isOpen = this.open.has(r.id);
+    const upd = (patch, key, soft = true) => this.store.mutate((t) => { const x = t.reservations.find((y) => y.id === r.id); if (x) Object.assign(x, patch); }, { soft, coalesce: soft ? `${r.id}:${key}` : null });
+    const inp = (key, type2 = 'text', extra = {}) => h('input', {
+      type: type2, value: r[key] ?? '', ...extra,
+      oninput: (e) => upd({ [key]: type2 === 'number' ? (e.target.value === '' ? null : +e.target.value) : e.target.value }, key),
+    });
+    const f = (label, el) => h('label', { class: 'field' }, h('span', null, label), el);
+    const when = [fmtDateTime(r.start), fmtDateTime(r.end)].filter(Boolean).join(' → ');
+    return h('div', { class: `res${isOpen ? ' open' : ''}` },
+      h('div', { class: 'res-head', onclick: () => { isOpen ? this.open.delete(r.id) : this.open.add(r.id); this.renderContent(); } },
+        h('span', { class: 'res-icon' }, icon(type.icon, 18)),
+        h('div', { class: 'res-main' },
+          h('div', { class: 'res-title' }, r.title || type.label),
+          h('div', { class: 'res-meta' }, [when, r.confirmation && `Cod: ${r.confirmation}`].filter(Boolean).join(' · ') || 'Fără detalii')),
+        r.cost ? h('span', { class: 'res-cost' }, fmtMoney(r.cost, this.cur)) : null),
+      isOpen && h('div', { class: 'editor', onclick: (e) => e.stopPropagation() },
+        h('div', { class: 'row2' },
+          f('Tip', h('select', { onchange: (e) => upd({ type: e.target.value }, 'type', false) },
+            Object.entries(RES_TYPES).map(([k, v]) => h('option', { value: k, selected: k === r.type }, v.label)))),
+          f('Titlu', inp('title', 'text', { placeholder: type.label }))),
+        h('div', { class: 'row2' }, f('Început', inp('start', 'datetime-local')), f('Sfârșit', inp('end', 'datetime-local'))),
+        h('div', { class: 'row2' }, f('Cod confirmare', inp('confirmation')), f(`Cost (${this.cur})`, inp('cost', 'number', { min: 0, step: 'any' }))),
+        f('Link', inp('url', 'url', { placeholder: 'https://' })),
+        f('Notițe', h('textarea', { rows: 2, value: r.notes || '', oninput: (e) => { autosize(e.target); upd({ notes: e.target.value }, 'notes'); } })),
+        h('div', { class: 'editor-foot' },
+          r.url ? h('a', { href: r.url, target: '_blank', rel: 'noopener' }, icon('external', 14), 'Deschide linkul') : h('span'),
+          h('div', { class: 'gap' },
+            h('button', { class: 'btn small danger', onclick: () => { if (confirm('Ștergi rezervarea?')) this.store.mutate((t) => { t.reservations = t.reservations.filter((y) => y.id !== r.id); }); } }, icon('trash', 14), 'Șterge'),
+            h('button', { class: 'btn small primary', onclick: () => { this.open.delete(r.id); this.renderContent(); } }, 'Gata')))));
+  }
+
+  // ---------------- Itinerary ----------------
+  renderItinerary() {
+    const t = this.trip;
+    if (!t.days.length) return h('section', { class: 'sec', id: 'sec-itinerary' }, h('h2', { class: 'big' }, 'Itinerar'), h('p', { class: 'hint' }, 'Alege datele călătoriei ca să apară zilele.'));
+    return h('section', { id: 'sec-itinerary', class: 'itinerary' },
+      h('div', { class: 'itin-head' }, h('h2', { class: 'big' }, 'Itinerar'),
+        h('div', { class: 'gap' },
+          h('button', { class: 'btn small ghost', onclick: () => { t.days.forEach((d) => this.collapsed.add(`day-${d.date}`)); this.renderContent(); } }, 'Restrânge tot'),
+          h('button', { class: 'btn small ghost', onclick: () => { t.days.forEach((d) => this.collapsed.delete(`day-${d.date}`)); this.renderContent(); } }, 'Extinde tot'))),
+      t.days.map((d, i) => this.renderDay(d, i)));
+  }
+
+  renderDay(day, idx) {
+    const color = DAY_COLORS[idx % DAY_COLORS.length];
+    const id = `day-${day.date}`;
+    const collapsed = this.collapsed.has(id);
+    const places = day.items.filter(hasLL);
+    const stats = h('span', { class: 'day-stats-text' });
+    if (places.length > 1) this.fillDayStats(day, stats);
+    else stats.textContent = places.length ? '1 loc' : '';
+
+    return h('section', { class: `day${collapsed ? ' collapsed' : ''}`, id, style: `--c:${color}` },
+      h('div', { class: 'day-head' },
+        h('button', { class: 'icon-btn chev', 'aria-label': collapsed ? 'Extinde ziua' : 'Restrânge ziua', onclick: () => { collapsed ? this.collapsed.delete(id) : this.collapsed.add(id); this.renderContent(); } }, icon(collapsed ? 'right' : 'down', 20)),
+        h('h3', { onclick: () => this.setMapFocus(day.date) }, h('span', { class: 'dot', style: { background: color } }), fmtLong(day.date)),
+        h('button', { class: 'icon-btn', title: 'Opțiuni zi', onclick: (e) => this.dayMenu(e.currentTarget, day) }, icon('more'))),
+      !collapsed && [
+        h('div', { class: 'day-sub' },
+          h('input', {
+            class: 'subtitle', placeholder: 'Adaugă subtitlu', value: day.subtitle,
+            oninput: (e) => this.store.mutate((t) => { const d = t.days.find((x) => x.date === day.date); if (d) d.subtitle = e.target.value; }, { soft: true, coalesce: `${day.date}:subtitle` }),
+          }),
+          places.length > 1 && h('div', { class: 'day-stats' },
+            places.length > 2 && h('button', { class: 'link-btn', onclick: () => this.optimizeDay(day.date) }, icon('route', 16), 'Optimizează'),
+            stats,
+            h('a', { class: 'link-btn', href: routeUrl(places.slice(0, 10)), target: '_blank', rel: 'noopener', title: 'Deschide traseul zilei în Google Maps' }, icon('external', 14), 'Traseu'))),
+        this.renderList(day.date, day.items, color, true),
+        this.addRow(day.date),
+      ]);
+  }
+
+  async fillDayStats(day, el) {
+    const pts = day.items.filter(hasLL);
+    const segs = [];
+    for (let i = 1; i < pts.length; i++) segs.push(travel(pts[i - 1], pts[i], pts[i].travelMode || defaultMode(pts[i - 1], pts[i])));
+    el.textContent = '…';
+    const rs = await Promise.all(segs);
+    const dur = rs.reduce((s, r) => s + r.duration, 0), dist = rs.reduce((s, r) => s + r.distance, 0);
+    el.textContent = `${pts.length} locuri · ${fmtDuration(dur)} pe drum, ${fmtDistance(dist)}`;
+  }
+
+  optimizeDay(date) {
+    this.store.mutate((t) => {
+      const items = listById(t, date);
+      const slots = [], pts = [];
+      items.forEach((it, i) => { if (hasLL(it)) { slots.push(i); pts.push(it); } });
+      const order = optimizeOrder(pts);
+      order.forEach((o, k) => { items[slots[k]] = pts[o]; });
+    });
+    toast('Ordinea locurilor a fost optimizată după distanță. Poți anula cu Ctrl+Z.');
+  }
+
+  dayMenu(anchor, day) {
+    const pts = day.items.filter(hasLL);
+    openMenu(anchor, [
+      { label: 'Arată doar ziua pe hartă', icon: 'map', onClick: () => this.setMapFocus(day.date) },
+      { label: 'Optimizează traseul', icon: 'route', disabled: pts.length < 3, onClick: () => this.optimizeDay(day.date) },
+      { label: 'Deschide traseul în Google Maps', icon: 'external', disabled: pts.length < 2, onClick: () => window.open(routeUrl(pts.slice(0, 10)), '_blank', 'noopener') },
+      { label: 'Adaugă notă', icon: 'note', onClick: () => this.addNote(day.date) },
+      null,
+      { label: 'Mută toate locurile în „Locuri de vizitat”', icon: 'list', disabled: !day.items.length, onClick: () => this.store.mutate((t) => { const d = t.days.find((x) => x.date === day.date); t.places.push(...d.items); d.items = []; }) },
+      { label: 'Golește ziua', icon: 'trash', danger: true, disabled: !day.items.length, onClick: () => { if (confirm('Ștergi toate locurile din această zi?')) this.store.mutate((t) => { t.days.find((x) => x.date === day.date).items = []; }); } },
+    ]);
+  }
+
+  addRow(key) {
+    return h('div', { class: 'add-row' },
+      placeSearch({
+        placeholder: key === 'places' ? 'Adaugă un loc de vizitat' : 'Adaugă un loc',
+        getViewbox: () => this.map.boundsBox(),
+        onPick: (p) => this.addPlace(key, p),
+      }),
+      h('button', { class: 'icon-btn', title: 'Adaugă notă', onclick: () => this.addNote(key) }, icon('note')));
+  }
+
+  addPlace(key, p) {
+    const it = { id: uid(), type: 'place', name: p.name, lat: p.lat, lng: p.lng, address: p.address || '' };
+    if (p.gmapsUrl) it.gmapsUrl = p.gmapsUrl;
+    this.store.mutate((t) => listById(t, key).push(it));
+    this.map.reveal(it.id);
+    toast(`„${it.name}” a fost adăugat.`);
+  }
+
+  addNote(key) {
+    const it = { id: uid(), type: 'note', text: '' };
+    this.store.mutate((t) => listById(t, key).push(it));
+    this.content.querySelector(`.item[data-id="${it.id}"] textarea`)?.focus();
+  }
+
+  async addFromMap(ll) {
+    const t = this.trip;
+    const name = h('input', { value: 'Se caută numele…' });
+    const target = h('select', null,
+      h('option', { value: 'places' }, 'Locuri de vizitat'),
+      t.days.map((d) => h('option', { value: d.date, selected: this.map.focus === d.date }, fmtLong(d.date))));
+    let address = `${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`;
+    openDialog({
+      title: 'Adaugă locul de pe hartă',
+      body: h('div', { class: 'form' },
+        h('label', { class: 'field' }, h('span', null, 'Nume'), name),
+        h('label', { class: 'field' }, h('span', null, 'Adaugă în'), target),
+        h('p', { class: 'hint' }, `Coordonate: ${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`)),
+      actions: [{ label: 'Renunță' }, {
+        label: 'Adaugă', primary: true,
+        onClick: () => this.addPlace(target.value, { name: name.value.trim() || 'Loc nou', lat: ll.lat, lng: ll.lng, address }),
+      }],
+    });
+    const r = await reverseGeocode(ll.lat, ll.lng).catch(() => null);
+    if (name.value === 'Se caută numele…') name.value = r?.name || 'Loc nou';
+    if (r) address = r.address;
+    name.select();
+  }
+
+  // ---------------- Items ----------------
+  renderList(key, items, color, numbered) {
+    const list = h('div', { class: `items${items.length ? '' : ' empty'}`, 'data-list': key });
+    let n = 0, prev = null;
+    for (const it of items) {
+      const num = hasLL(it) && numbered ? ++n : null;
+      list.append(this.renderItem(it, { key, color, num, prev: numbered ? prev : null }));
+      if (hasLL(it)) prev = it;
+    }
+    if (!items.length) list.append(h('div', { class: 'drop-hint' }, key === 'places' ? 'Nicio idee încă.' : 'Nimic planificat. Adaugă un loc sau trage unul aici.'));
+    return list;
+  }
+
+  renderItem(it, { key, color, num, prev }) {
+    const wrap = h('div', { class: `item${it.type === 'note' ? ' is-note' : ''}`, 'data-id': it.id });
+    if (prev && hasLL(it)) wrap.append(this.renderTravel(prev, it));
+
+    if (it.type === 'note') {
+      wrap.append(h('div', { class: 'card note-card' },
+        h('span', { class: 'note-ic' }, icon('note', 18)),
+        h('textarea', {
+          rows: 1, placeholder: 'Scrie o notă…', value: it.text || '',
+          oninput: (e) => { autosize(e.target); this.edit(it.id, { text: e.target.value }, 'text'); },
+        }),
+        h('button', { class: 'icon-btn', title: 'Șterge nota', onclick: () => this.removeItem(it.id) }, icon('x', 16))));
+      return wrap;
+    }
+
+    const isOpen = this.open.has(it.id);
+    const meta = [];
+    if (it.time) meta.push(it.time);
+    if (it.duration) meta.push(fmtDuration(it.duration * 60));
+    if (it.cost) meta.push(fmtMoney(it.cost, this.cur));
+    const titleEl = h('div', { class: 'card-title' }, it.name || 'Fără nume');
+    const toggle = () => { isOpen ? this.open.delete(it.id) : this.open.add(it.id); this.renderContent(); };
+
+    wrap.append(h('div', {
+      class: `card${isOpen ? ' open' : ''}`,
+      onmouseenter: () => this.map.highlight(it.id, true),
+      onmouseleave: () => this.map.highlight(it.id, false),
+    },
+    h('button', {
+      class: `num${hasLL(it) ? '' : ' nopin'}`, style: `--c:${color}`, title: hasLL(it) ? 'Arată pe hartă' : 'Fără locație',
+      onclick: (e) => { e.stopPropagation(); this.map.reveal(it.id); if (this.layout.offsetWidth < 900 && hasLL(it)) this.toggleMobileMap(); },
+    }, h('span', null, num ?? (hasLL(it) ? '' : '?'))),
+    h('div', { class: 'card-body' },
+      h('div', { class: 'card-head', onclick: toggle }, titleEl,
+        meta.length > 0 && h('div', { class: 'card-meta' }, meta.join(' · ')),
+        !isOpen && it.notes && h('div', { class: 'card-notes' }, it.notes)),
+      isOpen && this.renderEditor(it, titleEl)),
+    h('button', { class: 'icon-btn card-more', title: 'Opțiuni', onclick: (e) => this.itemMenu(e.currentTarget, it, key) }, icon('more'))));
+    return wrap;
+  }
+
+  renderTravel(a, b) {
+    const mode = b.travelMode || defaultMode(a, b);
+    const info = h('span', { class: 'travel-info' });
+    const show = (r) => { info.textContent = `${r.estimated ? '~' : ''}${fmtDuration(r.duration)} · ${fmtDistance(r.distance)}`; };
+    const c = cachedTravel(a, b, mode);
+    if (c) show(c);
+    else { info.textContent = '…'; travel(a, b, mode).then(show); }
+    const sel = h('select', {
+      class: 'travel-mode', 'aria-label': 'Mod de deplasare',
+      onchange: (e) => this.edit(b.id, { travelMode: e.target.value }, 'mode', false),
+    }, Object.entries(MODES).map(([k, m]) => h('option', { value: k, selected: k === mode }, m.label)));
+    return h('div', { class: 'travel' },
+      h('span', { class: 'travel-ic' }, icon(MODES[mode].icon, 16)),
+      info,
+      h('label', { class: 'travel-sel' }, sel, icon('down', 14)),
+      h('a', { href: directionsUrl(a, b, mode), target: '_blank', rel: 'noopener' }, 'Indicații'));
+  }
+
+  renderEditor(it, titleEl) {
+    const f = (label, el, cls = '') => h('label', { class: `field ${cls}` }, h('span', null, label), el);
+    const inp = (key, type = 'text', extra = {}) => h('input', {
+      type, value: it[key] ?? '', ...extra,
+      oninput: (e) => {
+        const v = type === 'number' ? (e.target.value === '' ? null : +e.target.value) : e.target.value;
+        if (key === 'name') titleEl.textContent = v || 'Fără nume';
+        this.edit(it.id, { [key]: v }, key);
+      },
+    });
+    return h('div', { class: 'editor', onclick: (e) => e.stopPropagation() },
+      f('Nume', inp('name')),
+      h('div', { class: 'row3' },
+        f('Ora', inp('time', 'time')),
+        f('Durată (min)', inp('duration', 'number', { min: 0, step: 15 })),
+        f(`Cost (${this.cur})`, inp('cost', 'number', { min: 0, step: 'any' }))),
+      h('div', { class: 'row2' },
+        f('Categorie cost', h('select', { onchange: (e) => this.edit(it.id, { category: e.target.value }, 'category', false) },
+          h('option', { value: '' }, '—'),
+          Object.entries(CATEGORIES).map(([k, v]) => h('option', { value: k, selected: it.category === k }, v)))),
+        f('Link', inp('url', 'url', { placeholder: 'https://' }))),
+      f('Notițe', h('textarea', { rows: 2, value: it.notes || '', placeholder: 'Program, bilete, sfaturi…', oninput: (e) => { autosize(e.target); this.edit(it.id, { notes: e.target.value }, 'notes'); } })),
+      f('Adresă', inp('address')),
+      h('div', { class: 'editor-foot' },
+        h('div', { class: 'gap' },
+          h('a', { href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 14), 'Google Maps'),
+          it.url && h('a', { href: it.url, target: '_blank', rel: 'noopener' }, icon('link', 14), 'Link')),
+        h('button', { class: 'btn small primary', onclick: () => { this.open.delete(it.id); this.renderContent(); } }, 'Gata')));
+  }
+
+  itemMenu(anchor, it, key) {
+    const t = this.trip;
+    const move = (to) => this.store.mutate((tr) => { const f = findItem(tr, it.id); const [x] = f.list.splice(f.index, 1); listById(tr, to).push(x); });
+    openMenu(anchor, [
+      { label: this.open.has(it.id) ? 'Închide editarea' : 'Editează', icon: 'edit', onClick: () => { this.open.has(it.id) ? this.open.delete(it.id) : this.open.add(it.id); this.renderContent(); } },
+      hasLL(it) && { label: 'Arată pe hartă', icon: 'crosshair', onClick: () => this.map.reveal(it.id) },
+      { label: 'Deschide în Google Maps', icon: 'external', onClick: () => window.open(placeUrl(it), '_blank', 'noopener') },
+      { label: 'Duplică', icon: 'copy', onClick: () => this.store.mutate((tr) => { const f = findItem(tr, it.id); f.list.splice(f.index + 1, 0, { ...structuredClone(f.item), id: uid() }); }) },
+      null,
+      { header: 'Mută în' },
+      key !== 'places' && { label: 'Locuri de vizitat', swatch: IDEA_COLOR, onClick: () => move('places') },
+      ...t.days.filter((d) => d.date !== key).map((d) => ({ label: fmtShort(d.date) + (d.subtitle ? ` · ${d.subtitle}` : ''), swatch: DAY_COLORS[t.days.indexOf(d) % DAY_COLORS.length], onClick: () => move(d.date) })),
+      null,
+      { label: 'Șterge', icon: 'trash', danger: true, onClick: () => this.removeItem(it.id) },
+    ].filter((x) => x !== false && x !== undefined));
+  }
+
+  removeItem(id) {
+    this.open.delete(id);
+    this.store.mutate((t) => { const f = findItem(t, id); if (f) f.list.splice(f.index, 1); });
+    toast('Șters. Ctrl+Z pentru a anula.');
+  }
+
+  initSortables() {
+    this.sortables = [...this.content.querySelectorAll('.items[data-list]')].map((el) => new Sortable(el, {
+      group: 'items',
+      animation: 150,
+      draggable: '.item',
+      filter: 'input, textarea, select, a, .card-more, .num, .travel, .editor',
+      preventOnFilter: false,
+      delay: 200,
+      delayOnTouchOnly: true,
+      forceFallback: true,
+      fallbackTolerance: 4,
+      ghostClass: 'ghost',
+      chosenClass: 'chosen',
+      onEnd: (evt) => {
+        const from = evt.from.dataset.list, to = evt.to.dataset.list;
+        const oi = evt.oldDraggableIndex, ni = evt.newDraggableIndex;
+        if (from === to && oi === ni) return;
+        this.store.mutate((t) => {
+          const a = listById(t, from), b = listById(t, to);
+          const [x] = a.splice(oi, 1);
+          if (from !== to) delete x.travelMode;
+          b.splice(ni, 0, x);
+        });
+      },
+    }));
+  }
+
+  // ---------------- Budget ----------------
+  renderBudget() {
+    const t = this.trip;
+    const byCat = Object.fromEntries(Object.keys(CATEGORIES).map((k) => [k, 0]));
+    const add = (cat, v) => { if (v) byCat[cat in byCat ? cat : 'other'] += v; };
+    t.reservations.forEach((r) => add((RES_TYPES[r.type] || RES_TYPES.other).cat, r.cost));
+    const perDay = t.days.map((d) => ({ d, sum: d.items.reduce((s, it) => s + (it.cost || 0), 0) }));
+    t.days.forEach((d) => d.items.forEach((it) => add(it.category || 'activities', it.cost)));
+    t.places.forEach((it) => add(it.category || 'activities', it.cost));
+    const total = Object.values(byCat).reduce((a, b) => a + b, 0);
+    const max = Math.max(1, ...Object.values(byCat));
+    const curInput = h('input', {
+      class: 'cur-input', value: t.currency, maxlength: 3, 'aria-label': 'Monedă',
+      onchange: (e) => {
+        const v = e.target.value.trim().toUpperCase();
+        try { new Intl.NumberFormat('ro-RO', { style: 'currency', currency: v }); this.setTrip({ currency: v }, 'currency', false); }
+        catch { toast('Cod de monedă invalid (ex.: EUR, RON, THB, USD).'); e.target.value = t.currency; }
+      },
+    });
+    const limit = h('input', {
+      type: 'number', min: 0, step: 'any', class: 'budget-limit', value: t.budget ?? '', placeholder: 'Fără limită',
+      onchange: (e) => this.setTrip({ budget: e.target.value === '' ? null : +e.target.value }, 'budget', false),
+    });
+    return this.section('sec-budget', 'Buget', h('div', { class: 'budget' },
+      h('div', { class: 'budget-top' },
+        h('div', null, h('div', { class: 'budget-total' }, fmtMoney(total, t.currency)),
+          h('div', { class: 'hint' }, t.budget ? `din ${fmtMoney(t.budget, t.currency)} (${Math.round((total / t.budget) * 100)}%)` : 'cheltuieli planificate')),
+        h('div', { class: 'budget-settings' },
+          h('label', { class: 'field' }, h('span', null, 'Monedă'), curInput),
+          h('label', { class: 'field' }, h('span', null, 'Limită buget'), limit))),
+      t.budget ? h('div', { class: 'bar big' }, h('div', { class: `fill${total > t.budget ? ' over' : ''}`, style: { width: `${Math.min(100, (total / t.budget) * 100)}%` } })) : null,
+      h('div', { class: 'budget-cats' }, Object.entries(byCat).filter(([, v]) => v).map(([k, v]) => h('div', { class: 'cat-row' },
+        h('span', { class: 'cat-name' }, CATEGORIES[k]),
+        h('div', { class: 'bar' }, h('div', { class: 'fill', style: { width: `${(v / max) * 100}%` } })),
+        h('span', { class: 'cat-val' }, fmtMoney(v, t.currency))))),
+      total === 0 ? h('p', { class: 'hint' }, 'Adaugă costuri la locuri (în editorul fiecărui loc) sau la rezervări.') : null,
+      perDay.some((x) => x.sum) ? h('details', { class: 'per-day' }, h('summary', null, 'Pe zile'),
+        perDay.filter((x) => x.sum).map(({ d, sum }) => h('div', { class: 'cat-row' }, h('span', { class: 'cat-name' }, fmtShort(d.date)), h('span'), h('span', { class: 'cat-val' }, fmtMoney(sum, t.currency))))) : null));
+  }
+
+  // ---------------- Menus ----------------
+  share() {
+    const url = location.href;
+    const done = () => toast('Linkul a fost copiat. Cine îl deschide vede ultima versiune publicată pe GitHub Pages.');
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: this.trip.title, url }).catch(() => {});
+    else navigator.clipboard?.writeText(url).then(done, () => prompt('Copiază linkul:', url));
+  }
+
+  tripMenu(anchor) {
+    openMenu(anchor, [
+      { label: 'Reîncarcă de pe GitHub', icon: 'refresh', onClick: () => this.ctrl.reloadRemote() },
+      { label: 'Exportă JSON', icon: 'download', onClick: () => this.ctrl.exportJSON() },
+      { label: 'Importă JSON (înlocuiește)', icon: 'upload', onClick: () => this.ctrl.importJSON() },
+      { label: 'Exportă locurile pentru Google My Maps (KML)', icon: 'map', onClick: () => this.ctrl.exportKML() },
+      null,
+      { label: 'Setări GitHub', icon: 'settings', onClick: () => this.ctrl.openSettings() },
+      { label: 'Toate călătoriile', icon: 'home', onClick: () => { location.hash = '#/'; } },
+      null,
+      { label: 'Șterge călătoria', icon: 'trash', danger: true, onClick: () => this.ctrl.deleteTrip() },
+    ]);
+  }
+}

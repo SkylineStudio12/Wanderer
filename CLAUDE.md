@@ -1,0 +1,63 @@
+# Hoinar: personal trip planner
+
+Static web app (no build step) hosted on GitHub Pages. Trip data lives in this repo as JSON, so trips are edited by changing files under `data/trips/` and pushing to `main`. The app picks up the new version on its own: when the window regains focus, and every 60 s.
+
+## Editing trips (the usual task)
+
+- One file per trip: `data/trips/<id>.json`. `data/trips/index.json` lists the trips for the home page (`id`, `title`, `startDate`, `endDate`).
+- After every edit, run `node scripts/validate.mjs` (add `--fix` to regenerate `index.json`) and fix any errors before committing.
+- Commit straight to `main` with a short Romanian message (e.g. `Thailanda: adaugă ziua 4 în Ayutthaya`). Pages redeploys in about 1 min. The app reads through the GitHub API, so the change shows up even sooner.
+- Keep the 2-space JSON formatting and the existing `id` values. New ids: any unique string, e.g. `p_<short-slug>`.
+- Look up real coordinates for every place (lat/lng in decimal degrees). A place without coordinates doesn't appear on the map and has no travel times.
+- The user writes in Romanian; write `notes`, `subtitle` and similar fields in Romanian. Keep place `name` in its usual international form.
+
+### Trip schema
+
+```jsonc
+{
+  "version": 1,
+  "id": "thailanda-2024",            // = file name
+  "title": "Thailanda",
+  "startDate": "2024-12-20",         // YYYY-MM-DD
+  "endDate": "2025-01-11",
+  "currency": "THB",                 // ISO 4217
+  "budget": null,                    // optional limit, number
+  "notes": "free text",
+  "reservations": [{
+    "id": "r_x", "type": "flight|hotel|car|train|boat|activity|other",
+    "title": "", "start": "2024-12-20T08:30", "end": "", "confirmation": "",
+    "cost": 0, "url": "", "notes": ""
+  }],
+  "places": [ /* items not yet scheduled ("Locuri de vizitat") */ ],
+  "days": [                          // exactly one entry per date startDate..endDate, in order
+    { "date": "2024-12-20", "subtitle": "", "items": [ /* items, in visiting order */ ] }
+  ]
+}
+```
+
+Item (`days[].items[]` and `places[]`):
+
+```jsonc
+{ "id": "p_x", "type": "place", "name": "Wat Arun", "lat": 13.7437, "lng": 100.4888,
+  "address": "", "time": "09:00", "duration": 90,       // minutes
+  "travelMode": "walk|drive|bike|transit|flight|boat",  // how you get here from the previous place; omit = auto
+  "cost": 200, "category": "food|transport|lodging|activities|shopping|other",
+  "notes": "", "url": "", "gmapsUrl": "" }
+{ "id": "n_x", "type": "note", "text": "free text between places" }
+```
+
+All fields except `id`, `type` and `name` (or `text` for notes) are optional. When you change the date range, add or remove `days` entries to match. The app moves items from out-of-range days to `places`.
+
+## Code map
+
+- `index.html`: shell. Leaflet 1.9.4 and SortableJS 1.15.2 load from cdnjs.
+- `js/app.js`: routing (`#/`, `#/trip/<id>`), load/save controller, GitHub sync, settings, home page.
+- `js/tripView.js`: trip screen (sidebar, overview, reservations, itinerary days, budget).
+- `js/store.js`: state, undo/redo, `normalizeTrip`, constants.
+- `js/sync.js`: GitHub Contents API, static reads, local drafts in localStorage.
+- `js/map.js`: Leaflet map (OSM tiles, Esri street and satellite).
+- `js/routing.js`: travel times via routing.openstreetmap.de (OSRM), with caching and estimated fallbacks; route optimizer.
+- `js/ui.js`: menus, dialogs, place search (Nominatim, coordinates, Google Maps links).
+- `css/app.css`: all styles. Light and dark themes come from CSS variables.
+
+No dependencies to install. To try it locally: `python3 -m http.server` in the repo root, then open http://localhost:8000.
