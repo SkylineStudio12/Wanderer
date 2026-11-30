@@ -54,8 +54,10 @@ const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 
 // Accepts: a JSON object/array, JSON inside a ```json fence or surrounded by
 // text, URI-encoded JSON, or base64/base64url JSON (from an import link).
-export function parsePayload(text) {
-  let s = String(text || '').trim();
+// Every JSON value found in pasted text or an import link: raw, URL-encoded or
+// base64url, with or without a ```json fence.
+function* jsonCandidates(text) {
+  const s = String(text || '').trim();
   const tries = [s];
   try { tries.push(decodeURIComponent(s.replace(/\+/g, ' '))); } catch { /* not encoded */ }
   try {
@@ -70,20 +72,39 @@ export function parsePayload(text) {
     const start = a < 0 ? b : b < 0 ? a : Math.min(a, b);
     if (start < 0) continue;
     const end = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
-    try {
-      const data = JSON.parse(t.slice(start, end + 1));
-      const p = Array.isArray(data) ? { hotels: data } : data;
-      if (!Array.isArray(p.hotels) && !Array.isArray(p.remove)) continue;
-      return {
-        trip: typeof p.trip === 'string' ? p.trip : null,
-        group: typeof p.group === 'string' ? p.group : null,
-        replaceGroup: p.replaceGroup === true,
-        hotels: (p.hotels || []).filter((x) => x && typeof x === 'object'),
-        remove: (p.remove || []).map(String),
-      };
-    } catch { /* try next form */ }
+    try { yield JSON.parse(t.slice(start, end + 1)); } catch { /* try next form */ }
+  }
+}
+
+export function parsePayload(text) {
+  for (const data of jsonCandidates(text)) {
+    const p = Array.isArray(data) ? { hotels: data } : data;
+    if (!p || (!Array.isArray(p.hotels) && !Array.isArray(p.remove))) continue;
+    return {
+      trip: typeof p.trip === 'string' ? p.trip : null,
+      group: typeof p.group === 'string' ? p.group : null,
+      replaceGroup: p.replaceGroup === true,
+      hotels: (p.hotels || []).filter((x) => x && typeof x === 'object'),
+      remove: (p.remove || []).map(String),
+    };
   }
   throw new Error('No accommodation data found in the pasted text. Make sure it is the JSON you got from Claude.');
+}
+
+// Bookings sent through an import link: a list of objects that carry a booking
+// `type`, or { "trip", "reservations": [...] }. Returns null for anything else
+// (compare-stay payloads, for example).
+export function parseBookingsPayload(text, isBookingType) {
+  for (const data of jsonCandidates(text)) {
+    let list = null, trip = null;
+    if (Array.isArray(data)) list = data;
+    else if (data && Array.isArray(data.reservations)) { list = data.reservations; trip = typeof data.trip === 'string' ? data.trip : null; }
+    else if (data && typeof data === 'object' && !Array.isArray(data.hotels) && isBookingType(data.type)) list = [data];
+    if (!list) continue;
+    list = list.filter((x) => x && typeof x === 'object');
+    if (list.length && list.every((x) => isBookingType(x.type))) return { trip, reservations: list };
+  }
+  return null;
 }
 
 export function planImport(trip, payload) {

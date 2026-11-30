@@ -3,11 +3,11 @@ import {
   h, icon, parseDate, fmtDayMonthYear, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
   hasLL, haversine, uid, autosize, toast, LOGO_SVG,
 } from './utils.js';
-import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
+import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
-import { CompareView, parsePayload } from './compare.js';
+import { CompareView, parsePayload, parseBookingsPayload } from './compare.js';
 import { flightCard, loadAirports, airportsReady, airport, airportsList, route as flightRoute } from './flights.js';
 
 const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct with the hotel'];
@@ -15,15 +15,25 @@ const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn 
 
 // Known booking fields, as strings (numbers converted when the booking is built).
 const RES_FIELDS = ['title', 'start', 'end', 'confirmation', 'cost', 'currency', 'priceNote', 'url', 'notes', 'platform', 'image', 'room',
-  'flightNumber', 'airline', 'from', 'to', 'aircraft', 'aircraftCode', 'seat', 'cabin', 'durationMin'];
+  'flightNumber', 'airline', 'from', 'to', 'aircraft', 'aircraftCode', 'seat', 'cabin', 'durationMin',
+  'vehicleType', 'vehicle', 'company', 'city', 'deposit', 'depositType', 'rating'];
 function cleanReservation(x) {
   const v = {};
   for (const k of RES_FIELDS) if (x[k] != null && x[k] !== '') v[k] = String(x[k]).trim();
   for (const k of ['from', 'to', 'aircraftCode', 'currency']) if (v[k]) v[k] = v[k].toUpperCase();
   for (const k of ['start', 'end']) if (v[k]) v[k] = v[k].replace(' ', 'T').slice(0, 16);
+  if (v.vehicleType) v.vehicleType = v.vehicleType.toLowerCase();
   if (v.url && !/^https?:\/\//i.test(v.url)) delete v.url;
   return v;
 }
+// One imported object → { type, v }. Unknown types fall back to `fallback`.
+function importReservation(x, fallback) {
+  const v = cleanReservation(x);
+  const t = importedType(x.type);
+  if (t?.vehicleType && !VEHICLE_TYPES[v.vehicleType]) v.vehicleType = t.vehicleType;
+  return { type: t ? t.type : fallback, v };
+}
+export const isBookingType = (t) => !!importedType(t);
 // "4,500" → 4500, "4.500,50" → 4500.5, "4500,5" → 4500.5
 function parseAmount(s) {
   let t = String(s).replace(/[\s\u00a0]/g, '').replace(/[^\d.,-]/g, '');
@@ -48,22 +58,46 @@ function buildReservation(type, v, tripCur) {
       const leg = v.from && v.to ? `${A?.city || v.from} (${v.from}) → ${B?.city || v.to} (${v.to})` : '';
       v.title = [v.flightNumber, leg].filter(Boolean).join(' ');
     }
+  } else if (type === 'rental') {
+    if (!v.start) return 'Enter the pick-up date.';
+    if (!VEHICLE_TYPES[v.vehicleType]) v.vehicleType = 'scooter';
+    if (v.deposit && !Number.isFinite(parseAmount(v.deposit))) return 'The deposit must be a number.';
+    if (v.rating != null) { const n = Number(v.rating); if (Number.isInteger(n) && n >= 1 && n <= 5) v.rating = n; else delete v.rating; }
+    if (!v.title) v.title = [v.vehicle || VEHICLE_TYPES[v.vehicleType].label, v.company].filter(Boolean).join(' · ');
   } else if (!v.title) return 'Enter a name.';
   if (type === 'hotel') { if (v.start) v.start = v.start.slice(0, 10); if (v.end) v.end = v.end.slice(0, 10); }
-  for (const [k, val] of Object.entries(v)) r[k] = ['cost', 'durationMin'].includes(k) ? parseAmount(val) : val;
+  for (const [k, val] of Object.entries(v)) r[k] = ['cost', 'durationMin', 'deposit'].includes(k) ? parseAmount(val) : val;
   if (r.currency === tripCur) delete r.currency;
   return r;
 }
 
 function reservationPrompt(type, trip) {
   const T = RES_TYPES[type] || RES_TYPES.other;
+  const head = `Extract the booking details (${T.label.toLowerCase()}) from what I send you below (confirmation email, PDF, screenshot, chat with the shop) for my trip "${trip.title}" (${trip.startDate} – ${trip.endDate}, currency ${trip.currency}).
+Reply with ONE \`\`\`json code block containing a list with one object per booking, in this format:`;
+  if (type === 'rental') {
+    return `${head}
+[ { "type": "rental", "vehicleType": "scooter", "vehicle": "Honda Click 160", "company": "Nice Rental", "city": "Chiang Rai", "start": "2026-11-22", "end": "2026-11-28", "cost": 1500, "currency": "${trip.currency}", "deposit": 3000, "depositType": "passport copy", "rating": 4, "url": "", "notes": "" } ]
+Fields:
+- "vehicleType": one of "scooter", "motorbike", "car", "bicycle"
+- "vehicle": make and model, e.g. "Honda Click 160"
+- "company": the rental shop or company
+- "city": where the vehicle is picked up
+- "start" / "end": pick-up and return, as YYYY-MM-DD, or YYYY-MM-DDTHH:MM when the time is known (local time)
+- "cost": total price for the whole rental, a plain number without symbols (not per day)
+- "currency": ISO code, e.g. ${trip.currency}
+- "deposit": the deposit amount, a plain number; "depositType": what was left as deposit (cash, passport, passport copy, card hold)
+- "rating": my verdict from 1 to 5, only if I gave one
+- "url": the shop's website or Google Maps link
+- "notes": one short line about the vehicle or the experience
+Rules: leave out fields you don't know, never invent anything; no booking codes or price notes; no phone numbers, addresses or contract details in "notes" unless I ask; texts in English.`;
+  }
   const ex = type === 'flight'
-    ? '{ "type": "flight", "flightNumber": "TK 1040", "airline": "Turkish Airlines", "from": "OTP", "to": "IST", "start": "2026-11-02T15:35", "end": "2026-11-02T18:05", "durationMin": 90, "aircraft": "Airbus A330", "aircraftCode": "A333", "seat": "11A, 11B", "cabin": "Economy", "confirmation": "ABC123", "cost": 1240, "currency": "EUR", "priceNote": "pentru 2 persoane", "url": "", "notes": "" }'
+    ? '{ "type": "flight", "flightNumber": "TK 1040", "airline": "Turkish Airlines", "from": "OTP", "to": "IST", "start": "2026-11-02T15:35", "end": "2026-11-02T18:05", "durationMin": 90, "aircraft": "Airbus A330", "aircraftCode": "A333", "seat": "11A, 11B", "cabin": "Economy", "confirmation": "ABC123", "cost": 1240, "currency": "EUR", "priceNote": "for 2 people", "url": "", "notes": "" }'
     : type === 'hotel'
-      ? '{ "type": "hotel", "title": "Property name (city)", "start": "2026-12-05", "end": "2026-12-12", "platform": "Booking.com", "confirmation": "123456789", "cost": 8400, "currency": "THB", "priceNote": "7 nights, 2 people", "url": "", "notes": "adresa, ora check-in, contact" }'
-      : `{ "type": "${type}", "title": "Titlu scurt", "start": "2026-12-05T09:00", "end": "2026-12-05T17:00", "confirmation": "", "cost": 0, "currency": "${trip.currency}", "priceNote": "", "url": "", "notes": "" }`;
-  return `Extract the booking details (${T.label.toLowerCase()}) from what I send you below (confirmation email, PDF, screenshot) for my trip "${trip.title}" (${trip.startDate} – ${trip.endDate}, currency ${trip.currency}).
-Reply with ONE \`\`\`json code block containing a list with one object per booking, in this format:
+      ? '{ "type": "hotel", "title": "Property name (city)", "start": "2026-12-05", "end": "2026-12-12", "platform": "Booking.com", "confirmation": "123456789", "cost": 8400, "currency": "THB", "priceNote": "7 nights, 2 people", "url": "", "notes": "address, check-in time, contact" }'
+      : `{ "type": "${type}", "title": "Short title", "start": "2026-12-05T09:00", "end": "2026-12-05T17:00", "confirmation": "", "cost": 0, "currency": "${trip.currency}", "priceNote": "", "url": "", "notes": "" }`;
+  return `${head}
 [ ${ex} ]
 Rules: leave out fields you don't know, never invent anything; dates as YYYY-MM-DD${type === 'hotel' ? '' : ', times as YYYY-MM-DDTHH:MM, in the local time of each place'}${type === 'flight' ? '; "from" and "to" are IATA codes; "durationMin" is the actual flight time in minutes; one object per flight segment' : ''}; "cost" is a plain number, no symbols; texts in English.`;
 }
@@ -265,6 +299,8 @@ export class TripView {
     let raw = null;
     try { raw = sessionStorage.getItem('hoinar:pendingImport'); sessionStorage.removeItem('hoinar:pendingImport'); } catch { /* ignore */ }
     if (!raw) return;
+    const bookings = parseBookingsPayload(raw, isBookingType);
+    if (bookings) { this.previewBookings(bookings.reservations); return; }
     try { this.compare.preview(parsePayload(raw)); } catch (e) { toast(e.message, 5000); }
   }
 
@@ -707,6 +743,49 @@ export class TripView {
     openMenu(anchor, Object.entries(RES_TYPES).map(([k, v]) => ({ label: v.label, icon: v.icon, onClick: () => this.reservationDialog(k) })));
   }
 
+  // Validates and saves a list of { type, v }. Returns an error message, or null when saved.
+  addReservations(list) {
+    const made = [];
+    for (const [i, { type: ty, v }] of list.entries()) {
+      const r = buildReservation(ty, { ...v }, this.cur);
+      if (typeof r === 'string') return list.length > 1 ? `Booking ${i + 1}: ${r}` : r;
+      made.push(r);
+    }
+    this.store.mutate((t) => t.reservations.push(...made));
+    const firstFlight = made.find((r) => r.type === 'flight');
+    if (firstFlight) this.focusFlight = firstFlight.id;
+    if (this.tab !== 'res') this.setTab('res'); else this.renderContent();
+    toast(made.length === 1 ? `${(RES_TYPES[made[0].type] || RES_TYPES.other).label} added.` : `${made.length} bookings added.`);
+    return null;
+  }
+
+  // Bookings that arrived through a #/import/ link: show them, save on "Add".
+  previewBookings(raw) {
+    const items = raw.map((x) => importReservation(x, 'other'));
+    const err = h('p', { class: 'hint err-text' });
+    const label = ({ type, v }) => {
+      if (type === 'rental') {
+        const days = rentalDays(v);
+        return [`${VEHICLE_TYPES[v.vehicleType]?.emoji || '🛵'} ${v.title || [v.vehicle || VEHICLE_TYPES[v.vehicleType]?.label || 'Scooter', v.company].filter(Boolean).join(' · ')}`,
+          v.city, days && `${days} day${days === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
+      }
+      return `${RES_TYPES[type].emoji} ${v.title || v.flightNumber || [v.from, v.to].filter(Boolean).join(' → ') || '(no name)'}`;
+    };
+    openDialog({
+      title: items.length === 1 ? 'Import a booking' : `Import ${items.length} bookings`,
+      body: h('div', { class: 'form' },
+        h('p', { class: 'hint' }, `These bookings will be added to “${this.trip.title}”.`),
+        h('ul', { class: 'import-plan' }, items.map((it) => h('li', { class: 'add' }, h('strong', null, '+'), ' ', label(it),
+          it.v.start ? h('span', { class: 'muted' }, ` · ${[it.v.start, it.v.end].filter(Boolean).join(' → ').replace(/T/g, ' ')}`) : null,
+          it.v.cost ? h('span', { class: 'muted' }, ` · ${fmtMoney(parseAmount(it.v.cost), (it.v.currency || this.cur).toUpperCase())}`) : null))),
+        err),
+      actions: [{ label: 'Cancel' }, {
+        label: 'Add', primary: true,
+        onClick: () => { const e = this.addReservations(items); if (e) { err.textContent = e; return false; } return true; },
+      }],
+    });
+  }
+
   // New bookings are filled in a modal; nothing is saved until "Add".
   reservationDialog(type) {
     const T = RES_TYPES[type] || RES_TYPES.other;
@@ -778,7 +857,7 @@ export class TripView {
       try {
         let data = extractJson(ta.value);
         if (data && !Array.isArray(data)) data = Array.isArray(data.reservations) ? data.reservations : [data];
-        const items = data.filter((x) => x && typeof x === 'object').map((x) => ({ type: RES_TYPES[x.type] ? x.type : type, v: cleanReservation(x) }));
+        const items = data.filter((x) => x && typeof x === 'object').map((x) => importReservation(x, type));
         if (!items.length) throw new Error('The JSON contains no bookings.');
         pending = items;
         jlist.replaceChildren(...items.map(({ type: ty, v }) => h('li', { class: 'add' }, h('strong', null, '+'), ' ', (RES_TYPES[ty] || T).label, ': ', v.title || v.flightNumber || [v.from, v.to].filter(Boolean).join(' → ') || '(no name)',
@@ -801,20 +880,7 @@ export class TripView {
       { key: 'json', label: 'From Claude (JSON)', icon: 'copy', el: json },
     ], (k) => { mode = k; });
 
-    const add = (list) => {
-      const made = [];
-      for (const { type: ty, v } of list) {
-        const r = buildReservation(ty, v, this.cur);
-        if (typeof r === 'string') return r;
-        made.push(r);
-      }
-      this.store.mutate((t) => t.reservations.push(...made));
-      const firstFlight = made.find((r) => r.type === 'flight');
-      if (firstFlight) this.focusFlight = firstFlight.id;
-      if (this.tab !== 'res') this.setTab('res'); else this.renderContent();
-      toast(made.length === 1 ? `${(RES_TYPES[made[0].type] || T).label} added.` : `${made.length} bookings added.`);
-      return null;
-    };
+    const add = (list) => this.addReservations(list);
 
     openDialog({
       title: `Add: ${T.label.toLowerCase()}`,

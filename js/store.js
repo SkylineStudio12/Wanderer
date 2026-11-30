@@ -87,6 +87,15 @@ export const VEHICLE_TYPES = {
 };
 export const vehicleOf = (r) => (VEHICLE_TYPES[r.vehicleType] ? r.vehicleType : 'scooter');
 
+// Booking type of imported JSON: the legacy "car" (car rental) and vehicle names
+// ("scooter", "motorbike"…) become a rental with that vehicleType.
+export function importedType(t) {
+  const k = String(t || '').toLowerCase().trim();
+  if (k === 'car' || k === 'car rental' || k === 'car_rental') return { type: 'rental', vehicleType: 'car' };
+  if (VEHICLE_TYPES[k]) return { type: 'rental', vehicleType: k };
+  return RES_TYPES[k] ? { type: k } : null;
+}
+
 // Rental length: dates only → end minus start (22–28 Nov = 6 days); with times → started
 // 24-hour periods. Same day or no end → 1 day. Returns null without a start.
 export function rentalDays(r) {
