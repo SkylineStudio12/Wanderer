@@ -529,3 +529,20 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
 }
 .res-filter:hover { color: var(--text); background: var(--panel); }
 .res-filter.on { background: var(--dark); border-color: var(--dark); color: var(--dark-ink); }
+
+/* Drag and drop: drop targets and greyed-out areas */
+.dragging .no-drop,
+.dragging .side-head,
+.dragging .side-link,
+.dragging .side-foot,
+.dragging .hero,
+.dragging #sec-notes,
+.dragging #sec-res,
+.dragging #sec-compare,
+.dragging #sec-budget,
+.dragging .itin-head,
+.dragging .add-row { opacity: .3; filter: grayscale(1); transition: opacity .15s; }
+.dragging .side-day:not(.no-drop) { outline: 1.5px dashed var(--border); outline-offset: -3px; }
+.dragging .side-day.drop-hover { background: color-mix(in srgb, var(--accent) 14%, var(--bg)); outline: 2px solid var(--accent); }
+.dragging .no-drop { pointer-events: none; }
+.dragging, .dragging * { -webkit-user-select: none; user-select: none; }

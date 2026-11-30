@@ -12,6 +12,14 @@ import { CompareView, parsePayload } from './compare.js';
 const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct la hotel'];
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
 
+// Days before today (local time) are read-only targets: nothing can be moved into them.
+function isPastDay(key) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key || '')) return false;
+  const n = new Date();
+  const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  return key < today;
+}
+
 const STATUS = {
   saved: { label: 'Salvat', cls: 'ok' },
   dirty: { label: 'Modificări nesalvate', cls: 'warn' },
@@ -669,9 +677,66 @@ export class TripView {
     toast('Șters. Ctrl+Z pentru a anula.');
   }
 
+  // While dragging: grey out everything that can't take the item, and let the
+  // sidebar's day list act as drop targets (drop = append to that day).
+  startDrag(fromKey) {
+    this.dragFrom = fromKey;
+    this.sideTarget = null;
+    this.layout.classList.add('dragging');
+    window.getSelection?.()?.removeAllRanges();
+    const mark = (el, key) => el.classList.toggle('no-drop', isPastDay(key) && key !== fromKey);
+    this.sidebar.querySelectorAll('.side-day').forEach((el) => mark(el, el.dataset.key));
+    this.content.querySelectorAll('.day').forEach((el) => mark(el, el.id.slice(4)));
+    this.onDragMove = (e) => {
+      const pt = e.touches ? e.touches[0] : e;
+      const el = document.elementFromPoint(pt.clientX, pt.clientY)?.closest('.side-day');
+      const ok = el && !el.classList.contains('no-drop') ? el : null;
+      if (this.sideHover !== ok) {
+        this.sideHover?.classList.remove('drop-hover');
+        ok?.classList.add('drop-hover');
+        this.sideHover = ok;
+      }
+      this.sideTarget = ok?.dataset.key || null;
+    };
+    document.addEventListener('pointermove', this.onDragMove, true);
+    document.addEventListener('mousemove', this.onDragMove, true);
+    document.addEventListener('touchmove', this.onDragMove, { capture: true, passive: true });
+  }
+
+  endDrag() {
+    document.removeEventListener('pointermove', this.onDragMove, true);
+    document.removeEventListener('mousemove', this.onDragMove, true);
+    document.removeEventListener('touchmove', this.onDragMove, { capture: true });
+    this.layout.classList.remove('dragging');
+    this.sideHover?.classList.remove('drop-hover');
+    this.sideHover = null;
+    document.querySelectorAll('.no-drop').forEach((el) => el.classList.remove('no-drop'));
+    const target = this.sideTarget;
+    this.sideTarget = null;
+    return target;
+  }
+
+  moveToDay(id, date) {
+    let name = '';
+    this.store.mutate((t) => {
+      const f = findItem(t, id);
+      const day = t.days.find((d) => d.date === date);
+      if (!f || !day) return;
+      const [x] = f.list.splice(f.index, 1);
+      if (f.list !== day.items) delete x.travelMode;
+      day.items.push(x);
+      name = x.name || 'Nota';
+    });
+    this.renderContent();
+    if (name) toast(`„${name}” a fost mutat în ${fmtLong(date)}.`);
+  }
+
   initSortables() {
     this.sortables = [...this.content.querySelectorAll('.items[data-list]')].map((el) => new Sortable(el, {
-      group: 'items',
+      // Nothing can be moved into a past day (reordering inside it is still allowed).
+      group: { name: 'items', pull: true, put: (to) => !isPastDay(to.el.dataset.list) },
+      scroll: true,
+      bubbleScroll: true,
       animation: 150,
       draggable: '.item',
       filter: 'input, textarea, select, a, .card-more, .num, .travel, .editor',
@@ -682,8 +747,11 @@ export class TripView {
       fallbackTolerance: 4,
       ghostClass: 'ghost',
       chosenClass: 'chosen',
+      onStart: (evt) => this.startDrag(evt.from.dataset.list),
       // Uses ids and the dropped item's visible neighbours, so it also works when a list is filtered.
       onEnd: (evt) => {
+        const sideTarget = this.endDrag();
+        if (sideTarget) { this.moveToDay(evt.item.dataset.id, sideTarget); return; }
         const from = evt.from.dataset.list, to = evt.to.dataset.list;
         if (from === to && evt.oldIndex === evt.newIndex) return;
         const sib = (el, dir) => { let n = el[dir]; while (n && !n.classList?.contains('item')) n = n[dir]; return n?.dataset.id; };
