@@ -3047,7 +3047,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/krabi-p-n-boutique-house/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/2094074/0/1b397f5f6f2d1df244ea7d41b5a42b1d.jpeg?ce=3",
-      "id": "h_6i9qm9q"
+      "id": "h_6i9qm9q",
+      "lat": 8.05924,
+      "lng": 98.91243
     },
     {
       "pricePerNight": 380,
