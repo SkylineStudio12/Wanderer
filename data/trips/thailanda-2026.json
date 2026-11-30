@@ -3177,7 +3177,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/ava-sea-resort/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://cdn6.agoda.net/images/icons/promotions/mega-sale-2026-q1-v1.svg",
-      "id": "h_78azby7"
+      "id": "h_78azby7",
+      "lat": 7.72117,
+      "lng": 98.76554
     },
     {
       "rating": 8.7,
@@ -3191,7 +3193,9 @@
       "source": "Agoda, 30 Nov 2026",
       "url": "https://www.agoda.com/krabi-seabass-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
       "image": "https://pix8.agoda.net/hotelImages/1989587/0/adc340148e3c3cea76941674c3ab361f.jpeg?ce=2",
-      "id": "h_3hlqjvp"
+      "id": "h_3hlqjvp",
+      "lat": 8.07007,
+      "lng": 98.91526
     },
     {
       "rating": 9.1,
