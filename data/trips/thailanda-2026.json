@@ -1085,7 +1085,8 @@
           "kind": "restaurant",
           "time": "11:20",
           "category": "food",
-          "cost": 500
+          "cost": 500,
+          "notes": "Azi lucram si mancam de aici. Azi luam biletele "
         }
       ]
     },
