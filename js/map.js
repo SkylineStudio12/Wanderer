@@ -150,7 +150,7 @@ export class TripMap {
       const hot = focusIds.has(f.id);
       if (hot) (focusPts ||= []).push(...arc);
       L.polyline(arc, {
-        color: hot ? '#e8554e' : '#1c2027', weight: hot ? 3.5 : 2.5, opacity: spec.focusId && !hot ? 0.3 : 0.9,
+        color: hot ? '#2f66f2' : '#1c2027', weight: hot ? 3.5 : 2.5, opacity: spec.focusId && !hot ? 0.3 : 0.9,
         dashArray: '7 7', interactive: false,
       }).addTo(g);
       const i = Math.floor(arc.length / 2);
