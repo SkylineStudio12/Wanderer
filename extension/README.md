@@ -16,6 +16,8 @@ Sends the hotels of a Booking.com or Agoda search (with your filters) to Wandere
 3. **Send** opens Wanderer with the import preview; press **Apply**. Hotels are placed on the map from their name and area (about one per second).
 4. In Compare stays, sort by **most places nearby** to see which hotel is closest to your "To visit" places.
 
+**Hostels are never sent**: properties with "hostel" or "backpackers" in the name, or offering dorm beds, are left out (the panel says how many).
+
 Booking shows 25 hotels per page and Agoda loads more as you scroll: scroll or go to the next page and send again. Agoda shows prices per night by default; the total is computed from the dates (if you switch Agoda to "total stay" prices, they are read as totals). Hotels already in Compare stays are matched by name and only updated.
 
 **Settings** (in the panel): the Wanderer address (default `https://skylinestudio12.github.io/Wanderer/`) and, optionally, a trip id.

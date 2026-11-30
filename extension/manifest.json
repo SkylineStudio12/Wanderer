@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Wanderer: send Booking.com and Agoda hotels",
   "short_name": "Wanderer",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Sends the hotels of a Booking.com or Agoda search (with your filters) to Wanderer’s Compare stays, with prices, ratings and photos.",
   "icons": {
     "16": "icons/icon-16.png",

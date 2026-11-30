@@ -1,7 +1,7 @@
 // Wanderer: Agoda search results (see common.js). Agoda shows the price per night by default;
 // when its "total stay" display is on, the price is taken as the total.
 (() => {
-  const { $, text, parsePrice, nightsBetween, sourceLabel, clean } = window.wandererKit;
+  const { $, text, parsePrice, nightsBetween, sourceLabel, clean, isHostel } = window.wandererKit;
   const CARD = '[data-selenium="hotel-item"], li[data-hotelid], [data-element-name="property-card"]';
 
   function search() {
@@ -63,6 +63,7 @@
         breakfast: /breakfast included|mic dejun inclus/i.test(all) || undefined,
         cancellation: /free cancellation|anulare gratuit/i.test(all) ? 'Free cancellation' : undefined,
         source,
+        hostel: isHostel(name, all) || undefined,
       });
     }).filter(Boolean);
   }

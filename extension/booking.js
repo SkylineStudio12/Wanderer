@@ -1,6 +1,6 @@
 // Wanderer: Booking.com results page (see common.js).
 (() => {
-  const { $, text, parsePrice, nightsBetween, sourceLabel, clean } = window.wandererKit;
+  const { $, text, parsePrice, nightsBetween, sourceLabel, clean, isHostel } = window.wandererKit;
 
   function search() {
     const q = new URLSearchParams(location.search);
@@ -58,6 +58,7 @@
         breakfast: /breakfast included|mic dejun inclus/i.test(all) || undefined,
         cancellation: /free cancellation|anulare gratuit/i.test(all) ? 'Free cancellation' : undefined,
         source,
+        hostel: isHostel(name, all) || undefined,
       };
       return clean(h);
     }).filter(Boolean);

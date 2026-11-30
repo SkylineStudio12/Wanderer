@@ -43,8 +43,12 @@ window.wandererKit = (() => {
 
   const nightsBetween = (a, b) => { const n = a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : null; return n > 0 ? n : null; };
   const sourceLabel = (site) => { const d = new Date(); return `${site}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
+  // Hostels are never sent: by name ("… Hostel", "Backpackers"), by the property type the site
+  // shows, or by dorm beds in the offered room.
+  const isHostel = (name, cardText) => /\bhostels?\b|backpacker/i.test(name)
+    || /\b(?:hostel|dormitory|dorm room|dorm bed|bed in (?:a |an )?\d*[- ]?(?:bed )?(?:mixed |female |male )?dorm)/i.test(cardText);
   const clean = (h) => Object.fromEntries(Object.entries(h).filter(([, v]) => v !== undefined && v !== '' && v !== null && !Number.isNaN(v)));
-  return { DEFAULT_APP, store, $, text, MON, parsePrice, nightsBetween, sourceLabel, clean };
+  return { DEFAULT_APP, store, $, text, MON, parsePrice, nightsBetween, sourceLabel, clean, isHostel };
 })();
 
 // site = { name, search() → { checkIn, checkOut, nights, dest, adults }, readCards() → hotels[], count() → number }
@@ -95,7 +99,9 @@ window.wandererPanel = (site) => {
   const money = (h) => (h.totalPrice != null ? `${h.currency || ''} ${h.totalPrice.toLocaleString('en-US')}`.trim() : '');
 
   async function openPanel() {
-    const hotels = site.readCards();
+    const read = site.readCards();
+    const hotels = read.filter((h) => !h.hostel);
+    const skipped = read.length - hotels.length;
     const s = site.search();
     const cfg = await store.get();
     const dm = (d) => (d ? `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}` : '');
@@ -126,7 +132,7 @@ window.wandererPanel = (site) => {
     const sendBtn = panel.querySelector('.send');
     const update = () => {
       const n = boxes.filter((b) => b.checked).length;
-      hint.textContent = `${n} of ${hotels.length} selected`;
+      hint.textContent = `${n} of ${hotels.length} selected${skipped ? ` · ${skipped} hostel${skipped === 1 ? '' : 's'} left out` : ''}`;
       sendBtn.disabled = !n;
       panel.querySelector('.all').textContent = n ? 'Select none' : 'Select all';
     };
@@ -135,7 +141,7 @@ window.wandererPanel = (site) => {
     panel.querySelector('.x').onclick = () => { panel.remove(); panel = null; fab.style.display = ''; };
     const payload = () => {
       const val = (n) => panel.querySelector(`input[name=${n}]`).value.trim();
-      const p = { group: val('group') || undefined, hotels: boxes.filter((b) => b.checked).map((b) => hotels[+b.dataset.i]) };
+      const p = { group: val('group') || undefined, hotels: boxes.filter((b) => b.checked).map((b) => { const { hostel, ...h } = hotels[+b.dataset.i]; return h; }) };
       if (val('trip')) p.trip = val('trip');
       return p;
     };
@@ -162,7 +168,7 @@ window.wandererPanel = (site) => {
   document.documentElement.append(host);
   // The sites replace the results without reloading the page: keep the button's count fresh.
   const label = fab.querySelector('span');
-  const refresh = () => { const n = site.count(); label.textContent = `Send ${n} hotels to Wanderer`; host.style.display = n ? '' : 'none'; };
+  const refresh = () => { const n = site.readCards().filter((h) => !h.hostel).length; label.textContent = `Send ${n} hotels to Wanderer`; host.style.display = n ? '' : 'none'; };
   refresh();
   new MutationObserver(() => { clearTimeout(refresh.t); refresh.t = setTimeout(refresh, 400); }).observe(document.body, { childList: true, subtree: true });
 };
