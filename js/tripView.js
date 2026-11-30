@@ -267,7 +267,9 @@ export class TripView {
     this.layout = h('div', { class: 'trip-layout' },
       top,
       h('div', { class: 'body' }, (this.rail = h('nav', { class: 'rail', 'aria-label': 'Trip sections' })), h('div', { class: 'content-wrap' }, this.banner, this.content), this.mapWrap),
-      h('button', { class: 'mobile-toggle', onclick: () => this.toggleMobileMap() }, icon('map', 18), h('span', null, 'Map')));
+      h('button', { class: 'mobile-toggle', 'aria-label': 'Show the map', onclick: () => this.toggleMobileMap() }, icon('map', 18), h('span', null, 'Map')),
+      // Phones: floating "+" for the current section (bottom right), the map button stacked above it.
+      h('button', { class: 'fab-add', 'aria-label': 'Add', title: 'Add', onclick: (e) => this.fabAdd(e.currentTarget) }, icon('plus', 24)));
     this.root.replaceChildren(this.layout);
     this.initMapResizer();
 
@@ -380,11 +382,29 @@ export class TripView {
     try { this.compare.preview(parsePayload(raw)); } catch (e) { toast(e.message, 5000); }
   }
 
+  // What the floating "+" adds in each section (null: no button).
+  fabAction() {
+    const t = this.trip;
+    switch (this.tab) {
+      case 'res': return (anchor) => this.addReservationMenu(anchor);
+      case 'places': return () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: 'places' });
+      case 'itinerary': {
+        const day = t.days.find((d) => !isPastDay(d.date)) || t.days[0];
+        return day ? () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date }) : null;
+      }
+      case 'compare': return () => this.compare.editDialog(null);
+      default: return null;
+    }
+  }
+
+  fabAdd(anchor) { this.fabAction()?.(anchor); }
+
   toggleMobileMap() {
     this.layout.classList.remove('fab-hidden');
     const on = this.layout.classList.toggle('show-map');
     const btn = this.layout.querySelector('.mobile-toggle');
     btn.replaceChildren(icon(on ? 'list' : 'map', 18), h('span', null, on ? 'List' : 'Map'));
+    btn.setAttribute('aria-label', on ? 'Show the list' : 'Show the map');
     setTimeout(() => { this.map.map.invalidateSize(); if (on) this.map.shown(); }, 50);
   }
 
@@ -804,6 +824,7 @@ export class TripView {
         .map((tb) => ({ label: tb.label, icon: tb.icon, onClick: () => this.setTab(tb.key) }))),
     }, icon('menu', 22));
     this.rail.replaceChildren(...btns, more);
+    this.layout?.classList.toggle('no-add', !this.fabAction());
     this.fitRail();
     requestAnimationFrame(() => this.fitRail()); // once the bar is laid out
     if (!this._railResize) { this._railResize = () => this.fitRail(); window.addEventListener('resize', this._railResize); }
@@ -890,7 +911,7 @@ export class TripView {
   renderPanel() {
     switch (this.tab) {
       case 'res': return this.section('sec-res', 'Bookings', this.renderReservations(), {
-        actions: h('button', { class: 'btn small', onclick: (e) => this.addReservationMenu(e.currentTarget) }, icon('plus', 16), 'Add'),
+        actions: h('button', { class: 'btn small desk-only', onclick: (e) => this.addReservationMenu(e.currentTarget) }, icon('plus', 16), 'Add'),
       });
       case 'places': return h('div', { class: 'tab-split' }, this.renderDayStrip({ futureOnly: true }), h('div', { class: 'tab-main' }, this.section('sec-places', 'To visit', this.renderPlaces())));
       case 'compare': return this.compare.render();

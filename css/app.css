@@ -351,7 +351,7 @@ h2.big { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; }
 .leaflet-popup-content { font-size: 14px; }
 .leaflet-control-layers, .leaflet-bar { border: 0 !important; box-shadow: var(--shadow) !important; border-radius: 10px !important; overflow: hidden; }
 
-.mobile-toggle { display: none; }
+.mobile-toggle, .fab-add { display: none; }
 
 /* ---------- Menus / dialogs / toast ---------- */
 .menu {
@@ -891,9 +891,22 @@ input.top-title:focus { outline: none; background: var(--panel); box-shadow: ins
   .rail-btn.on .rail-label { display: inline; font-size: 16px; font-weight: 500; white-space: nowrap; }
   .rail-more { margin-left: auto; }
   .rail-tip { display: none; }
-  .mobile-toggle { bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
-  .mobile-toggle { transition: transform .25s ease, opacity .2s ease; }
-  .fab-hidden .mobile-toggle { transform: translate(-50%, 24px); opacity: 0; pointer-events: none; }
+  /* Floating buttons, bottom right above the section bar: "+" for the current section, the map above it.
+     Without a "+" (Budget, or while the map is shown) the map button takes its place. */
+  .mobile-toggle, .fab-add {
+    display: grid; place-items: center; position: fixed; left: auto; right: 16px; transform: none; z-index: 1000;
+    width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .18), 0 1px 3px rgba(0, 0, 0, .08);
+    transition: transform .25s ease, opacity .2s ease;
+  }
+  .fab-add { bottom: calc(92px + env(safe-area-inset-bottom)); background: var(--accent); color: #fff; }
+  .mobile-toggle { bottom: calc(160px + env(safe-area-inset-bottom)) !important; background: var(--bg); color: var(--text); }
+  .mobile-toggle > span:not(.ic) { display: none; }
+  .mobile-toggle .ic svg { width: 22px; height: 22px; }
+  .no-add .fab-add, .show-map .fab-add { display: none; }
+  .no-add .mobile-toggle, .show-map .mobile-toggle { bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+  .fab-hidden .mobile-toggle, .fab-hidden .fab-add { transform: translateY(24px); opacity: 0; pointer-events: none; }
+  .desk-only { display: none !important; }
   .rail { transition: transform .25s ease, opacity .2s ease; }
   .fab-hidden .rail { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
   .rail-more:not([hidden]) { display: grid; }
