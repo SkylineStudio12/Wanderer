@@ -122,6 +122,26 @@
       "cost": 177,
       "notes": "Căsuță.",
       "currency": "EUR"
+    },
+    {
+      "id": "r_i2fcluu",
+      "type": "flight",
+      "title": "",
+      "start": "",
+      "end": "",
+      "confirmation": "",
+      "cost": null,
+      "notes": ""
+    },
+    {
+      "id": "r_efsdk8s",
+      "type": "flight",
+      "title": "",
+      "start": "",
+      "end": "",
+      "confirmation": "",
+      "cost": null,
+      "notes": ""
     }
   ],
   "places": [
