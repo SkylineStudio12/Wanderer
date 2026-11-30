@@ -102,6 +102,36 @@ Rules: leave out fields you don't know, never invent anything; no booking codes 
 Rules: leave out fields you don't know, never invent anything; dates as YYYY-MM-DD${type === 'hotel' ? '' : ', times as YYYY-MM-DDTHH:MM, in the local time of each place'}${type === 'flight' ? '; "from" and "to" are IATA codes; "durationMin" is the actual flight time in minutes; one object per flight segment' : ''}; "cost" is a plain number, no symbols; texts in English.`;
 }
 
+// Date plus an optional time. Its value is YYYY-MM-DD or YYYY-MM-DDTHH:MM.
+// Exposes value/type like an input so the add dialog can treat it as one.
+function dateTimeInput(value, onChange) {
+  const d = h('input', { type: 'date', 'aria-label': 'Date' });
+  const t = h('input', { type: 'time', 'aria-label': 'Time (optional)', title: 'Time (optional)' });
+  const set = (v) => { d.value = String(v || '').slice(0, 10); t.value = String(v || '').slice(11, 16); };
+  const get = () => (d.value ? (t.value ? `${d.value}T${t.value}` : d.value) : '');
+  set(value);
+  const changed = () => {
+    const v = get();
+    if (v && !(v.slice(0, 4) >= '1950' && v.slice(0, 4) <= '2150')) return;
+    onChange?.(v);
+  };
+  d.addEventListener('change', changed);
+  t.addEventListener('change', changed);
+  return { el: h('div', { class: 'dt-pair' }, d, t), type: 'pair', get value() { return get(); }, set value(v) { set(v); }, dispatchEvent() { changed(); } };
+}
+const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const ratingOptions = (cur) => [h('option', { value: '' }, 'No rating'),
+  ...[5, 4, 3, 2, 1].map((n) => h('option', { value: String(n), selected: Number(cur) === n }, `${stars(n)}  ${n}/5`))];
+const vehicleOptions = (cur) => Object.entries(VEHICLE_TYPES).map(([k, x]) => h('option', { value: k, selected: k === cur }, `${x.emoji} ${x.label}`));
+const groupTitle = (text) => h('div', { class: 'form-group-title' }, text);
+// "6 days · 250 THB/day" for a rental, from start/end/cost.
+function rentalSummary(r, cur) {
+  const n = rentalDays(r);
+  if (!n) return '';
+  const cost = parseAmount(r.cost ?? '');
+  return [`${n} ${n === 1 ? 'day' : 'days'}`, Number.isFinite(cost) && cost > 0 && `${fmtMoney(cost / n, cur)} per day`].filter(Boolean).join(' · ');
+}
+
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
   catch {
@@ -141,6 +171,7 @@ export class TripView {
     this.ctrl = ctrl;
     this.store = ctrl.store;
     this.open = new Set();
+    this.peek = new Set(); // rental cards showing their notes
     this.collapsed = new Set();
     this.resFilter = 'all';
     this.placeFilter = 'all';
@@ -438,6 +469,37 @@ export class TripView {
   // Booking.com-style card for a stay: photo, name, area and map link, room and booking details,
   // price for the whole stay on the right. Address, platform and cost fall back to the matching
   // accommodation place in the itinerary.
+  // Vehicle rental: tap the card to reveal the notes, "Details" opens the editor.
+  rentalCard(r, { toggle, open }) {
+    const V = VEHICLE_TYPES[vehicleOf(r)];
+    const cur = r.currency || this.cur;
+    const n = rentalDays(r);
+    const peek = this.peek.has(r.id);
+    const nice = (d) => (d ? `${fmtDayMonthYear(d.slice(0, 10))}${d.length > 10 ? `, ${d.slice(11, 16)}` : ''}` : '?');
+    const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+    const rating = Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5 ? r.rating : null;
+    return h('div', {
+      class: `rcard${open ? ' open' : ''}${peek ? ' peek' : ''}`,
+      onclick: () => { if (peek) this.peek.delete(r.id); else this.peek.add(r.id); this.renderContent(); },
+    },
+      h('div', { class: 'rcard-emoji', 'aria-hidden': 'true' }, V.emoji),
+      h('div', { class: 'rcard-main' },
+        h('div', { class: 'rcard-title' }, r.vehicle || r.title || V.label),
+        h('div', { class: 'rcard-sub' }, [r.company, r.city].filter(Boolean).join(' · ') || V.label),
+        h('div', { class: 'rcard-when' }, r.start ? `${nice(r.start)} → ${r.end ? nice(r.end) : '?'}` : 'No dates yet'),
+        rating && h('div', { class: 'rcard-stars', title: `${rating}/5`, 'aria-label': `Rating ${rating} out of 5` }, stars(rating)),
+        r.notes && (peek ? h('div', { class: 'rcard-note' }, r.notes) : h('div', { class: 'rcard-more' }, 'Tap to show notes'))),
+      h('div', { class: 'rcard-aside' },
+        n && h('div', { class: 'scard-stay' }, `${n} ${n === 1 ? 'day' : 'days'}`),
+        r.cost != null ? h('div', { class: 'rcard-price' }, fmtMoney(r.cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
+        r.cost != null && n && h('div', { class: 'scard-sub' }, `${fmtMoney(r.cost / n, cur)} per day`),
+        r.deposit != null && h('div', { class: 'scard-sub' }, `Deposit ${fmtMoney(r.deposit, cur)}${r.depositType ? ` (${r.depositType})` : ''}`),
+        r.deposit == null && r.depositType && h('div', { class: 'scard-sub' }, `Deposit: ${r.depositType}`),
+        h('div', { class: 'scard-actions' },
+          r.url && h('a', { class: 'btn small', href: r.url, target: '_blank', rel: 'noopener', onclick: (e) => e.stopPropagation() }, 'Open link'),
+          h('button', { class: 'btn small primary-blue', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 14)))));
+  }
+
   stayCard(r, { toggle, open }) {
     const b = this.bookedStays().find((x) => x.id === r.id);
     const p = b?.place || {};
@@ -810,7 +872,39 @@ export class TripView {
     };
 
     const dateType = type === 'hotel' ? 'date' : 'datetime-local';
+    const rental = type === 'rental';
+    const calc = h('small', { class: 'hint' });
+    const recalc = () => {
+      const cur = (fields.currency?.value.trim().toUpperCase() || this.cur);
+      calc.textContent = rentalSummary({ start: fields.start.value, end: fields.end.value, cost: fields.cost.value }, validCurrency(cur) ? cur : this.cur);
+    };
+    const pair = (key) => { const x = dateTimeInput('', recalc); fields[key] = x; return x.el; };
     const manual = h('div', { class: 'form' },
+      rental && [
+        groupTitle('What & where'),
+        h('div', { class: 'row3' },
+          f('Vehicle type', (fields.vehicleType = h('select', null, vehicleOptions('scooter')))),
+          f('Vehicle', inp('vehicle', { placeholder: 'Honda Click 160' })),
+          f('Company', inp('company', { placeholder: 'Nice Rental' }))),
+        h('div', { class: 'row2' },
+          f('City', inp('city', { placeholder: 'Chiang Rai' })),
+          f('Link', inp('url', { type: 'url', placeholder: 'https://' }))),
+        f('Title (optional)', inp('title', { placeholder: 'Built from the vehicle and company when empty' })),
+        groupTitle('When'),
+        h('div', { class: 'row2' }, f('Pick-up (time optional)', pair('start')), f('Return (time optional)', pair('end'))),
+        groupTitle('Money'),
+        h('div', { class: 'row2' },
+          f('Total cost', inp('cost', { type: 'number', min: 0, step: 'any', oninput: recalc })),
+          f('Currency', inp('currency', { maxlength: 3, placeholder: this.cur, style: { textTransform: 'uppercase' }, oninput: recalc }))),
+        h('div', { class: 'row2' },
+          f('Deposit', inp('deposit', { type: 'number', min: 0, step: 'any' })),
+          f('Deposit type', inp('depositType', { placeholder: 'cash, passport, passport copy…' }))),
+        calc,
+        groupTitle('Verdict'),
+        f('Rating', (fields.rating = h('select', null, ratingOptions('')))),
+        f('Notes', (fields.notes = h('textarea', { rows: 2, placeholder: 'One short line about the vehicle or the shop' }))),
+        err],
+      !rental && [
       type === 'flight' && [
         h('div', { class: 'row3' },
           f('Flight', inp('flightNumber', { placeholder: 'TK 1040', autocomplete: 'off' })),
@@ -839,7 +933,7 @@ export class TripView {
       f('Price note', inp('priceNote', { placeholder: 'e.g. for 2 people' })),
       f('Link', inp('url', { type: 'url', placeholder: 'https://' })),
       f('Notes', (fields.notes = h('textarea', { rows: 2 }))),
-      err);
+      err]);
 
     // ---- "From Claude (JSON)" tab ----
     const ta = h('textarea', { class: 'import-text', rows: 9, placeholder: 'Paste Claude’s reply here (the JSON block)…' });
@@ -910,7 +1004,7 @@ export class TripView {
 
   renderReservations() {
     const t = this.trip;
-    if (!t.reservations.length) return h('p', { class: 'hint' }, 'Flights, stays, car rentals, tickets. Add them to keep them at hand and in the budget.');
+    if (!t.reservations.length) return h('p', { class: 'hint' }, 'Flights, stays, scooter and car rentals, tickets. Add them to keep them at hand and in the budget.');
     const sorted = [...t.reservations].sort((a, b) => (a.start || '9').localeCompare(b.start || '9'));
     const typeOf = (r) => (RES_TYPES[r.type] ? r.type : 'other');
     const count = (k) => sorted.filter((r) => typeOf(r) === k).length;
@@ -954,6 +1048,15 @@ export class TripView {
       });
     };
     const f = (label, el) => h('label', { class: 'field' }, h('span', null, label), el);
+    const curInp = () => h('input', {
+      value: r.currency || '', maxlength: 3, placeholder: this.cur, style: { textTransform: 'uppercase' },
+      onchange: (e) => {
+        const v = e.target.value.trim().toUpperCase();
+        if (v && !validCurrency(v)) { toast('Invalid currency code (e.g. EUR, USD, THB).'); e.target.value = r.currency || ''; return; }
+        upd({ currency: v && v !== this.cur ? v : undefined }, 'currency', false);
+      },
+    });
+    const rental = r.type === 'rental';
     const when = [fmtDateTime(r.start), fmtDateTime(r.end)].filter(Boolean).join(' → ');
     const flight = r.type === 'flight';
     const toggle = () => {
@@ -963,10 +1066,11 @@ export class TripView {
     };
     const up = (key) => h('input', { value: r[key] || '', maxlength: 3, placeholder: 'OTP', style: { textTransform: 'uppercase' }, oninput: (e) => upd({ [key]: e.target.value.toUpperCase() }, key) });
     const stay = r.type === 'hotel';
-    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}${stay ? ' is-stay' : ''}` },
+    return h('div', { class: `res${isOpen ? ' open' : ''}${flight ? ' is-flight' : ''}${stay ? ' is-stay' : ''}${rental ? ' is-rental' : ''}` },
       flight && flightCard(r, { money: (v) => fmtMoney(v, r.currency || this.cur), onToggle: toggle, open: isOpen }),
       stay && this.stayCard(r, { toggle, open: isOpen }),
-      !flight && !stay && h('div', { class: 'res-head', onclick: toggle },
+      rental && this.rentalCard(r, { toggle, open: isOpen }),
+      !flight && !stay && !rental && h('div', { class: 'res-head', onclick: toggle },
         h('span', { class: 'res-icon' }, icon(type.icon, 18)),
         h('div', { class: 'res-main' },
           h('div', { class: 'res-title' }, r.title || type.label),
@@ -977,22 +1081,32 @@ export class TripView {
           f('Type', h('select', { onchange: (e) => upd({ type: e.target.value }, 'type', false) },
             Object.entries(RES_TYPES).map(([k, v]) => h('option', { value: k, selected: k === r.type }, v.label)))),
           f('Title', inp('title', 'text', { placeholder: type.label }))),
+        rental && [
+          groupTitle('What & where'),
+          h('div', { class: 'row3' },
+            f('Vehicle type', h('select', { onchange: (e) => upd({ vehicleType: e.target.value }, 'vehicleType', false) }, vehicleOptions(vehicleOf(r)))),
+            f('Vehicle', inp('vehicle', 'text', { placeholder: 'Honda Click 160' })),
+            f('Company', inp('company', 'text', { placeholder: 'Nice Rental' }))),
+          h('div', { class: 'row2' }, f('City', inp('city', 'text', { placeholder: 'Chiang Rai' })), f('Link', inp('url', 'url', { placeholder: 'https://' }))),
+          groupTitle('When'),
+          h('div', { class: 'row2' },
+            f('Pick-up (time optional)', dateTimeInput(r.start, (v) => upd({ start: v }, 'start', false)).el),
+            f('Return (time optional)', dateTimeInput(r.end, (v) => upd({ end: v }, 'end', false)).el)),
+          groupTitle('Money'),
+          h('div', { class: 'row2' }, f('Total cost', inp('cost', 'number', { min: 0, step: 'any' })), f('Currency', curInp())),
+          h('div', { class: 'row2' }, f('Deposit', inp('deposit', 'number', { min: 0, step: 'any' })), f('Deposit type', inp('depositType', 'text', { placeholder: 'cash, passport, passport copy…' }))),
+          r.priceNote && h('div', { class: 'field' }, h('span', null, 'Earlier price note'), h('div', { class: 'readonly-note' }, r.priceNote)),
+          groupTitle('Verdict'),
+          f('Rating', h('select', { onchange: (e) => upd({ rating: e.target.value ? +e.target.value : undefined }, 'rating', false) }, ratingOptions(r.rating)))],
         flight && [
           h('div', { class: 'row3' }, f('Flight', inp('flightNumber', 'text', { placeholder: 'TK 1040' })), f('From (IATA)', up('from')), f('To (IATA)', up('to'))),
           h('div', { class: 'row3' }, f('Airline', inp('airline', 'text', { placeholder: 'Turkish Airlines' })), f('Aircraft', inp('aircraft', 'text', { placeholder: 'Airbus A330' })), f('Aircraft code (ICAO)', inp('aircraftCode', 'text', { placeholder: 'A333' }))),
           h('div', { class: 'row2' }, f('Seats', inp('seat', 'text', { placeholder: '11A, 11B' })), f('Duration (min)', inp('durationMin', 'number', { min: 0 })))],
-        h('div', { class: 'row2' }, f(dateOnly ? 'Check-in' : 'Start', whenInp('start')), f(dateOnly ? 'Check-out' : 'End', whenInp('end'))),
-        h('div', { class: 'row3' }, f('Booking code', inp('confirmation')), f('Cost', inp('cost', 'number', { min: 0, step: 'any' })),
-          f('Currency', h('input', {
-            value: r.currency || '', maxlength: 3, placeholder: this.cur, style: { textTransform: 'uppercase' },
-            onchange: (e) => {
-              const v = e.target.value.trim().toUpperCase();
-              if (v && !validCurrency(v)) { toast('Invalid currency code (e.g. EUR, USD, THB).'); e.target.value = r.currency || ''; return; }
-              upd({ currency: v && v !== this.cur ? v : undefined }, 'currency', false);
-            },
-          }))),
-        f('Price note', inp('priceNote', 'text', { placeholder: 'e.g. for 2 people, includes the connecting flight' })),
-        f('Link', inp('url', 'url', { placeholder: 'https://' })),
+        !rental && [
+          h('div', { class: 'row2' }, f(dateOnly ? 'Check-in' : 'Start', whenInp('start')), f(dateOnly ? 'Check-out' : 'End', whenInp('end'))),
+          h('div', { class: 'row3' }, f('Booking code', inp('confirmation')), f('Cost', inp('cost', 'number', { min: 0, step: 'any' })), f('Currency', curInp())),
+          f('Price note', inp('priceNote', 'text', { placeholder: 'e.g. for 2 people, includes the connecting flight' })),
+          f('Link', inp('url', 'url', { placeholder: 'https://' }))],
         stay && h('div', { class: 'row2' },
           f('Platform', inp('platform', 'text', { list: 'res-platforms-edit', placeholder: 'Booking.com, Agoda…' })),
           f('Photo link', inp('image', 'url', { placeholder: 'https://…/photo.jpg' }))),

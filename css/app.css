@@ -960,3 +960,35 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
   .scard-aside { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; min-width: 0; }
   .scard-actions { flex-direction: row; margin-top: 0; padding-top: 0; }
 }
+
+/* ---------- Rental cards (Bookings) ---------- */
+.res.is-rental { padding: 0; background: none; }
+.res.is-rental .editor { background: var(--card); border-radius: 0 0 var(--radius) var(--radius); padding: 14px 16px; margin-top: -8px; }
+.rcard {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; padding: 14px; cursor: pointer;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 14px; transition: box-shadow .15s;
+}
+.rcard:hover { box-shadow: var(--shadow); }
+.rcard.open { border-color: var(--faint); }
+.rcard-emoji { width: 64px; height: 64px; border-radius: 12px; background: var(--panel); display: grid; place-items: center; font-size: 34px; line-height: 1; }
+.rcard-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.rcard-title { font-size: 18px; font-weight: 500; line-height: 1.25; }
+.rcard-sub { color: var(--muted); }
+.rcard-stars { color: #f5a623; letter-spacing: 1px; font-size: 15px; }
+.rcard-note { margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--border); color: var(--muted); white-space: pre-wrap; }
+.rcard-more { font-size: 13px; color: var(--link); }
+.rcard-aside { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 4px; min-width: 150px; }
+.rcard-price { font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
+@container (max-width: 640px) {
+  .rcard { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+  .rcard-emoji { width: 48px; height: 48px; font-size: 26px; }
+  .rcard-aside { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; min-width: 0; }
+  .rcard-aside .scard-actions { flex-direction: row; margin-top: 0; padding-top: 0; }
+}
+
+/* Form groups (rental form) and the date + optional time pair */
+.form-group-title { font-size: 13px; font-weight: 500; color: var(--text); border-top: 1px solid var(--border); margin-top: 2px; padding-top: 10px; }
+.form-group-title:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.dt-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 132px); gap: 6px; }
+.dt-pair input { width: 100%; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 8px 10px; min-height: 38px; }
+.readonly-note { color: var(--muted); font-size: 14px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; }
