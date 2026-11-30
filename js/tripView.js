@@ -321,14 +321,20 @@ export class TripView {
     });
     const start = dateInput(t.startDate, 'Data de început', (v) => this.setDates(v, t.endDate));
     const end = dateInput(t.endDate, 'Data de sfârșit', (v) => this.setDates(t.startDate, v));
+    // The title input sizes itself to its text so the dates can sit on the same line.
+    const fit = (el) => { el.size = Math.max(4, [...el.value].length + 1); };
+    const title = h('input', {
+      class: 'trip-title', value: t.title, 'aria-label': 'Titlul călătoriei',
+      oninput: (e) => { fit(e.target); this.setTrip({ title: e.target.value }, 'title'); },
+    });
+    fit(title);
+    const n = t.days.length;
     return h('section', { class: 'hero', id: 'sec-overview' },
-      h('input', {
-        class: 'trip-title', value: t.title, 'aria-label': 'Titlul călătoriei',
-        oninput: (e) => { this.setTrip({ title: e.target.value }, 'title'); },
-      }),
-      t.notes && h('div', { class: 'trip-desc', title: 'Clic pentru a edita nota', onclick: () => this.editNotes() }, t.notes),
-      h('div', { class: 'date-chip' }, icon('calendar', 16), start, h('span', null, '–'), end),
-      h('div', { class: 'hero-sub' }, t.startDate && t.endDate ? `${t.days.length} ${t.days.length === 1 ? 'zi' : 'zile'} · ${fmtDM(t.startDate)} – ${fmtDM(t.endDate)}` : 'Alege datele călătoriei'));
+      h('div', { class: 'hero-row' },
+        title,
+        h('div', { class: 'date-chip', title: 'Perioada călătoriei' }, start, h('span', { class: 'dash' }, '–'), end,
+          n ? h('span', { class: 'days-count' }, `${n} ${n === 1 ? 'zi' : 'zile'}`) : null)),
+      t.notes && h('div', { class: 'trip-desc', title: 'Clic pentru a edita nota', onclick: () => this.editNotes() }, t.notes));
   }
 
   setDates(a, b) {

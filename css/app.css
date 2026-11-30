@@ -682,3 +682,23 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
   .ds-month { position: static; padding: 0 4px 2px; writing-mode: vertical-rl; transform: rotate(180deg); align-self: center; }
   .side-day { width: 48px; height: 52px; }
 }
+
+/* Compact header: title and dates on one line */
+.hero { padding-top: 22px; margin-bottom: 10px; }
+.hero-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.trip-title {
+  width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto;
+  font-size: clamp(22px, 4cqi, 28px); font-weight: 800; letter-spacing: -.015em; padding: 2px 6px; margin-left: -6px;
+}
+.hero .date-chip { margin-top: 0; padding: 3px 6px 3px 12px; gap: 4px; font-size: 14px; }
+.hero .date-chip input { font-size: 14px; padding: 2px 0; }
+.hero .date-chip .dash { color: var(--muted); }
+.days-count { color: var(--muted); font-weight: 600; font-size: 13px; padding: 0 8px 0 6px; border-left: 1px solid var(--border); margin-left: 4px; }
+.trip-desc { margin-top: 4px; font-size: 15px; }
+.tabs { margin-bottom: 16px; }
+@media (max-width: 900px) { .hero { padding-top: 14px; } }
+.trip-title { field-sizing: content; min-width: 4ch; }
+.hero .date-chip input[type="date"] { width: 9.2em; min-width: 0; }
+.hero .date-chip { flex-wrap: nowrap; }
+.hero .date-chip input[type="date"] { width: 8.7em; }
+@container (max-width: 520px) { .days-count { display: none; } }
