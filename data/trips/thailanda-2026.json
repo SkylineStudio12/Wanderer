@@ -611,7 +611,9 @@
       "duration": 120,
       "cost": 0,
       "category": "activities",
-      "kind": "beach"
+      "kind": "beach",
+      "lat": 7.72117,
+      "lng": 98.76554
     },
     {
       "id": "i_9hucqxz",
@@ -621,7 +623,9 @@
       "notes": "Optional one- or two-night getaway with quiet beaches and local villages.",
       "duration": 1440,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 7.77283,
+      "lng": 99.07845
     },
     {
       "id": "i_2uizeqi",
@@ -632,7 +636,9 @@
       "duration": 120,
       "cost": 0,
       "category": "activities",
-      "kind": "village"
+      "kind": "village",
+      "lat": 7.55984,
+      "lng": 99.05729
     },
     {
       "id": "i_lsoigtt",
@@ -642,7 +648,9 @@
       "notes": "Combine with Phi Phi Leh on an early-morning island tour.",
       "duration": 180,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 7.75224,
+      "lng": 98.77668
     },
     {
       "id": "i_4b8ywji",
@@ -652,7 +660,9 @@
       "notes": "Dramatic limestone cliffs, lagoons and iconic coastal scenery.",
       "duration": 180,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "lat": 7.75224,
+      "lng": 98.77668
     },
     {
       "id": "i_ere4puw",
@@ -662,7 +672,9 @@
       "notes": "Visit early. Swimming in the bay is prohibited.",
       "duration": 60,
       "category": "activities",
-      "kind": "beach"
+      "kind": "beach",
+      "lat": 8.11117,
+      "lng": 99.10973
     },
     {
       "id": "i_49fvk43",
@@ -672,7 +684,9 @@
       "notes": "Turquoise lagoon enclosed by towering limestone cliffs.",
       "duration": 45,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.11117,
+      "lng": 99.10973
     },
     {
       "id": "i_w2frwn6",
