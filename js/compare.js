@@ -334,6 +334,7 @@ export class CompareView {
         h('button', { class: 'icon-btn', title: 'Options', onclick: (e) => this.hotelMenu(e.currentTarget, x) }, icon('more'))),
       h('div', { class: 'badges' }, badges, x.group && !this.group ? h('span', { class: 'badge' }, x.group) : null),
       h('div', { class: 'cmp-img' }, img,
+        h('button', { class: 'cmp-remove', type: 'button', title: 'Not for us: remove from the comparison', 'aria-label': `Remove ${x.name}`, onclick: () => this.removeOne(x) }, icon('x', 18)),
         h('button', { class: `heart${x.favorite ? ' on' : ''}`, title: x.favorite ? 'Remove from favourites' : 'Favourite', onclick: () => this.mutateHotel(x.id, (y) => { y.favorite = !y.favorite; if (!y.favorite) delete y.favorite; }) },
           h('span', { html: `<svg width="18" height="18" viewBox="0 0 24 24" fill="${x.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>` }))),
       h('div', { class: 'cmp-price' },
@@ -352,8 +353,14 @@ export class CompareView {
       { label: 'Open the booking page', short: 'Link', icon: 'external', emoji: '🔗', tile: true, disabled: !x.url, onClick: () => window.open(x.url, '_blank', 'noopener') },
       { label: 'Add to Bookings', short: 'Book', icon: 'bed', emoji: '🏨', tile: true, onClick: () => this.toReservation(x) },
       null,
-      { label: 'Remove from comparison', icon: 'trash', danger: true, onClick: () => this.removeMany([x]) },
+      { label: 'Remove from comparison', icon: 'trash', danger: true, onClick: () => this.removeOne(x) },
     ]);
+  }
+
+  // One click, no question: the toast offers Undo.
+  removeOne(x) {
+    this.v.store.mutate((t) => { t.compare = (t.compare || []).filter((y) => y.id !== x.id); });
+    toast(`Removed “${x.name}”.`, 6000, { label: 'Undo', onClick: () => this.v.store.undo() });
   }
 
   removeMany(list) {

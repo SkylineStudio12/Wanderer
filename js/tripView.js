@@ -523,20 +523,48 @@ export class TripView {
 
   // Compared stays without coordinates: find them from the address (one request per second,
   // as OpenStreetMap's search asks), then store them so the map can show them.
+  // The region of the trip: every place with a location, padded by ~1° (about 100 km).
+  // Hotel searches are limited to it, so a "Farm Bungalow" doesn't land in England.
+  tripRegion() {
+    const t = this.trip;
+    const pts = [...t.places, ...t.days.flatMap((d) => d.items)].filter(hasLL);
+    if (!pts.length) return null;
+    const lats = pts.map((p) => p.lat), lngs = pts.map((p) => p.lng);
+    return { w: Math.min(...lngs) - 1, e: Math.max(...lngs) + 1, s: Math.min(...lats) - 1, n: Math.max(...lats) + 1 };
+  }
+
+  // Compared stays without coordinates (or with coordinates outside the trip's region): find
+  // them from their name and area within the region, one request per second as OpenStreetMap
+  // asks, then store them so the map can show them.
   async locateCompared(group) {
     if (this.locating) return;
+    const R = this.tripRegion();
+    const inRegion = (p) => !R || (p.lat >= R.s && p.lat <= R.n && p.lng >= R.w && p.lng <= R.e);
+    const misplaced = (this.trip.compare || []).filter((x) => hasLL(x) && !inRegion(x));
+    if (misplaced.length) {
+      const ids = new Set(misplaced.map((x) => x.id));
+      this.store.mutate((t) => { for (const y of t.compare || []) if (ids.has(y.id)) { delete y.lat; delete y.lng; } }, { soft: true });
+      misplaced.forEach((x) => this.geoTried?.delete(x.id));
+    }
     const todo = (this.trip.compare || []).filter((x) => !hasLL(x) && (x.address || x.name) && (!group || x.group === group) && !this.geoTried?.has(x.id));
     if (!todo.length) return;
     this.locating = true;
     this.geoTried ||= new Set();
+    const box = R ? [R.w, R.n, R.e, R.s] : null;
     try {
       for (const x of todo) {
         this.geoTried.add(x.id);
-        // Name first (exact spot), then the address; the area alone as a last resort (approximate).
-        const queries = [...new Set([`${x.name}, ${x.area || ''}`.replace(/,\s*$/, ''), x.address, x.area && `${x.area}, ${x.address?.split(',').slice(-1)[0] || ''}`.replace(/,\s*$/, '')].filter(Boolean))];
+        // The group usually names the place ("Krabi 5-12 Dec" → "Krabi").
+        const where = x.area || (x.group || '').replace(/\s*\d.*$/, '').trim();
+        const queries = [...new Set([
+          [x.name, where].filter(Boolean).join(', '),
+          x.address,
+          x.name,
+          where && x.area ? `${x.area}, ${(x.group || '').replace(/\s*\d.*$/, '').trim()}` : null,
+        ].filter(Boolean))];
         let hit = null;
         for (const q of queries) {
-          hit = (await geocode(q).catch(() => []))[0];
+          hit = (await geocode(q, box, { bounded: !!box }).catch(() => [])).find(inRegion);
           await new Promise((r) => setTimeout(r, 1100));
           if (hit) break;
         }

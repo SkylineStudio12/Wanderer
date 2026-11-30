@@ -46,7 +46,7 @@
         name,
         url: link ? cleanUrl(link.href, s) : undefined,
         image: /^https?:/.test(img?.getAttribute('src') || '') ? img.src : undefined,
-        area: text($(card, '[data-testid="address"]')) || undefined,
+        area: text($(card, '[data-testid="address"], [data-testid="address-link"], [data-testid="location"]')) || undefined,
         description: [text($(card, '[data-testid="distance"]')), text($(card, '[data-testid="recommended-units"] h4, [data-testid="recommended-units"] [role="link"]'))].filter(Boolean).join(' · ') || undefined,
         rating: score ? Number(score.replace(',', '.')) : undefined,
         reviews: reviews ? Number(reviews.replace(/[^\d]/g, '')) || undefined : undefined,

@@ -150,9 +150,11 @@ export function parseLocation(q) {
   return { name, lat, lng, address: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, gmapsUrl: /^https?:/.test(s) ? s : undefined };
 }
 
-export async function geocode(q, viewbox) {
+// viewbox: [west, north, east, south]; bounded: only results inside it.
+export async function geocode(q, viewbox, { bounded = false } = {}) {
   const p = new URLSearchParams({ format: 'jsonv2', q, limit: '8', 'accept-language': 'en' });
   if (viewbox) p.set('viewbox', viewbox.join(','));
+  if (viewbox && bounded) p.set('bounded', '1');
   const r = await fetch(`https://nominatim.openstreetmap.org/search?${p}`);
   if (!r.ok) throw new Error(`Search unavailable (${r.status})`);
   const j = await r.json();

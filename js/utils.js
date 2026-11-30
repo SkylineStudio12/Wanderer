@@ -157,10 +157,14 @@ export function autosize(ta) {
 }
 
 let toastTimer;
-export function toast(msg, ms = 2800) {
+// action: optional { label, onClick } shown as a button in the toast (e.g. Undo).
+export function toast(msg, ms = 2800, action = null) {
   let el = document.getElementById('toast');
   if (!el) { el = h('div', { id: 'toast', role: 'status' }); document.body.append(el); }
   el.textContent = msg;
+  if (action) {
+    el.append(h('button', { class: 'toast-action', type: 'button', onclick: () => { el.classList.remove('show'); action.onClick(); } }, action.label));
+  }
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), ms);
