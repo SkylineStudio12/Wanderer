@@ -486,7 +486,9 @@
       "notes": "Guided kayaking through limestone caves and mangroves.",
       "duration": 180,
       "category": "activities",
-      "kind": "activity"
+      "kind": "activity",
+      "lat": 8.39674,
+      "lng": 98.74283
     },
     {
       "id": "i_95pib92",
@@ -496,7 +498,9 @@
       "notes": "Prehistoric cave paintings. Combine with Bor Thor kayaking.",
       "duration": 45,
       "category": "activities",
-      "kind": "historic"
+      "kind": "historic",
+      "lat": 8.11196,
+      "lng": 98.6769
     },
     {
       "id": "i_y4z9hbz",
@@ -506,7 +510,9 @@
       "notes": "Multi-tiered waterfall surrounded by tropical rainforest.",
       "duration": 120,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.27244,
+      "lng": 98.92465
     },
     {
       "id": "i_0jne8uu",
@@ -516,7 +522,9 @@
       "notes": "Rainforest trails, waterfalls and wildlife.",
       "duration": 180,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 8.14761,
+      "lng": 98.87069
     },
     {
       "id": "i_v0d95jn",
@@ -527,7 +535,9 @@
       "duration": 180,
       "cost": 0,
       "category": "activities",
-      "kind": "other"
+      "kind": "other",
+      "lat": 7.7547,
+      "lng": 98.78042
     },
     {
       "id": "i_h51j0kh",
@@ -537,7 +547,9 @@
       "notes": "Twin limestone mountains and caves accessible by longtail boat.",
       "duration": 90,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "lat": 7.7547,
+      "lng": 98.78042
     },
     {
       "id": "i_whqf4ol",
