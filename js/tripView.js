@@ -8,7 +8,7 @@ import { TripMap } from './map.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode } from './ui.js';
 import { CompareView, parsePayload } from './compare.js';
-import { flightCard, loadAirports, airportsReady, route as flightRoute } from './flights.js';
+import { flightCard, loadAirports, airportsReady, airport, route as flightRoute } from './flights.js';
 
 const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct la hotel'];
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
@@ -414,14 +414,95 @@ export class TripView {
 
   // ---------------- Reservations ----------------
   addReservationMenu(anchor) {
-    openMenu(anchor, Object.entries(RES_TYPES).map(([k, v]) => ({
-      label: v.label, icon: v.icon,
-      onClick: () => {
-        const r = { id: uid('r'), type: k, title: '', start: '', end: '', confirmation: '', cost: null, notes: '' };
-        this.open.add(r.id);
-        this.store.mutate((t) => t.reservations.push(r));
-      },
-    })));
+    openMenu(anchor, Object.entries(RES_TYPES).map(([k, v]) => ({ label: v.label, icon: v.icon, onClick: () => this.reservationDialog(k) })));
+  }
+
+  // New bookings are filled in a modal; nothing is saved until "Adaugă".
+  reservationDialog(type) {
+    const T = RES_TYPES[type] || RES_TYPES.other;
+    const fields = {};
+    const f = (label, el, hint) => h('label', { class: 'field' }, h('span', null, label), el, hint);
+    const inp = (key, attrs = {}) => (fields[key] = h('input', { ...attrs }));
+    const upper = (key, ph) => inp(key, { maxlength: 3, placeholder: ph, style: { textTransform: 'uppercase' }, autocomplete: 'off' });
+    const err = h('p', { class: 'hint err-text' });
+
+    // Airport codes: show the airport name as you type (needs the airport list).
+    const aptHint = (key) => {
+      const el = h('small', { class: 'apt-hint' });
+      const show = () => {
+        const a = airport(fields[key].value.trim());
+        el.textContent = fields[key].value.trim().length === 3 ? (a ? `${a.name}, ${a.city}` : 'Cod necunoscut') : '';
+      };
+      loadAirports().then(() => { fields[key].addEventListener('input', show); show(); });
+      return el;
+    };
+
+    const dateType = type === 'hotel' ? 'date' : 'datetime-local';
+    const body = h('div', { class: 'form' },
+      type === 'flight' && [
+        h('div', { class: 'row3' },
+          f('Zbor', inp('flightNumber', { placeholder: 'TK 1040', autocomplete: 'off' })),
+          f('De la (IATA)', upper('from', 'OTP'), aptHint('from')),
+          f('La (IATA)', upper('to', 'IST'), aptHint('to'))),
+        h('div', { class: 'row2' }, f('Plecare (ora locală)', inp('start', { type: dateType })), f('Sosire (ora locală)', inp('end', { type: dateType }))),
+        h('div', { class: 'row3' },
+          f('Companie', inp('airline', { placeholder: 'Turkish Airlines' })),
+          f('Avion', inp('aircraft', { placeholder: 'Airbus A330' })),
+          f('Cod avion (ICAO)', inp('aircraftCode', { placeholder: 'A333', style: { textTransform: 'uppercase' } }))),
+        h('div', { class: 'row3' },
+          f('Locuri', inp('seat', { placeholder: '11A, 11B' })),
+          f('Clasă', inp('cabin', { placeholder: 'Economy' })),
+          f('Durată (min)', inp('durationMin', { type: 'number', min: 0, placeholder: 'ex.: 90' })))],
+      type !== 'flight' && [
+        f(type === 'hotel' ? 'Nume cazare' : 'Titlu', inp('title', { placeholder: T.label })),
+        h('div', { class: 'row2' },
+          f(type === 'hotel' ? 'Check-in' : 'Început', inp('start', { type: dateType })),
+          f(type === 'hotel' ? 'Check-out' : 'Sfârșit', inp('end', { type: dateType })))],
+      type === 'hotel' && f('Platformă', inp('platform', { list: 'res-platforms', placeholder: 'Booking.com, Agoda…' })),
+      type === 'hotel' && h('datalist', { id: 'res-platforms' }, PLATFORMS.map((p) => h('option', { value: p }))),
+      h('div', { class: 'row3' },
+        f('Cod rezervare', inp('confirmation', { autocomplete: 'off' })),
+        f('Cost', inp('cost', { type: 'number', min: 0, step: 'any' })),
+        f('Monedă', inp('currency', { maxlength: 3, placeholder: this.cur, style: { textTransform: 'uppercase' } }))),
+      f('Notă la preț', inp('priceNote', { placeholder: 'ex.: pentru 2 persoane' })),
+      f('Link', inp('url', { type: 'url', placeholder: 'https://' })),
+      f('Notițe', (fields.notes = h('textarea', { rows: 2 }))),
+      err);
+
+    openDialog({
+      title: `Adaugă: ${T.label.toLowerCase()}`,
+      wide: true,
+      body,
+      actions: [{ label: 'Renunță' }, {
+        label: 'Adaugă', primary: true,
+        onClick: () => {
+          const v = Object.fromEntries(Object.entries(fields).map(([k, el]) => [k, el.value.trim()]));
+          for (const k of ['from', 'to', 'aircraftCode', 'currency']) if (v[k]) v[k] = v[k].toUpperCase();
+          const okDate = (d) => !d || (d.slice(0, 4) >= '1950' && d.slice(0, 4) <= '2150');
+          if (!okDate(v.start) || !okDate(v.end)) { err.textContent = 'Verifică datele: anul trebuie scris complet.'; return false; }
+          if (v.start && v.end && v.end < v.start) { err.textContent = 'Sfârșitul este înaintea începutului.'; return false; }
+          if (v.currency && !validCurrency(v.currency)) { err.textContent = 'Cod de monedă invalid (ex.: EUR, RON, THB).'; return false; }
+          if (type === 'flight') {
+            if (!v.flightNumber && !(v.from && v.to)) { err.textContent = 'Completează numărul zborului sau aeroporturile.'; return false; }
+            const A = airport(v.from), B = airport(v.to);
+            const leg = v.from && v.to ? `${A?.city || v.from} (${v.from}) → ${B?.city || v.to} (${v.to})` : '';
+            v.title = [v.flightNumber, leg].filter(Boolean).join(' ');
+          } else if (!v.title) { err.textContent = 'Completează numele.'; return false; }
+          const r = { id: uid('r'), type };
+          for (const [k, val] of Object.entries(v)) {
+            if (val === '') continue;
+            r[k] = ['cost', 'durationMin'].includes(k) ? +val : val;
+          }
+          if (r.currency === this.cur) delete r.currency;
+          this.store.mutate((t) => t.reservations.push(r));
+          if (type === 'flight') this.focusFlight = r.id;
+          if (this.tab !== 'res') this.setTab('res'); else this.renderContent();
+          toast(`${T.label} adăugat${type === 'hotel' || type === 'activity' ? 'ă' : ''}.`);
+          return true;
+        },
+      }],
+    });
+    setTimeout(() => body.querySelector('input')?.focus(), 50);
   }
 
   renderReservations() {
@@ -489,7 +570,7 @@ export class TripView {
         h('span', { class: 'res-icon' }, icon(type.icon, 18)),
         h('div', { class: 'res-main' },
           h('div', { class: 'res-title' }, r.title || type.label),
-          h('div', { class: 'res-meta' }, [when, r.confirmation && `Cod: ${r.confirmation}`].filter(Boolean).join(' · ') || 'Fără detalii')),
+          h('div', { class: 'res-meta' }, [when, r.platform, r.confirmation && `Cod: ${r.confirmation}`].filter(Boolean).join(' · ') || 'Fără detalii')),
         r.cost ? h('span', { class: 'res-cost' }, fmtMoney(r.cost, r.currency || this.cur)) : null),
       isOpen && h('div', { class: 'editor', onclick: (e) => e.stopPropagation() },
         h('div', { class: 'row2' },
