@@ -567,3 +567,19 @@ h2.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
   font-size: 19px; box-shadow: 0 1px 3px rgba(16, 24, 40, .12);
 }
 .num.emoji-pin > * { transform: none; }
+
+/* Map: "Locuri de vizitat" as emoji markers with labels */
+.epin-wrap { background: none; border: 0; }
+.epin {
+  width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .28), 0 0 0 1px rgba(0, 0, 0, .04); transition: transform .15s;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 19px; line-height: 1;
+}
+.epin-label {
+  position: absolute; top: 40px; left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font: 600 13px/1.2 Inter, system-ui, sans-serif; color: #1c2027;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
+}
+.epin-label.hidden { visibility: hidden; }
+.hl .epin { transform: scale(1.25); }
+.leaflet-marker-icon.epin-wrap:hover { z-index: 9999 !important; }

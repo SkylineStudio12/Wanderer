@@ -1,5 +1,5 @@
 /* global L */
-import { DAY_COLORS, IDEA_COLOR } from './store.js';
+import { DAY_COLORS, IDEA_COLOR, KINDS, kindOf } from './store.js';
 import { HOTEL_COLOR } from './compare.js';
 import { hasLL, fmtShort } from './utils.js';
 
@@ -12,6 +12,17 @@ function pinIcon(color, label, small) {
     iconSize: small ? [22, 22] : [30, 30],
     iconAnchor: small ? [11, 22] : [15, 30],
     popupAnchor: [0, small ? -22 : -30],
+  });
+}
+
+// "Locuri de vizitat": white round marker with the place's emoji and its name underneath.
+function emojiIcon(emoji, name) {
+  return L.divIcon({
+    className: 'epin-wrap',
+    html: `<div class="epin"><span>${esc(emoji)}</span></div><div class="epin-label">${esc(name)}</div>`,
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+    popupAnchor: [0, -18],
   });
 }
 
@@ -39,7 +50,8 @@ export class TripMap {
     this.fitted = false;
     this.onMarkerClick = onMarkerClick;
     if (onMapClick) this.map.on('contextmenu', (e) => onMapClick(e.latlng));
-    new ResizeObserver(() => this.map.invalidateSize()).observe(el);
+    new ResizeObserver(() => { this.map.invalidateSize(); this.declutter(); }).observe(el);
+    this.map.on('zoomend moveend', () => this.declutter());
   }
 
   collect(trip) {
@@ -52,7 +64,7 @@ export class TripMap {
     });
     groups.push({
       key: 'places', color: IDEA_COLOR, label: 'Locuri de vizitat', idea: true,
-      pts: trip.places.filter(hasLL).map((it) => ({ id: it.id, name: it.name, lat: it.lat, lng: it.lng, n: '' })),
+      pts: trip.places.filter(hasLL).map((it) => ({ id: it.id, name: it.name, lat: it.lat, lng: it.lng, n: '', emoji: KINDS[kindOf(it)].emoji })),
     });
     groups.push({
       key: 'compare', color: HOTEL_COLOR, label: 'Cazare de comparat', idea: true,
@@ -77,7 +89,7 @@ export class TripMap {
       }
       for (const p of g.pts) {
         const m = L.marker([p.lat, p.lng], {
-          icon: pinIcon(g.color, p.n, g.idea && !p.big),
+          icon: p.emoji ? emojiIcon(p.emoji, p.name) : pinIcon(g.color, p.n, g.idea && !p.big),
           opacity: dim ? 0.35 : 1,
           zIndexOffset: dim ? -500 : 0,
           title: p.name,
@@ -90,6 +102,23 @@ export class TripMap {
       }
     }
     if (!this.fitted) { this.fitted = this.fit(); }
+    this.declutter();
+  }
+
+  // Hide name labels that would overlap a label already shown (like a map's own label declutter).
+  declutter() {
+    cancelAnimationFrame(this.declutterRaf);
+    this.declutterRaf = requestAnimationFrame(() => {
+      const labels = [...this.map.getContainer().querySelectorAll('.epin-label')];
+      const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const shown = [];
+      for (const el of labels) {
+        el.classList.remove('hidden');
+        const r = el.getBoundingClientRect();
+        const clash = shown.some((s) => hit(r, s));
+        if (clash) el.classList.add('hidden'); else shown.push(r);
+      }
+    });
   }
 
   fit(key = this.focus) {
