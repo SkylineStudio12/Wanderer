@@ -382,7 +382,8 @@
           "address": "137 Moo.5, T. Nong Pa Klang,A.Muang, Nong Pa Khrang, 50000 Chiang Mai, Thailand",
           "notes": "Hotel 7-14 nov; scump pentru ce oferă",
           "category": "lodging",
-          "time": "13:00"
+          "time": "13:00",
+          "cost": 34338.92
         },
         {
           "id": "p_khaosudsoi",
