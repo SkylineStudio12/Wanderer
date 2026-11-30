@@ -188,6 +188,7 @@
     },
     {
       "id": "r_ewz3xg3",
+      "image": "assets/vehicles/honda-click-160-green.webp",
       "type": "rental",
       "start": "2026-11-22T11:30",
       "end": "2026-11-28T11:30",
@@ -203,6 +204,7 @@
     },
     {
       "id": "r_qqw3qhl",
+      "image": "assets/vehicles/honda-click-160-black.webp",
       "type": "rental",
       "start": "2026-11-29",
       "end": "2026-12-05",

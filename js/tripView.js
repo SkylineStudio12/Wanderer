@@ -182,7 +182,6 @@ export class TripView {
     this.ctrl = ctrl;
     this.store = ctrl.store;
     this.open = new Set();
-    this.peek = new Set(); // rental cards showing their notes
     this.collapsed = new Set();
     this.resFilter = 'all';
     this.placeFilter = 'all';
@@ -480,35 +479,25 @@ export class TripView {
   // Booking.com-style card for a stay: photo, name, area and map link, room and booking details,
   // price for the whole stay on the right. Address, platform and cost fall back to the matching
   // accommodation place in the itinerary.
-  // Vehicle rental: tap the card to reveal the notes, "Details" opens the editor.
+  // Vehicle rental, same layout as the stay cards: photo, vehicle, company and city,
+  // dates and days, price. Deposit, rating and notes live in "Details".
   rentalCard(r, { toggle, open }) {
     const V = VEHICLE_TYPES[vehicleOf(r)];
     const cur = r.currency || this.cur;
     const n = rentalDays(r);
-    const peek = this.peek.has(r.id);
-    const nice = (d) => (d ? `${fmtDayMonthYear(d.slice(0, 10))}${d.length > 10 ? `, ${d.slice(11, 16)}` : ''}` : '?');
     const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
-    const rating = Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5 ? r.rating : null;
-    return h('div', {
-      class: `rcard${open ? ' open' : ''}${peek ? ' peek' : ''}`,
-      onclick: () => { if (peek) this.peek.delete(r.id); else this.peek.add(r.id); this.renderContent(); },
-    },
-      h('div', { class: 'rcard-emoji', 'aria-hidden': 'true' }, V.emoji),
-      h('div', { class: 'rcard-main' },
-        h('div', { class: 'rcard-title' }, r.vehicle || r.title || V.label),
-        h('div', { class: 'rcard-sub' }, [r.company, r.city].filter(Boolean).join(' · ') || V.label),
-        h('div', { class: 'rcard-when' }, r.start ? `${nice(r.start)} → ${r.end ? nice(r.end) : '?'}` : 'No dates yet'),
-        rating && h('div', { class: 'rcard-stars', title: `${rating}/5`, 'aria-label': `Rating ${rating} out of 5` }, stars(rating)),
-        r.notes && (peek ? h('div', { class: 'rcard-note' }, r.notes) : h('div', { class: 'rcard-more' }, 'Tap to show notes'))),
-      h('div', { class: 'rcard-aside' },
-        n && h('div', { class: 'scard-stay' }, `${n} ${n === 1 ? 'day' : 'days'}`),
-        r.cost != null ? h('div', { class: 'rcard-price' }, fmtMoney(r.cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
-        r.cost != null && n && h('div', { class: 'scard-sub' }, `${fmtMoney(r.cost / n, cur)} per day`),
-        r.deposit != null && h('div', { class: 'scard-sub' }, `Deposit ${fmtMoney(r.deposit, cur)}${r.depositType ? ` (${r.depositType})` : ''}`),
-        r.deposit == null && r.depositType && h('div', { class: 'scard-sub' }, `Deposit: ${r.depositType}`),
-        h('div', { class: 'scard-actions' },
-          r.url && h('a', { class: 'btn small', href: r.url, target: '_blank', rel: 'noopener', onclick: (e) => e.stopPropagation() }, 'Open link'),
-          h('button', { class: 'btn small primary-blue', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 14)))));
+    const ph = () => h('div', { class: 'scard-emoji', 'aria-hidden': 'true' }, V.emoji);
+    return h('div', { class: `scard is-vehicle${open ? ' open' : ''}`, onclick: toggle },
+      h('div', { class: 'scard-img' },
+        r.image ? h('img', { src: r.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(ph()) }) : ph()),
+      h('div', { class: 'scard-main' },
+        h('div', { class: 'scard-title' }, r.vehicle || r.title || V.label),
+        h('div', { class: 'scard-loc' }, [r.company, r.city].filter(Boolean).join(' · ') || V.label),
+        h('div', { class: 'scard-dates' }, r.start ? [fmtRange(r.start, r.end), n && `${n} ${n === 1 ? 'day' : 'days'}`].filter(Boolean).join(' · ') : 'No dates yet')),
+      h('div', { class: 'scard-aside' },
+        r.cost != null ? h('div', { class: 'scard-price' }, fmtMoney(r.cost, cur)) : h('div', { class: 'scard-sub' }, 'Price not added yet'),
+        r.cost != null && n > 1 && h('div', { class: 'scard-sub' }, `${fmtMoney(r.cost / n, cur)} per day`),
+        h('button', { class: 'btn scard-btn', onclick: stop(toggle) }, open ? 'Close' : 'Details', icon('right', 16))));
   }
 
   // Accommodation card: photo, name, city + map link, dates and nights, price.
@@ -891,7 +880,9 @@ export class TripView {
         h('div', { class: 'row2' },
           f('City', inp('city', { placeholder: 'Chiang Rai' })),
           f('Link', inp('url', { type: 'url', placeholder: 'https://' }))),
-        f('Title (optional)', inp('title', { placeholder: 'Built from the vehicle and company when empty' })),
+        h('div', { class: 'row2' },
+          f('Title (optional)', inp('title', { placeholder: 'Built from the vehicle and company when empty' })),
+          f('Photo link', inp('image', { type: 'url', placeholder: 'https://…/photo.jpg' }))),
         groupTitle('When'),
         h('div', { class: 'row2' }, f('Pick-up (time optional)', pair('start')), f('Return (time optional)', pair('end'))),
         groupTitle('Money'),
@@ -1090,6 +1081,7 @@ export class TripView {
             f('Vehicle', inp('vehicle', 'text', { placeholder: 'Honda Click 160' })),
             f('Company', inp('company', 'text', { placeholder: 'Nice Rental' }))),
           h('div', { class: 'row2' }, f('City', inp('city', 'text', { placeholder: 'Chiang Rai' })), f('Link', inp('url', 'url', { placeholder: 'https://' }))),
+          f('Photo link', inp('image', 'url', { placeholder: 'https://…/photo.jpg' })),
           groupTitle('When'),
           h('div', { class: 'row2' },
             f('Pick-up (time optional)', dateTimeInput(r.start, (v) => upd({ start: v }, 'start', false)).el),

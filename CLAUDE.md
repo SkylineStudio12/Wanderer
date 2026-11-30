@@ -35,7 +35,8 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
     // hotels only: "platform": "Booking.com", "room": "", "image": "https://.../photo.jpg"; start/end are dates.
     // rentals only (scooters, cars...): "vehicleType": "scooter|motorbike|car|bicycle" (default scooter),
     // "vehicle": "Honda Click 160", "company": "Nice Rental", "city": "Chiang Rai", "deposit": 3000 (number),
-    // "depositType": "passport copy", "rating": 4 (integer 1-5). start/end are YYYY-MM-DD or YYYY-MM-DDTHH:MM;
+    // "depositType": "passport copy", "rating": 4 (integer 1-5), "image": photo URL or "assets/vehicles/<file>.webp".
+    // start/end are YYYY-MM-DD or YYYY-MM-DDTHH:MM;
     // "cost" is the total for the whole rental (cost per day and number of days are computed, never stored);
     // no confirmation or priceNote. The old type "car" is migrated to "rental" with vehicleType "car".
   }],
