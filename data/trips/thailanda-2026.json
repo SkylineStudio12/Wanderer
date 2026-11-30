@@ -241,7 +241,8 @@
           "checkIn": "2026-11-03",
           "checkOut": "2026-11-07",
           "platform": "Booking.com",
-          "kind": "hotel"
+          "kind": "hotel",
+          "travelMode": "transit"
         },
         {
           "id": "p_or_tor_kor_market",
