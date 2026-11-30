@@ -85,21 +85,29 @@ export function openMenu(anchor, items) {
 export function openDialog({ title, body, actions = [{ label: 'Close' }], wide = false }) {
   const dlg = h('dialog', { class: `dialog${wide ? ' wide' : ''}` });
   const close = () => { dlg.close(); dlg.remove(); };
+  const run = (a) => async (e) => {
+    if (a.onClick) {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      let keep;
+      try { keep = await a.onClick(dlg); } catch (err) { console.error(err); keep = false; } finally { if (dlg.isConnected) btn.disabled = false; }
+      if (keep === false) return;
+    }
+    close();
+  };
+  // Phones: a plain "Cancel" next to a primary button is dropped (✕, tap outside and swipe
+  // already cancel), and a destructive "left" action (Delete) becomes a link at the end of the form.
+  const phone = isPhone();
+  const hasPrimary = actions.some((a) => a?.primary);
+  const shown = actions.filter((a) => !(phone && ((hasPrimary && !a.onClick && !a.primary) || a.left)));
+  const bodyEl = h('div', { class: 'dialog-body' }, body,
+    phone && actions.filter((a) => a.left).map((a) => h('button', { type: 'button', class: `sheet-link${a.danger ? ' danger' : ''}`, onclick: run(a) }, a.label)));
   dlg.append(
-    h('div', { class: 'dialog-head' }, h('h2', null, title), h('button', { class: 'icon-btn', 'aria-label': 'Close', onclick: close }, icon('x'))),
-    h('div', { class: 'dialog-body' }, body),
-    h('div', { class: 'dialog-actions' }, actions.map((a) => h('button', {
+    h('div', { class: 'dialog-head' }, h('h2', null, title), h('button', { class: 'icon-btn dialog-x', 'aria-label': 'Close', onclick: close }, icon('x'))),
+    bodyEl,
+    h('div', { class: `dialog-actions${phone && shown.length === 1 && shown[0].primary ? ' single' : ''}` }, shown.map((a) => h('button', {
       class: `btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}${a.left ? ' left' : ''}`,
-      onclick: async (e) => {
-        if (a.onClick) {
-          const btn = e.currentTarget;
-          btn.disabled = true;
-          let keep;
-          try { keep = await a.onClick(dlg); } catch (err) { console.error(err); keep = false; } finally { if (dlg.isConnected) btn.disabled = false; }
-          if (keep === false) return;
-        }
-        close();
-      },
+      onclick: run(a),
     }, a.label))),
   );
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
@@ -108,6 +116,8 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
   document.body.append(dlg);
   dlg.showModal();
+  // showModal() focuses the first button, the ✕; don't leave a focus ring on it.
+  if (document.activeElement?.classList.contains('dialog-x')) document.activeElement.blur();
   return dlg;
 }
 

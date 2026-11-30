@@ -290,8 +290,8 @@ h2.big { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; }
   width: 100%; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 8px 10px; min-height: 38px;
 }
 .field textarea { resize: vertical; line-height: 1.45; }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .editor-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; }
 .editor-foot a { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
@@ -1104,4 +1104,31 @@ h1, h2, h3, h4, h5, h6, strong, b, th, summary, optgroup { font-weight: 500; }
   .items .item .card { padding-right: 12px; }
   .items .item .card-side { position: absolute; right: 8px; top: 10px; margin: 0; }
   .items .item .card-head { padding-right: 36px; }
+}
+
+/* Date and time inputs: same size and alignment as text inputs, and never wider than their column
+   (iOS gives them a minimum width and centres their text). */
+input[type="date"], input[type="time"], input[type="datetime-local"] {
+  -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; width: 100%;
+  text-align: left; min-height: 38px; line-height: normal;
+}
+input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.dt-pair > input { min-width: 0; }
+/* Pairs of short fields stay side by side on phones */
+.row2.keep { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+/* Platform chips */
+.chip-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chip-opt { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; }
+.chip-opt:hover { background: var(--panel); }
+.chip-opt.on { background: var(--dark); border-color: var(--dark); color: var(--dark-ink); }
+.dialog-x:focus:not(:focus-visible) { outline: none; }
+.sheet-link { display: block; margin: 18px auto 6px; border: 0; background: none; font-size: 15px; padding: 8px 12px; color: var(--muted); }
+.sheet-link.danger { color: var(--err); }
+@media (max-width: 640px) {
+  .dialog-body { scrollbar-width: none; }
+  .dialog-body::-webkit-scrollbar { display: none; }
+  .dialog-actions.single .btn.primary { flex: 1; justify-content: center; min-height: 48px; font-size: 16px; }
+  .dialog-actions .btn { min-height: 44px; }
+  .rform input, .rform select, .rform textarea, .dt-pair input { min-height: 44px; font-size: 16px; }
 }

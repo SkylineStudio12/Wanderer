@@ -11,7 +11,6 @@ import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddre
 import { CompareView, parsePayload, parseBookingsPayload } from './compare.js';
 import { loadAirports, airportsReady, airport, airportsList, route as flightRoute, airlineCode, logoUrl, aircraftUrl, durationMin } from './flights.js';
 
-const PLATFORMS = ['Booking.com', 'Agoda', 'Airbnb', 'Hotels.com', 'Expedia', 'Trip.com', 'Direct with the hotel'];
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
 
 // Known booking fields, as strings (numbers converted when the booking is built).
@@ -148,6 +147,27 @@ function fmtRange(a, b) {
   if (y1 !== y2) return `${d1} ${MON[m1 - 1]} ${y1} – ${d2} ${MON[m2 - 1]} ${y2}`;
   if (m1 !== m2) return `${d1} ${MON[m1 - 1]} – ${d2} ${MON[m2 - 1]} ${y2}`;
   return `${d1}–${d2} ${MON[m2 - 1]} ${y2}`;
+}
+
+// Booking platform: one-tap chips for the usual ones, the text field for anything else.
+const PLATFORM_CHIPS = ['Booking.com', 'Agoda', 'Airbnb', 'Direct with the hotel'];
+function platformField(input) {
+  let other = false;
+  const pick = (v) => { input.value = v; other = false; sync(); input.dispatchEvent(new Event('input', { bubbles: true })); };
+  const chips = PLATFORM_CHIPS.map((p) => h('button', { type: 'button', class: 'chip-opt', onclick: () => pick(input.value === p ? '' : p) }, p === 'Direct with the hotel' ? 'Direct' : p));
+  const otherChip = h('button', { type: 'button', class: 'chip-opt', onclick: () => { other = true; if (PLATFORM_CHIPS.includes(input.value)) input.value = ''; sync(); input.focus(); } }, 'Other');
+  // The text field only shows for a platform that isn't one of the chips.
+  const sync = () => {
+    const known = PLATFORM_CHIPS.includes(input.value);
+    chips.forEach((c, i) => c.classList.toggle('on', input.value === PLATFORM_CHIPS[i]));
+    const showInput = other || (input.value && !known);
+    otherChip.classList.toggle('on', !!showInput);
+    input.hidden = !showInput;
+  };
+  input.addEventListener('input', () => { if (!PLATFORM_CHIPS.includes(input.value)) other = true; sync(); });
+  // Values set by the form's fill() don't fire events; re-check once the dialog is shown.
+  setTimeout(sync, 0);
+  return h('div', { class: 'field' }, h('span', null, 'Platform'), h('div', { class: 'chip-opts' }, chips, otherChip), input);
 }
 
 async function copyText(text, okMsg) {
@@ -1037,36 +1057,39 @@ export class TripView {
       f('Type', h('select', { onchange: (e) => onType(e.target.value, values()) },
         Object.entries(RES_TYPES).map(([k, x]) => h('option', { value: k, selected: k === type }, `${x.emoji} ${x.label}`)))));
     const moving = ['train', 'bus', 'boat'].includes(type);
+    // Two short fields that stay side by side even on phones.
+    const pairRow = (...kids) => h('div', { class: 'row2 keep' }, ...kids);
+    // Title built automatically (flights, rentals): tucked away in its own collapsible row.
+    const titleRow = (ph) => more('Title', () => val('title') || 'Automatic', f('Title', inp('title', { placeholder: ph })));
     let body;
     if (type === 'flight') {
       body = [
-        sec(null, f('Title', inp('title', { placeholder: 'Built from the flight number and airports when empty' }))),
         sec('Flight and schedule',
-          row(3, f('Flight number', inp('flightNumber', { placeholder: 'TK 1040' })), f('From', upper('from', 'OTP'), aptHint('from')), f('To', upper('to', 'IST'), aptHint('to'))),
+          f('Flight number', inp('flightNumber', { placeholder: 'TK 1040' })),
+          pairRow(f('From', upper('from', 'OTP'), aptHint('from')), f('To', upper('to', 'IST'), aptHint('to'))),
           row(2, f('Departure (local time)', pair('start')), f('Arrival (local time)', pair('end')))),
-        sec('Booking', row(2, f('Booking code', inp('confirmation')), f('Seats', inp('seat', { placeholder: '11A, 11B' })))),
+        sec('Booking', pairRow(f('Booking code', inp('confirmation')), f('Seats', inp('seat', { placeholder: '11A, 11B' })))),
         h('div', { class: 'rf-rows' },
           priceNotes(),
           more('Additional flight info', () => [val('airline'), val('aircraft'), val('durationMin') && `${val('durationMin')} min`].filter(Boolean).join(' · '),
             row(2, f('Airline', inp('airline', { placeholder: 'Turkish Airlines' })), f('Cabin', inp('cabin', { placeholder: 'Economy' }))),
             row(2, f('Aircraft', inp('aircraft', { placeholder: 'Airbus A330' })), f('Aircraft code (ICAO)', upper('aircraftCode', 'A333', 4))),
             f('Flight time (min)', inp('durationMin', { type: 'number', min: 0, placeholder: 'e.g. 90' }))),
+          titleRow('Built from the flight number and airports when empty'),
           typeRow),
       ];
     } else if (type === 'hotel') {
       body = [
         sec(null, f('Property name', inp('title', { placeholder: 'e.g. Tamarind Village (Chiang Mai)' }))),
         sec('Stay',
-          row(2, f('Check-in', inp('start', { type: 'date' })), f('Check-out', inp('end', { type: 'date' }))),
-          f('Platform', inp('platform', { list: 'res-platforms', placeholder: 'Booking.com, Agoda…' })),
-          h('datalist', { id: 'res-platforms' }, PLATFORMS.map((x) => h('option', { value: x })))),
+          pairRow(f('Check-in', inp('start', { type: 'date' })), f('Check-out', inp('end', { type: 'date' }))),
+          platformField(inp('platform', { placeholder: 'Other platform' }))),
         sec('Booking', row(2, f('Booking code', inp('confirmation')), f('Room', inp('room', { placeholder: 'e.g. Deluxe King Room' })))),
         h('div', { class: 'rf-rows' }, priceNotes(), photo(), typeRow),
       ];
     } else if (type === 'rental') {
       calc = h('small', { class: 'hint' });
       body = [
-        sec(null, f('Title (optional)', inp('title', { placeholder: 'Built from the vehicle and company when empty' }))),
         sec('Vehicle',
           row(3, f('Type', sel('vehicleType', vehicleOptions('scooter'))), f('Vehicle', inp('vehicle', { placeholder: 'Honda Click 160' })), f('Company', inp('company', { placeholder: 'Nice Rental' }))),
           row(2, f('City', inp('city', { placeholder: 'Chiang Rai' })), f('Link', inp('url', { type: 'url', placeholder: 'https://' })))),
@@ -1079,7 +1102,7 @@ export class TripView {
           more('Verdict and notes', () => [val('rating') && stars(+val('rating')), val('notes') && 'Notes added'].filter(Boolean).join(' · '),
             f('Rating', sel('rating', ratingOptions(''))),
             f('Notes', area('notes', 'One short line about the vehicle or the shop'))),
-          photo(), typeRow),
+          photo(), titleRow('Built from the vehicle and company when empty'), typeRow),
       ];
     } else {
       body = [
@@ -1644,9 +1667,9 @@ export class TripView {
     const catSel = sel('category', [h('option', { value: '' }, '—'), ...Object.entries(CATEGORIES).map(([k, x]) => h('option', { value: k, selected: it.category === k }, x))]);
     const visit = sec('Visit', row(3, f('Time', inp('time', { type: 'time' })), f('Duration (min)', inp('duration', { type: 'number', min: 0, step: 15 })), costA));
     const stay = sec('Stay',
-      row(2, f('Check-in', inp('checkIn', { type: 'date' })), f('Check-out', inp('checkOut', { type: 'date' }))),
-      row(2, f('Platform', inp('platform', { list: 'pl-edit', placeholder: 'Booking.com, Agoda…' })), costB),
-      h('datalist', { id: 'pl-edit' }, PLATFORMS.map((x) => h('option', { value: x }))));
+      h('div', { class: 'row2 keep' }, f('Check-in', inp('checkIn', { type: 'date' })), f('Check-out', inp('checkOut', { type: 'date' }))),
+      platformField(inp('platform', { placeholder: 'Other platform' })),
+      costB);
     const addr = area('address', 'Street, area, city');
     const err = h('p', { class: 'hint err-text' });
     const t0 = this.trip;
