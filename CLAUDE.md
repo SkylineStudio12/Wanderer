@@ -45,6 +45,9 @@ Item (`days[].items[]` and `places[]`):
   "cost": 200, "category": "food|transport|lodging|activities|shopping|other",
   "notes": "", "url": "", "gmapsUrl": "",
   "checkIn": "2026-11-14", "checkOut": "2026-11-21", "platform": "Booking.com" }  // lodging items (category "lodging") use these instead of time/duration/url
+// "kind": what the place is, shown as an emoji and used by the filter bar in "Locuri de vizitat".
+// One of: temple historic museum art market restaurant streetfood cafe dessert bar mall nature viewpoint
+// beach island village spa activity hotel airport transport other (see KINDS in js/store.js). Always set it.
 { "id": "n_x", "type": "note", "text": "free text between places" }
 ```
 

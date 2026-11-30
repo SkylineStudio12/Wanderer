@@ -12,6 +12,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}$/;
 const MODES = ['walk', 'drive', 'bike', 'transit', 'flight', 'boat'];
 const CATS = ['food', 'transport', 'lodging', 'activities', 'shopping', 'other'];
+const KINDS = ['temple', 'historic', 'museum', 'art', 'market', 'restaurant', 'streetfood', 'cafe', 'dessert', 'bar', 'mall', 'nature', 'viewpoint', 'beach', 'island', 'village', 'spa', 'activity', 'hotel', 'airport', 'transport', 'other'];
 const RES = ['flight', 'hotel', 'car', 'train', 'boat', 'activity', 'other'];
 
 function addDays(s, n) { const d = new Date(`${s}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -33,6 +34,7 @@ function checkItem(it, where, ids) {
   if (it.cost != null && typeof it.cost !== 'number') e('cost trebuie să fie număr');
   if (it.travelMode && !MODES.includes(it.travelMode)) e(`travelMode invalid "${it.travelMode}"`);
   if (it.category && !CATS.includes(it.category)) e(`category invalid "${it.category}"`);
+  if (it.kind && !KINDS.includes(it.kind)) e(`kind invalid "${it.kind}"`);
   for (const k of ['checkIn', 'checkOut']) if (it[k] && !DATE.test(it[k])) e(`${k} trebuie YYYY-MM-DD`);
 }
 

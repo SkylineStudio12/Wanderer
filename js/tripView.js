@@ -3,7 +3,7 @@ import {
   h, icon, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
   hasLL, uid, autosize, toast, LOGO_SVG,
 } from './utils.js';
-import { DAY_COLORS, IDEA_COLOR, CATEGORIES, CATEGORY_ICONS, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
+import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode } from './ui.js';
@@ -305,18 +305,21 @@ export class TripView {
 
   renderPlaces() {
     const t = this.trip;
-    const PLACE_TYPES = {
-      ...Object.fromEntries(Object.entries(CATEGORIES).map(([k, label]) => [k, { label, icon: CATEGORY_ICONS[k] }])),
-      none: { label: 'Fără categorie', icon: 'pin' },
-    };
-    const { bar, shown } = this.typeFilters({
-      state: 'placeFilter', items: t.places,
-      typeOf: (x) => (x.type === 'note' ? 'note' : CATEGORIES[x.category] ? x.category : 'none'),
-      types: PLACE_TYPES, allIcon: 'list', allLabel: 'Toate', ariaLabel: 'Filtrează locurile',
-    });
+    const items = t.places;
+    const places = items.filter((x) => x.type !== 'note');
+    const present = Object.keys(KINDS).filter((k) => places.some((x) => kindOf(x) === k));
+    if (this.placeFilter !== 'all' && !present.includes(this.placeFilter)) this.placeFilter = 'all';
+    const shown = this.placeFilter === 'all' ? items : places.filter((x) => kindOf(x) === this.placeFilter);
+    const tab = (k, emoji, label, n) => h('button', {
+      class: `kind-tab${this.placeFilter === k ? ' on' : ''}`, title: `${label} (${n})`,
+      'aria-pressed': String(this.placeFilter === k),
+      onclick: () => { this.placeFilter = k; this.renderContent(); },
+    }, h('span', { class: 'kind-emoji', 'aria-hidden': 'true' }, emoji), h('span', { class: 'kind-label' }, label));
     return h('div', null,
       h('p', { class: 'hint' }, 'Idei încă neprogramate. Trage-le într-o zi din itinerar.'),
-      bar,
+      places.length > 1 && h('div', { class: 'kind-tabs', role: 'toolbar', 'aria-label': 'Filtrează după tipul locului' },
+        tab('all', '🗺️', 'Toate', places.length),
+        present.map((k) => tab(k, KINDS[k].emoji, KINDS[k].label, places.filter((x) => kindOf(x) === k).length))),
       this.renderList('places', shown, IDEA_COLOR, false),
       this.addRow('places'));
   }
@@ -495,6 +498,7 @@ export class TripView {
 
   addPlace(key, p) {
     const it = { id: uid(), type: 'place', name: p.name, lat: p.lat, lng: p.lng, address: p.address || '' };
+    it.kind = guessKind(it, p.kind || '');
     if (p.gmapsUrl) it.gmapsUrl = p.gmapsUrl;
     this.store.mutate((t) => listById(t, key).push(it));
     this.map.reveal(it.id);
@@ -580,9 +584,9 @@ export class TripView {
       onmouseleave: () => this.map.highlight(it.id, false),
     },
     h('button', {
-      class: `num${hasLL(it) ? '' : ' nopin'}`, style: `--c:${color}`, title: hasLL(it) ? 'Arată pe hartă' : 'Fără locație',
+      class: `num${hasLL(it) ? '' : ' nopin'}${key === 'places' ? ' emoji-pin' : ''}`, style: `--c:${color}`, title: hasLL(it) ? 'Arată pe hartă' : 'Fără locație',
       onclick: (e) => { e.stopPropagation(); this.map.reveal(it.id); if (this.layout.offsetWidth < 900 && hasLL(it)) this.toggleMobileMap(); },
-    }, h('span', null, num ?? (hasLL(it) ? '' : '?'))),
+    }, h('span', null, num ?? (key === 'places' ? KINDS[kindOf(it)].emoji : hasLL(it) ? '' : '?'))),
     h('div', { class: 'card-body' },
       h('div', { class: 'card-head', onclick: toggle }, titleEl,
         meta.length > 0 && h('div', { class: 'card-meta' }, meta.join(' · ')),
@@ -634,9 +638,11 @@ export class TripView {
       h('option', { value: '' }, '—'),
       Object.entries(CATEGORIES).map(([k, v]) => h('option', { value: k, selected: it.category === k }, v))));
     const cost = f(`Cost (${this.cur})`, inp('cost', 'number', { min: 0, step: 'any' }));
+    const kind = f('Tip loc', h('select', { onchange: (e) => this.edit(it.id, { kind: e.target.value }, 'kind', false) },
+      Object.entries(KINDS).map(([k, v]) => h('option', { value: k, selected: kindOf(it) === k }, `${v.emoji} ${v.label}`))));
     const platforms = h('datalist', { id: `pl-${it.id}` }, PLATFORMS.map((p) => h('option', { value: p })));
     return h('div', { class: 'editor', onclick: (e) => e.stopPropagation() },
-      f('Nume', inp('name')),
+      h('div', { class: 'row2 name-row' }, f('Nume', inp('name')), kind),
       lodging
         ? [h('div', { class: 'row2' }, f('Check-in', dateInp('checkIn')), f('Check-out', dateInp('checkOut'))),
           h('div', { class: 'row2' }, f('Platformă', inp('platform', 'text', { list: `pl-${it.id}`, placeholder: 'Booking, Agoda…' })), cost), category, platforms]

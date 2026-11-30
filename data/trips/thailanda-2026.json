@@ -101,7 +101,8 @@
       "lng": 98.9988,
       "address": "Chiang Mai, Thailanda",
       "notes": "Chang Moi; vizitat (data exactă necunoscută)",
-      "category": "activities"
+      "category": "activities",
+      "kind": "temple"
     },
     {
       "id": "p_wat_chiang_man",
@@ -111,7 +112,8 @@
       "lng": 98.98938,
       "address": "Chiang Mai, Thailanda",
       "notes": "Old City; vizitat (data exactă necunoscută)",
-      "category": "activities"
+      "category": "activities",
+      "kind": "temple"
     },
     {
       "id": "p_wat_inthakhin_sadue_muang",
@@ -121,7 +123,8 @@
       "lng": 98.98702,
       "address": "Chiang Mai, Thailanda",
       "notes": "Old City; vizitat (data exactă necunoscută)",
-      "category": "activities"
+      "category": "activities",
+      "kind": "temple"
     },
     {
       "id": "p_wat_mahawan",
@@ -131,7 +134,8 @@
       "lng": 98.9955,
       "address": "Chiang Mai, Thailanda",
       "notes": "Tha Phae Road; vizitat (data exactă necunoscută)",
-      "category": "activities"
+      "category": "activities",
+      "kind": "temple"
     },
     {
       "id": "p_wat_buppharam",
@@ -141,7 +145,8 @@
       "lng": 98.99814,
       "address": "Chiang Mai, Thailanda",
       "notes": "Tha Phae Road; vizitat (data exactă necunoscută)",
-      "category": "activities"
+      "category": "activities",
+      "kind": "temple"
     },
     {
       "id": "p_wat_phan_tao",
@@ -151,7 +156,8 @@
       "lng": 98.98744,
       "address": "Chiang Mai, Thailanda",
       "notes": "Old City; vizitat (data exactă necunoscută)",
-      "category": "activities"
+      "category": "activities",
+      "kind": "temple"
     }
   ],
   "days": [
@@ -173,7 +179,8 @@
           "address": "Bang Phli, Samut Prakan",
           "category": "transport",
           "time": "08:50",
-          "notes": "Sosire cu TK 64 din Istanbul."
+          "notes": "Sosire cu TK 64 din Istanbul.",
+          "kind": "airport"
         },
         {
           "id": "p_the_quarter_ari_by_uhg",
@@ -185,7 +192,8 @@
           "category": "lodging",
           "checkIn": "2026-11-03",
           "checkOut": "2026-11-07",
-          "platform": "Booking.com"
+          "platform": "Booking.com",
+          "kind": "hotel"
         },
         {
           "id": "p_or_tor_kor_market",
@@ -196,7 +204,8 @@
           "address": "Bangkok, Thailanda",
           "notes": "Piață de mâncare",
           "cost": 120,
-          "category": "food"
+          "category": "food",
+          "kind": "market"
         },
         {
           "id": "p_mae_varee",
@@ -206,14 +215,16 @@
           "lng": 100.57933,
           "address": "Bangkok, Thailanda",
           "notes": "Mango sticky rice",
-          "category": "food"
+          "category": "food",
+          "kind": "dessert"
         },
         {
           "id": "p_krua_jiang_mai",
           "type": "place",
           "name": "Krua Jiang Mai",
           "notes": "Bucătărie nordică; fără locație exactă, adaug-o din aplicație",
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         }
       ]
     },
@@ -229,7 +240,8 @@
           "lng": 100.49274,
           "address": "Bangkok, Thailanda",
           "notes": "Buddha culcat",
-          "category": "activities"
+          "category": "activities",
+          "kind": "temple"
         },
         {
           "id": "p_wat_ratchabophit",
@@ -238,7 +250,8 @@
           "lat": 13.74903,
           "lng": 100.49718,
           "address": "Bangkok, Thailanda",
-          "category": "activities"
+          "category": "activities",
+          "kind": "temple"
         },
         {
           "id": "p_k_panich",
@@ -248,7 +261,8 @@
           "lng": 100.49838,
           "address": "Bangkok, Thailanda",
           "notes": "Mango sticky rice Michelin",
-          "category": "food"
+          "category": "food",
+          "kind": "dessert"
         },
         {
           "id": "p_mae_panya_kitchen",
@@ -259,7 +273,8 @@
           "address": "Ari, Bangkok",
           "notes": "Cină în Ari; poziție aproximativă (Ari)",
           "cost": 430,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         }
       ]
     },
@@ -276,7 +291,8 @@
           "address": "Talat Phlu, Bangkok",
           "notes": "Talat Phlu; poziție aproximativă (Talat Phlu)",
           "cost": 120,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         },
         {
           "id": "p_yaowarat_chinatown",
@@ -286,7 +302,8 @@
           "lng": 100.50921,
           "address": "Bangkok, Thailanda",
           "notes": "Mâncare de stradă",
-          "category": "food"
+          "category": "food",
+          "kind": "streetfood"
         },
         {
           "id": "p_lao_lao",
@@ -296,7 +313,8 @@
           "lng": 100.54378,
           "address": "Lay Lao, 65-67 Soi Ari, Phaya Thai, Bangkok",
           "notes": "Ari; localul Lay Lao (presupun că e același)",
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         }
       ]
     },
@@ -313,7 +331,8 @@
           "address": "Victory Monument, Bangkok",
           "notes": "Victory Monument; poziție aproximativă (Victory Monument)",
           "cost": 290,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         },
         {
           "id": "p_ayutthaya_historical_park",
@@ -324,7 +343,8 @@
           "address": "Ayutthaya, Thailanda",
           "notes": "Excursie de o zi cu trenul",
           "category": "activities",
-          "travelMode": "transit"
+          "travelMode": "transit",
+          "kind": "historic"
         },
         {
           "id": "p_boran",
@@ -334,7 +354,8 @@
           "lng": 100.56873,
           "address": "Ayutthaya, Thailanda",
           "cost": 270,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         },
         {
           "id": "p_roti_sai_mai_abeedeen",
@@ -344,7 +365,8 @@
           "lng": 100.55985,
           "address": "32/1 Mu 4, U Thong Rd, Pratu Chai, Ayutthaya (vizavi de spitalul Phra Nakhon Si Ayutthaya)",
           "cost": 60,
-          "category": "food"
+          "category": "food",
+          "kind": "dessert"
         }
       ]
     },
@@ -361,7 +383,8 @@
           "address": "Don Mueang, Bangkok",
           "category": "transport",
           "time": "11:30",
-          "notes": "Plecare cu Thai Lion Air SL 510."
+          "notes": "Plecare cu Thai Lion Air SL 510.",
+          "kind": "airport"
         },
         {
           "id": "p_cnx",
@@ -373,7 +396,8 @@
           "category": "transport",
           "time": "12:45",
           "travelMode": "flight",
-          "notes": "Sosire."
+          "notes": "Sosire.",
+          "kind": "airport"
         },
         {
           "id": "p_khum_phaya_resort_spa",
@@ -388,7 +412,8 @@
           "cost": 34338.92,
           "checkIn": "2026-11-07",
           "checkOut": "2026-11-14",
-          "platform": "Booking.com"
+          "platform": "Booking.com",
+          "kind": "hotel"
         },
         {
           "id": "p_khaosudsoi",
@@ -399,7 +424,8 @@
           "address": "Nong Pa Khrang, Chiang Mai",
           "notes": "Nong Pa Khrang; poziție aproximativă (Nong Pa Khrang)",
           "cost": 348,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         },
         {
           "id": "p_mango_addict",
@@ -410,7 +436,8 @@
           "address": "Old City, Chiang Mai",
           "notes": "Old City; poziție aproximativă (Old City)",
           "cost": 227,
-          "category": "food"
+          "category": "food",
+          "kind": "dessert"
         },
         {
           "id": "p_wua_lai_walking_street",
@@ -421,7 +448,8 @@
           "address": "Wua Lai Rd, Hai Ya, Chiang Mai",
           "notes": "Piața de sâmbătă seara; și pe 14 nov",
           "cost": 360,
-          "category": "activities"
+          "category": "activities",
+          "kind": "market"
         }
       ]
     },
@@ -437,7 +465,8 @@
           "lng": 99.0119,
           "address": "Ruam Chok, Chiang Mai",
           "notes": "poziție aproximativă (Ruam Chok)",
-          "category": "food"
+          "category": "food",
+          "kind": "market"
         },
         {
           "id": "p_baan_kang_wat",
@@ -447,7 +476,8 @@
           "lng": 98.94826,
           "address": "Chiang Mai, Thailanda",
           "notes": "Sat de artiști",
-          "category": "activities"
+          "category": "activities",
+          "kind": "art"
         },
         {
           "id": "p_bake_house_by_tippy",
@@ -458,7 +488,8 @@
           "address": "Chiang Mai, Thailanda",
           "notes": "Suthep; gătit de casă",
           "cost": 245,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         },
         {
           "id": "p_late_nite_cookies",
@@ -468,7 +499,8 @@
           "lng": 98.949,
           "address": "Suthep, Chiang Mai",
           "notes": "Suthep; poziție aproximativă (Suthep)",
-          "category": "food"
+          "category": "food",
+          "kind": "dessert"
         },
         {
           "id": "p_khoei_chiang_mai",
@@ -479,7 +511,8 @@
           "address": "Santitham Rd, Si Phum, Chiang Mai",
           "notes": "Santitham; bucătărie nordică",
           "cost": 470,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         },
         {
           "id": "p_mango_sticky_rice_stall_suth",
@@ -490,7 +523,8 @@
           "address": "Suthep Road, Chiang Mai",
           "notes": "Tarabă; poziție aproximativă (Suthep Road)",
           "cost": 85,
-          "category": "food"
+          "category": "food",
+          "kind": "dessert"
         }
       ]
     },
@@ -507,14 +541,16 @@
           "address": "Wat Ket, Chiang Mai",
           "notes": "Wat Ket; poziție aproximativă (Wat Ket)",
           "cost": 100,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         },
         {
           "id": "p_ple_mala_grill",
           "type": "place",
           "name": "Ple Mala Grill",
           "notes": "Tarabă cu frigărui mala; fără locație exactă, adaug-o din aplicație",
-          "category": "food"
+          "category": "food",
+          "kind": "streetfood"
         }
       ]
     },
@@ -536,7 +572,8 @@
           "address": "Nong Pa Khrang, Chiang Mai",
           "notes": "Nong Pa Khrang; poziție aproximativă (Nong Pa Khrang)",
           "cost": 327,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         }
       ]
     },
@@ -553,7 +590,8 @@
           "address": "Nong Pa Khrang, Chiang Mai",
           "notes": "Nong Pa Khrang; poziție aproximativă (Nong Pa Khrang)",
           "cost": 734,
-          "category": "food"
+          "category": "food",
+          "kind": "bar"
         },
         {
           "id": "p_old_city_market",
@@ -564,7 +602,8 @@
           "address": "Old City, Chiang Mai",
           "notes": "poziție aproximativă (Old City)",
           "cost": 50,
-          "category": "food"
+          "category": "food",
+          "kind": "market"
         }
       ]
     },
@@ -581,7 +620,8 @@
           "address": "Tha Sathoi Rd, Wat Ket, Chiang Mai",
           "notes": "Wat Ket; Michelin",
           "cost": 140,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         }
       ]
     },
@@ -601,7 +641,8 @@
           "cost": 8149.29,
           "checkIn": "2026-11-14",
           "checkOut": "2026-11-21",
-          "platform": "Agoda"
+          "platform": "Agoda",
+          "kind": "hotel"
         },
         {
           "id": "p_wat_suan_dok",
@@ -610,7 +651,8 @@
           "lat": 18.78788,
           "lng": 98.96736,
           "address": "Chiang Mai, Thailanda",
-          "category": "activities"
+          "category": "activities",
+          "kind": "temple"
         },
         {
           "id": "p_wat_sri_suphan",
@@ -620,7 +662,8 @@
           "lng": 98.98332,
           "address": "Chiang Mai, Thailanda",
           "notes": "Templul de argint",
-          "category": "activities"
+          "category": "activities",
+          "kind": "temple"
         },
         {
           "id": "p_one_nimman_weekend_market",
@@ -630,7 +673,8 @@
           "lng": 98.96807,
           "address": "One Nimman, Suthep, Chiang Mai",
           "cost": 70,
-          "category": "food"
+          "category": "food",
+          "kind": "market"
         },
         {
           "id": "p_fumo_1",
@@ -641,7 +685,8 @@
           "address": "One Nimman, Suthep, Chiang Mai",
           "notes": "One Nimman",
           "cost": 159,
-          "category": "food"
+          "category": "food",
+          "kind": "streetfood"
         },
         {
           "id": "p_lucky_cafe",
@@ -652,7 +697,8 @@
           "address": "Wua Lai Road, Chiang Mai",
           "notes": "Wua Lai Road; poziție aproximativă (Wua Lai Road)",
           "cost": 90,
-          "category": "food"
+          "category": "food",
+          "kind": "cafe"
         },
         {
           "id": "p_wua_lai_walking_street_2",
@@ -662,7 +708,8 @@
           "lng": 98.98789,
           "address": "Wua Lai Rd, Hai Ya, Chiang Mai",
           "notes": "A doua vizită",
-          "category": "activities"
+          "category": "activities",
+          "kind": "market"
         }
       ]
     },
@@ -677,7 +724,8 @@
           "lat": 18.80484,
           "lng": 98.9216,
           "address": "Doi Suthep, Chiang Mai",
-          "category": "activities"
+          "category": "activities",
+          "kind": "temple"
         },
         {
           "id": "p_wat_chedi_luang",
@@ -687,7 +735,8 @@
           "lng": 98.98678,
           "address": "Chiang Mai, Thailanda",
           "notes": "Seara",
-          "category": "activities"
+          "category": "activities",
+          "kind": "temple"
         },
         {
           "id": "p_dinky_s_bbq",
@@ -698,7 +747,8 @@
           "address": "Soi 3 Kingphai, Suthep, Chiang Mai",
           "notes": "Suthep; scump",
           "cost": 1289,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         },
         {
           "id": "p_soy_pao",
@@ -709,7 +759,8 @@
           "address": "One Nimman, Suthep, Chiang Mai",
           "notes": "One Nimman",
           "cost": 165,
-          "category": "food"
+          "category": "food",
+          "kind": "streetfood"
         }
       ]
     },
@@ -730,7 +781,8 @@
           "lng": 98.97831,
           "address": "Chiang Mai, Thailanda",
           "cost": 325,
-          "category": "food"
+          "category": "food",
+          "kind": "cafe"
         }
       ]
     },
@@ -747,7 +799,8 @@
           "address": "lângă Maya, Chiang Mai",
           "notes": "Mango sticky rice și frigărui; și pe 19 nov; poziție aproximativă (lângă Maya)",
           "cost": 200,
-          "category": "food"
+          "category": "food",
+          "kind": "market"
         }
       ]
     },
@@ -763,7 +816,8 @@
           "lng": 98.968,
           "address": "lângă Maya, Chiang Mai",
           "notes": "A doua vizită; poziție aproximativă (lângă Maya)",
-          "category": "food"
+          "category": "food",
+          "kind": "market"
         },
         {
           "id": "p_som_tam_jae_phan",
@@ -774,7 +828,8 @@
           "address": "Mae Rim, Mae Rim",
           "notes": "Supe cu tăiței; poziție aproximativă (Mae Rim)",
           "cost": 110,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         }
       ]
     },
@@ -797,7 +852,8 @@
           "category": "lodging",
           "checkIn": "2026-11-21",
           "checkOut": "2026-11-28",
-          "platform": "Agoda"
+          "platform": "Agoda",
+          "kind": "hotel"
         }
       ]
     },
@@ -818,7 +874,8 @@
           "lng": 99.73138,
           "address": "Chiang Rai, Thailanda",
           "notes": "Plantație de ceai",
-          "category": "activities"
+          "category": "activities",
+          "kind": "nature"
         },
         {
           "id": "p_bhu_bhirom",
@@ -829,7 +886,8 @@
           "address": "Chiang Rai, Thailanda",
           "notes": "Singha Park; scump",
           "cost": 620,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         }
       ]
     },
@@ -846,7 +904,8 @@
           "address": "422/4-5 Banphaprakan Rd, Wiang, Chiang Rai",
           "notes": "Deserturi thailandeze; poziție aproximativă (pe Banphaprakan Rd)",
           "cost": 190,
-          "category": "food"
+          "category": "food",
+          "kind": "dessert"
         }
       ]
     },
@@ -863,7 +922,8 @@
           "address": "Chiang Rai, Thailanda",
           "notes": "Jim jum",
           "cost": 200,
-          "category": "food"
+          "category": "food",
+          "kind": "market"
         }
       ]
     },
@@ -880,7 +940,8 @@
           "address": "216/1 Prapokklao Rd, Si Phum, Chiang Mai",
           "notes": "Bucătărie nordică; Old City, Chiang Mai. Poziție aproximativă (pe Prapokklao Rd, în partea de nord a orașului vechi).",
           "cost": 415,
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         }
       ]
     },
@@ -904,7 +965,8 @@
           "category": "lodging",
           "checkIn": "2026-11-28",
           "checkOut": "2026-12-05",
-          "platform": "Booking.com"
+          "platform": "Booking.com",
+          "kind": "hotel"
         },
         {
           "id": "p_daen_niyom",
@@ -914,7 +976,8 @@
           "lng": 99.042,
           "address": "San Sai, San Sai",
           "notes": "Restaurant Isaan de familie; poziție aproximativă (San Sai)",
-          "category": "food"
+          "category": "food",
+          "kind": "restaurant"
         }
       ]
     },
@@ -930,7 +993,8 @@
           "lng": 99.01822,
           "address": "Chiang Mai, Thailanda",
           "notes": "SIM AIS și cablu LAN",
-          "category": "shopping"
+          "category": "shopping",
+          "kind": "mall"
         },
         {
           "id": "p_mae_kampong",
@@ -940,7 +1004,8 @@
           "lng": 99.34902,
           "address": "Mae On, Thailanda",
           "notes": "Sat de munte cu scuterul",
-          "category": "activities"
+          "category": "activities",
+          "kind": "village"
         },
         {
           "id": "p_pa_muead_market",
@@ -950,7 +1015,8 @@
           "lng": 99.042,
           "address": "San Sai, San Sai",
           "notes": "Piață locală; poziție aproximativă (San Sai)",
-          "category": "food"
+          "category": "food",
+          "kind": "market"
         }
       ]
     },

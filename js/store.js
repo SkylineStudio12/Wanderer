@@ -8,6 +8,61 @@ export const CATEGORIES = {
   activities: 'Activități', shopping: 'Cumpărături', other: 'Altele',
 };
 
+// Kinds of places, shown as emoji (filter bar in "Locuri de vizitat", place editor).
+export const KINDS = {
+  temple: { emoji: '🛕', label: 'Temple' },
+  historic: { emoji: '🏯', label: 'Monumente' },
+  museum: { emoji: '🏛️', label: 'Muzee' },
+  art: { emoji: '🎨', label: 'Artă' },
+  market: { emoji: '🛍️', label: 'Piețe' },
+  restaurant: { emoji: '🍜', label: 'Restaurante' },
+  streetfood: { emoji: '🍢', label: 'Street food' },
+  cafe: { emoji: '☕', label: 'Cafenele' },
+  dessert: { emoji: '🍧', label: 'Deserturi' },
+  bar: { emoji: '🍺', label: 'Baruri' },
+  mall: { emoji: '🏬', label: 'Mall-uri' },
+  nature: { emoji: '🌳', label: 'Natură' },
+  viewpoint: { emoji: '🌄', label: 'Priveliști' },
+  beach: { emoji: '🏖️', label: 'Plaje' },
+  island: { emoji: '🏝️', label: 'Insule' },
+  village: { emoji: '🏡', label: 'Sate' },
+  spa: { emoji: '💆', label: 'Spa' },
+  activity: { emoji: '🎟️', label: 'Activități' },
+  hotel: { emoji: '🏨', label: 'Cazare' },
+  airport: { emoji: '✈️', label: 'Aeroporturi' },
+  transport: { emoji: '🚉', label: 'Transport' },
+  other: { emoji: '📍', label: 'Altele' },
+};
+
+// Best guess for a place without an explicit `kind` (name, OSM type, cost category).
+export function guessKind(it, osmType = '') {
+  if (it.category === 'lodging') return 'hotel';
+  const n = ` ${it.name || ''} ${osmType} `.toLowerCase();
+  const rules = [
+    [/airport|aeroport/, 'airport'],
+    [/[\s(](wat|temple|templu|pagoda|shrine|chedi|place of worship)[\s)]/, 'temple'],
+    [/historical park|ruins|palace|palat|monument|castle|fort\b/, 'historic'],
+    [/museum|muzeu|gallery|galerie/, 'museum'],
+    [/market|bazaar|walking street|piața|piață|marketplace/, 'market'],
+    [/\bmall\b|central festival|department store/, 'mall'],
+    [/caf[eé]|coffee|bakery|bake house|cookie|breakfast/, 'cafe'],
+    [/mango|dessert|ice cream|gelato|roti|sweet/, 'dessert'],
+    [/\bbar\b|\bpub\b|beer|brewery/, 'bar'],
+    [/beach|plaja|plajă|\bhaad\b/, 'beach'],
+    [/\bkoh\b|\bko\b|island|insula/, 'island'],
+    [/viewpoint|view point|belvedere/, 'viewpoint'],
+    [/waterfall|falls|national park|\bpark\b|garden|cascad|peak|mountain/, 'nature'],
+    [/\bspa\b|massage/, 'spa'],
+    [/station|pier|terminal|\bgara\b/, 'transport'],
+    [/hotel|resort|hostel|farmstay|guesthouse|guest house/, 'hotel'],
+    [/street food|stall|tarab/, 'streetfood'],
+    [/restaurant|kitchen|noodle|grill|bbq|som tam|khao|food|fast food/, 'restaurant'],
+  ];
+  for (const [re, k] of rules) if (re.test(n)) return k;
+  return { food: 'restaurant', shopping: 'mall', transport: 'transport', activities: 'activity' }[it.category] || 'other';
+}
+export const kindOf = (it) => (KINDS[it.kind] ? it.kind : guessKind(it));
+
 // Icons for place categories (filters in "Locuri de vizitat").
 export const CATEGORY_ICONS = {
   food: 'food', transport: 'bus', lodging: 'bed', activities: 'ticket', shopping: 'bag', other: 'tag',
