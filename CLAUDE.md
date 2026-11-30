@@ -21,6 +21,7 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
   "title": "Thailanda",
   "startDate": "2024-12-20",         // YYYY-MM-DD
   "endDate": "2025-01-11",
+  "cover": "assets/covers/<id>.webp", // optional photo for the trip card on the home page (also copied to index.json)
   "currency": "THB",                 // ISO 4217
   "budget": null,                    // optional limit, number
   "notes": "free text",

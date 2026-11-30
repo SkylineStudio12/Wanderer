@@ -57,7 +57,7 @@ const ctrl = {
   scheduleSave: debounce(() => ctrl.save(), 4000),
 
   async ensureIndex(trip) {
-    const entry = { id: trip.id, title: trip.title, startDate: trip.startDate, endDate: trip.endDate };
+    const entry = { id: trip.id, title: trip.title, startDate: trip.startDate, endDate: trip.endDate, ...(trip.cover ? { cover: trip.cover } : {}) };
     const key = JSON.stringify(entry);
     if (key === this.indexKey) return;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -295,7 +295,8 @@ async function showHome() {
   grid.replaceChildren(...(list.length ? list.map((t) => {
     const status = t.endDate && t.endDate < today ? 'Finished' : t.startDate && t.startDate <= today ? 'In progress' : 'Upcoming';
     return h('a', { class: 'trip-card', href: `#/trip/${t.id}` },
-      h('div', { class: 'trip-card-art', style: { '--h': String([...t.id].reduce((s, c) => s + c.charCodeAt(0), 0) % 360) } }, icon('map', 28)),
+      h('div', { class: 'trip-card-art', style: { '--h': String([...t.id].reduce((s, c) => s + c.charCodeAt(0), 0) % 360) } },
+        t.cover ? h('img', { src: t.cover, alt: '', loading: 'lazy', onerror: (e) => e.target.replaceWith(icon('map', 28)) }) : icon('map', 28)),
       h('div', { class: 'trip-card-body' },
         h('div', { class: 'trip-card-title' }, t.title),
         h('div', { class: 'trip-card-meta' }, t.startDate ? `${fmtDayMonthYear(t.startDate)} – ${fmtDayMonthYear(t.endDate)}` : 'No dates'),

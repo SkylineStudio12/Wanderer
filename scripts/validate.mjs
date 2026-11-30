@@ -85,7 +85,7 @@ for (const f of files) {
     for (const k of ['url', 'image']) if (x[k] && !/^https?:\/\//.test(x[k])) e(`${w}: "${k}" must start with http(s)://`);
     for (const k of ['checkIn', 'checkOut']) if (x[k] && !DATE.test(x[k])) e(`${w}: "${k}" must be YYYY-MM-DD`);
   });
-  trips.push({ id: t.id, title: t.title, startDate: t.startDate, endDate: t.endDate });
+  trips.push({ id: t.id, title: t.title, startDate: t.startDate, endDate: t.endDate, ...(t.cover ? { cover: t.cover } : {}) });
 }
 
 const idxPath = join(dir, 'index.json');
