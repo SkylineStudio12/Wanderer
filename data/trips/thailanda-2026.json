@@ -271,9 +271,10 @@
           "id": "p_krua_jiang_mai",
           "type": "place",
           "name": "Krua Jiang Mai",
-          "notes": "Northern Thai food; no exact location, add it in the app",
+          "notes": "",
           "category": "food",
-          "kind": "restaurant"
+          "kind": "restaurant",
+          "address": "125 24 Thong Lo, Khlong Tan Nuea, Watthana, Bangkok 10110"
         }
       ]
     },
