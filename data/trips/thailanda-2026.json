@@ -3333,7 +3333,17 @@
     {
       "date": "2026-12-01",
       "subtitle": "",
-      "items": []
+      "items": [
+        {
+          "id": "i_75humw1",
+          "type": "place",
+          "name": "Tweechol Botanical Garden",
+          "lat": 18.8598793,
+          "lng": 99.0990712,
+          "address": "Tweechol Botanical Garden, Garden City Ville, Ban Rong Khilek, San Pa Pao, San Sai District, Chiang Mai Province, Thailand",
+          "kind": "nature"
+        }
+      ]
     },
     {
       "date": "2026-12-02",
@@ -4750,5 +4760,6 @@
       "lng": 98.92001
     }
   ],
-  "rangeKm": 25
+  "rangeKm": 25,
+  "visited": []
 }
