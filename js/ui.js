@@ -469,3 +469,10 @@ export function attachSuggest(input, { getBias, getLocal, onPick }) {
   input.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 150));
   return list;
 }
+
+// An anchor for openMenu() that keeps an element's position after the element goes away (e.g. the ⋯
+// of a sheet that closes before its menu opens).
+export function fixedAnchor(el) {
+  const r = el.getBoundingClientRect();
+  return { getBoundingClientRect: () => r };
+}

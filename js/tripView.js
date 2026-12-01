@@ -11,7 +11,7 @@ import { findAreas, rangeOf, areaRadius, RANGE_CHOICES, rideTime } from './areas
 import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gmaps.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
-import { openMenu, openDialog, pickTile, glassGlare, attachSuggest, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
+import { openMenu, openDialog, fixedAnchor, pickTile, glassGlare, attachSuggest, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
 import { CompareView, parsePayload, parseBookingsPayload, parsePlacesPayload, appBaseUrl } from './compare.js';
 import { loadAirports, airportsReady, airport, airportsList, route as flightRoute, airlineCode, logoUrl, aircraftUrl, durationMin } from './flights.js';
 
@@ -790,9 +790,9 @@ export class TripView {
     const info = legs ? this.groupInfo(legs) : this.resInfo(r);
     const flight = r.type === 'flight';
     let dlg = null;
-    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: () => {
-      const anchor = this.content.querySelector(`[data-res~="${CSS.escape(r.id)}"]`) || this.content;
-      dlg?.querySelector('.dialog-x')?.click(); this.resMenu(anchor, r);
+    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: (ev) => {
+      const at = fixedAnchor(ev.currentTarget);
+      dlg?.querySelector('.dialog-x')?.click(); this.resMenu(at, r);
     } }, icon('more', 20));
     const hero = info.img
       ? h('div', { class: `rsheet-hero${info.contain ? ' contain' : ''}`, style: `--k:${info.tint}` }, h('img', { src: imgSrc(info.img), alt: '', referrerpolicy: 'no-referrer' }))
@@ -801,7 +801,7 @@ export class TripView {
     const body = h('div', { class: 'vsheet' }, hero,
       h('h2', { class: 'vsheet-title' }, info.title),
       h('p', { class: 'vsheet-sub' }, [info.sub, info.price].filter(Boolean).join(' · ')),
-      flight ? h('div', { class: 'rsheet-flight' }, this.flightDetails(legs || [r], (l) => { const anchor = this.content.querySelector(`[data-res~="${CSS.escape(l.id)}"]`) || this.content; dlg?.querySelector('.dialog-x')?.click(); this.resMenu(anchor, l); })) : this.resRows(r),
+      flight ? h('div', { class: 'rsheet-flight' }, this.flightDetails(legs || [r], (l, at) => { dlg?.querySelector('.dialog-x')?.click(); this.resMenu(at, l); })) : this.resRows(r),
       !flight && link && h('a', { class: 'btn primary vsheet-cta', href: link, target: '_blank', rel: 'noopener' }, icon('external', 18), 'Open the booking'));
     dlg = openDialog({ title: '', body, actions: [], headExtra: more });
     dlg.classList.add('vsheet-dialog');
@@ -1257,9 +1257,9 @@ export class TripView {
     const k = kindOf(it);
     let dlg = null;
     const close = () => dlg?.querySelector('.dialog-x')?.click();
-    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: () => {
-      const anchor = this.content.querySelector(`.item[data-id="${CSS.escape(id)}"]`) || this.content;
-      close(); this.itemMenu(anchor, it, key);
+    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: (ev) => {
+      const at = fixedAnchor(ev.currentTarget);
+      close(); this.itemMenu(at, it, key);
     } }, icon('more', 20));
     const money = it.cost ? [fmtMoney(it.cost, this.cur), CATEGORIES[it.category]].filter(Boolean).join(' · ') : null;
     const row = (ic, label, ...value) => value[0] ? h('div', { class: 'vsheet-row' }, h('span', { class: 'vsheet-ic' }, typeof ic === 'string' ? icon(ic, 20) : ic), h('div', null, h('strong', null, label), h('div', null, ...value))) : null;
@@ -1850,7 +1850,7 @@ export class TripView {
           h('div', { class: 'tl-title' }, `${place(R.from)} → ${place(R.to)}`, numberOf(l) && h('span', { class: 'tl-num' }, numberOf(l))),
           h('div', { class: 'tl-when' }, [when(l), d && fmtDuration(d * 60)].filter(Boolean).join(' · ')),
           [l.aircraft, l.cabin, l.seat && `Seats ${l.seat}`].some(Boolean) && h('div', { class: 'tl-meta' }, [l.aircraft, l.cabin, l.seat && `Seats ${l.seat}`].filter(Boolean).join(' · '))),
-        h('button', { class: 'icon-btn rd-edit', type: 'button', title: `Options for ${numberOf(l) || 'this flight'}`, 'aria-label': `Options for ${numberOf(l) || 'this flight'}`, onclick: (e) => (onLegMenu ? onLegMenu(l) : this.resMenu(e.currentTarget, l)) }, icon('more', 18))));
+        h('button', { class: 'icon-btn rd-edit', type: 'button', title: `Options for ${numberOf(l) || 'this flight'}`, 'aria-label': `Options for ${numberOf(l) || 'this flight'}`, onclick: (e) => (onLegMenu ? onLegMenu(l, fixedAnchor(e.currentTarget)) : this.resMenu(e.currentTarget, l)) }, icon('more', 18))));
     });
     return h('div', { class: 'res-details flight-details', onclick: (e) => e.stopPropagation() },
       h('div', { class: `timeline${legs.length > 1 ? ' multi' : ''}` }, items),
@@ -2124,8 +2124,9 @@ export class TripView {
     const cost = day.items.reduce((a, it) => a + (it.cost || 0), 0);
     let dlg = null;
     const close = () => dlg?.querySelector('.dialog-x')?.click();
-    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: () => {
-      close(); this.dayMenu(this.content.querySelector(`#day-${CSS.escape(date)}`) || this.content, day);
+    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: (ev) => {
+      const at = fixedAnchor(ev.currentTarget);
+      close(); this.dayMenu(at, day);
     } }, icon('more', 20));
     const subtitle = h('input', { value: day.subtitle || '', placeholder: 'e.g. Arrival in Bangkok, Ari',
       oninput: (e) => this.store.mutate((t) => { const x = t.days.find((y) => y.date === date); if (x) x.subtitle = e.target.value; }, { soft: true, coalesce: `${date}:subtitle` }) });

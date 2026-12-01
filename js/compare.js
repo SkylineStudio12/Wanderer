@@ -1,7 +1,7 @@
 // Accommodation comparison: data model, import from another Claude, and the
 // side-by-side table shown in the trip view.
 import { h, icon, uid, toast, fmtMoney, fmtDayMonthYear, autosize } from './utils.js';
-import { openDialog, openMenu, modeTabs, parseLocation } from './ui.js';
+import { openDialog, openMenu, fixedAnchor, modeTabs, parseLocation } from './ui.js';
 import { findAreas, nearby, distKm, rangeOf, areaRadius, RANGE_CHOICES, rideTime } from './areas.js';
 
 export const HOTEL_COLOR = '#7b4dff';
@@ -415,9 +415,9 @@ export class CompareView {
   staySheet(x, { money, cheapest, rows, pros, cons }) {
     let dlg = null;
     const close = () => dlg?.querySelector('.dialog-x')?.click();
-    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: () => {
-      const anchor = this.v.content.querySelector(`[data-hotel="${CSS.escape(x.id)}"]`) || this.v.content;
-      close(); this.hotelMenu(anchor, x);
+    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: (ev) => {
+      const at = fixedAnchor(ev.currentTarget);
+      close(); this.hotelMenu(at, x);
     } }, icon('more', 20));
     const list = (arr, cls, title, ic) => arr?.length ? h('div', { class: 'vsheet-row' }, h('span', { class: 'vsheet-ic' }, icon(ic, 20)), h('div', null, h('strong', null, title), h('ul', { class: `cmp-list ${cls}` }, arr.map((a) => h('li', null, a))))) : null;
     const total = totalOf(x);
