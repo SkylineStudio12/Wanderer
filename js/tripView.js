@@ -2274,7 +2274,6 @@ export class TripView {
     let dlg = null, pick = mode;
     const close = () => dlg?.querySelector('.dialog-x')?.click();
     const info = h('p', { class: 'leg-pick' });
-    const dirs = h('a', { class: 'btn primary vsheet-cta', target: '_blank', rel: 'noopener' }, icon('directions', 18), 'Directions');
     const paint = () => {
       tiles.forEach((t) => t.classList.toggle('on', t.dataset.mode === pick));
       const m = MODES[pick];
@@ -2282,7 +2281,6 @@ export class TripView {
       const c = cachedTravel(a, b, pick);
       info.replaceChildren(c ? line(c) : m.label);
       if (!c) travel(a, b, pick).then((r) => { if (pick === m.key || MODES[pick] === m) info.textContent = line(r); });
-      dirs.href = directionsUrl(a, b, pick);
     };
     const tiles = Object.entries(MODES).map(([k, m]) => h('button', {
       type: 'button', class: 'leg-tile', 'data-mode': k, title: m.label, 'aria-label': m.label, onclick: () => { pick = k; paint(); },
@@ -2292,7 +2290,7 @@ export class TripView {
     const body = h('div', { class: 'leg-sheet' },
       h('div', { class: 'leg-ends' }, end('A', a), end('B', b)),
       h('div', { class: 'leg-grid', role: 'listbox', 'aria-label': 'How do you get there?' }, tiles),
-      info, dirs);
+      info);
     dlg = openDialog({ title: 'Change transport', body, actions: [], headExtra: save });
     dlg.classList.add('vsheet-dialog');
     paint();

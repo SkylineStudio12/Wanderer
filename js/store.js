@@ -151,7 +151,11 @@ export function normalizeTrip(t) {
     it.type ||= 'place';
     if (it.lat != null) it.lat = Number(it.lat);
     if (it.lng != null) it.lng = Number(it.lng);
+    // Travel modes that were dropped: their nearest kept one.
+    const OLD_MODES = { scooter: 'motorbike', tuktuk: 'taxi', longtail: 'boat', kayak: 'boat' };
+    if (OLD_MODES[it.travelMode]) it.travelMode = OLD_MODES[it.travelMode];
   };
+  (t.visited ||= []).forEach(fix);
   t.places.forEach(fix);
   t.days.forEach((d) => d.items.forEach(fix));
   t.reservations.forEach((r) => {
