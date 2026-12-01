@@ -9,7 +9,7 @@ import { findAreas, rangeOf, areaRadius, RANGE_CHOICES, rideTime } from './areas
 import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gmaps.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
-import { openMenu, openDialog, pickTile, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
+import { openMenu, openDialog, pickTile, glassGlare, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
 import { CompareView, parsePayload, parseBookingsPayload, parsePlacesPayload, appBaseUrl } from './compare.js';
 import { loadAirports, airportsReady, airport, airportsList, route as flightRoute, airlineCode, logoUrl, aircraftUrl, durationMin } from './flights.js';
 
@@ -1019,6 +1019,7 @@ export class TripView {
     this.fitRail();
     requestAnimationFrame(() => this.fitRail()); // once the bar is laid out
     document.fonts?.ready.then(() => this.fitRail()); // labels change width once Figtree loads
+    for (const el of [this.rail, this.layout?.querySelector('.fab-add'), this.layout?.querySelector('.mobile-toggle')]) glassGlare(el);
     if (!this._railResize) { this._railResize = () => this.fitRail(); window.addEventListener('resize', this._railResize); }
   }
 

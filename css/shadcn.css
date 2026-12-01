@@ -759,3 +759,43 @@ html { background: var(--color-background); }
   .rail-btn.on, .rail-btn.on:hover { background: var(--color-foreground); color: var(--color-background); }
   .rail-btn.on .ic { color: var(--color-background); }
 }
+
+/* =====================================================================================
+   Liquid glass (floating things on phones: the bottom bar, the map and "+" buttons).
+   A translucent surface with blur, an inner gloss (::before) and a glare that follows the
+   finger or the pointer (::after, --x/--y set by js/ui.js glassGlare). Pressed: shrinks a little.
+   The surface keeps more of the page colour than pure glass so labels stay readable on light pages.
+   ===================================================================================== */
+@media (max-width: 900px) {
+  .rail, :root .rail, .mobile-toggle, .no-add .mobile-toggle, .show-map .mobile-toggle, .fab-add { position: fixed; overflow: hidden; isolation: isolate; }
+  .rail, :root .rail, .mobile-toggle, .no-add .mobile-toggle, .show-map .mobile-toggle {
+    background: color-mix(in srgb, var(--color-background) 62%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8); backdrop-filter: blur(12px) saturate(1.8);
+    border: 1px solid rgb(255 255 255 / .45);
+    box-shadow: 0 4px 30px rgb(0 0 0 / .12), inset 0 1px 0 rgb(255 255 255 / .6);
+  }
+  .fab-add { border: 1px solid rgb(255 255 255 / .3); box-shadow: 0 4px 30px rgb(0 0 0 / .18), inset 0 1px 0 rgb(255 255 255 / .35); }
+  .rail::before, .mobile-toggle::before, .fab-add::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(135deg, rgb(255 255 255 / .4) 0%, transparent 40%, transparent 60%, rgb(255 255 255 / .1) 100%);
+  }
+  .rail::after, .mobile-toggle::after, .fab-add::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .3s ease;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / .4) 0%, transparent 60%);
+  }
+  .rail.glare::after, .mobile-toggle.glare::after, .fab-add.glare::after { opacity: 1; }
+  .mobile-toggle, .fab-add { transition: transform .2s cubic-bezier(.25, .46, .45, .94), opacity .2s ease; }
+  .mobile-toggle:active, .fab-add:active { transform: scale(.95); }
+  .rail-btn { transition: transform .2s cubic-bezier(.25, .46, .45, .94), background-color .2s; }
+  .rail-btn:active { transform: scale(.95); }
+  .rail-btn.on { position: relative; z-index: 1; }
+}
+@media (max-width: 900px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.rail, .mobile-toggle) { background: color-mix(in srgb, var(--color-card) 60%, transparent); border-color: rgb(255 255 255 / .14); box-shadow: 0 4px 30px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .12); }
+  :root:not([data-theme="light"]) :is(.rail, .mobile-toggle)::before { background: linear-gradient(135deg, rgb(255 255 255 / .12) 0%, transparent 40%, transparent 60%, rgb(255 255 255 / .04) 100%); }
+  :root:not([data-theme="light"]) :is(.rail, .mobile-toggle)::after { background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / .14) 0%, transparent 60%); }
+}
+@media (max-width: 900px) {
+  :root[data-theme="dark"] :is(.rail, .mobile-toggle) { background: color-mix(in srgb, var(--color-card) 60%, transparent); border-color: rgb(255 255 255 / .14); }
+}
+@media (prefers-reduced-motion: reduce) { .rail::after, .mobile-toggle::after, .fab-add::after { display: none; } }

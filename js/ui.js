@@ -391,3 +391,19 @@ export async function locateAddress(address, viewbox) {
   }
   return null;
 }
+
+// Liquid glass glare: a light spot that follows the pointer or the finger over the element.
+export function glassGlare(el) {
+  if (!el || el.dataset.glare) return;
+  el.dataset.glare = '1';
+  const move = (e) => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`);
+    el.style.setProperty('--y', `${((e.clientY - r.top) / r.height) * 100}%`);
+    el.classList.add('glare');
+  };
+  const leave = () => { el.classList.remove('glare'); el.style.setProperty('--x', '50%'); el.style.setProperty('--y', '50%'); };
+  el.addEventListener('pointermove', move, { passive: true });
+  el.addEventListener('pointerdown', move, { passive: true });
+  for (const ev of ['pointerleave', 'pointerup', 'pointercancel']) el.addEventListener(ev, leave, { passive: true });
+}
