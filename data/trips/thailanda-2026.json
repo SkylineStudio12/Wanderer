@@ -3343,7 +3343,8 @@
           "cost": 500,
           "address": "332 หมู่ 2 Choeng Doi, Doi Saket District, Chiang Mai 50220",
           "lat": 18.91384,
-          "lng": 99.13122
+          "lng": 99.13122,
+          "travelMode": "motorbike"
         }
       ]
     },
