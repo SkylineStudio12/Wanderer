@@ -268,7 +268,7 @@ const BUDGET_TINT = { food: '#ef8a2b', transport: '#3d6fe0', lodging: '#7d5fc4',
 // "Tue, 1 Dec"
 const shortDate = (d) => { const x = parseDate(d); return `${WEEKDAY.format(x)}, ${x.getUTCDate()} ${MONTH.format(x)}`; };
 
-const listName = (to) => (to === 'places' ? '“To visit”' : to === 'visited' ? '“Visited”' : fmtLong(to));
+const listName = (to) => (to === 'places' ? '“To visit”' : to === 'visited' ? 'the itinerary (visited)' : fmtLong(to));
 
 const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
@@ -528,7 +528,6 @@ export class TripView {
     switch (this.tab) {
       case 'res': return (anchor) => this.addReservationMenu(anchor);
       case 'places': return () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: 'places', withClaude: true });
-      case 'visited': return () => this.placeDialog({ type: 'place', name: '', address: '', ...(this.visitedDay ? { date: this.visitedDay } : {}) }, { addTo: 'visited', withClaude: true });
       case 'itinerary': {
         const day = t.days.find((d) => d.date === this.currentDay());
         return day ? () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date, withClaude: true }) : null;
@@ -1007,7 +1006,6 @@ export class TripView {
       { key: 'res', label: 'Bookings', icon: 'ticket', emoji: '🎫' },
       { key: 'places', label: 'To visit', icon: 'pin', emoji: '📍' },
       { key: 'itinerary', label: 'Itinerary', icon: 'calendar', emoji: '🗓️' },
-      { key: 'visited', label: 'Visited', icon: 'check', emoji: '✅' },
       { key: 'compare', label: 'Compare stays', short: 'Stays', icon: 'bed', emoji: '🏨' },
       { key: 'budget', label: 'Budget', icon: 'wallet', emoji: '💰' },
     ];
@@ -1134,9 +1132,6 @@ export class TripView {
       case 'places': return h('div', { class: 'tab-split' }, h('div', { class: 'tab-main' }, this.section('sec-places', 'To visit', this.renderPlaces(), {
         actions: h('button', { class: 'btn small desk-only', onclick: () => this.fabAdd() }, icon('plus', 16), 'Add'),
       })));
-      case 'visited': return this.section('sec-visited', 'Visited', this.renderVisited(), {
-        actions: h('button', { class: 'btn small desk-only', onclick: () => this.fabAdd() }, icon('plus', 16), 'Add'),
-      });
       case 'compare': return this.compare.render();
       case 'budget': return this.renderBudget();
       default: return h('div', { class: 'tab-split' }, this.renderDayStrip(), h('div', { class: 'tab-main' }, this.renderItinerary()));
@@ -1144,28 +1139,6 @@ export class TripView {
   }
 
   // Places you've been to, newest first, grouped by the day of the visit.
-  // Visited, one day per page like the itinerary: the days with visits are tabs ("All" first,
-  // then the newest day), swipe or ‹ › to change; the map shows that day's places.
-  visitedDays() {
-    const all = (this.trip.visited || []).filter((x) => x.type !== 'note');
-    return [...new Set(all.map((x) => x.date || ''))].sort((a, b) => b.localeCompare(a));
-  }
-
-  selectVisitedDay(date, dir = 0) {
-    this.visitedDay = date ?? null;
-    this.slideDir = dir;
-    if (this.tab !== 'visited') this.tab = 'visited';
-    this.renderContent();
-    this.content.scrollTop = 0;
-    this.content.querySelector('.area-tab.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: dir ? 'smooth' : 'auto' });
-  }
-
-  stepVisitedDay(dir) {
-    const keys = [null, ...this.visitedDays()];
-    const i = keys.indexOf(this.visitedDay ?? null);
-    if (i + dir >= 0 && i + dir < keys.length) this.selectVisitedDay(keys[i + dir], dir);
-  }
-
   // Swipe left / right on a page: step(1) / step(-1). Passive listeners, so scrolling stays smooth.
   swipePages(el, step) {
     let x0 = null, y0 = 0;
@@ -1182,49 +1155,6 @@ export class TripView {
     return el;
   }
 
-  renderVisited() {
-    const all = (this.trip.visited || []).filter((x) => x.type !== 'note');
-    if (!all.length) return h('div', { class: 'visited-empty' },
-      h('p', { class: 'hint' }, 'Nothing here yet. Add the places you’ve been to, with the date, notes and photos, or use “Mark as visited” on a place in To visit or the Itinerary.'),
-      this.addVisitedBtn());
-    const days = this.visitedDays();
-    if (this.visitedDay != null && !days.includes(this.visitedDay)) this.visitedDay = null;
-    const day = this.visitedDay;
-    const sorted = [...all].sort((a, b) => `${b.date || ''}${b.time || ''}`.localeCompare(`${a.date || ''}${a.time || ''}`));
-    const list = day == null ? sorted : sorted.filter((x) => (x.date || '') === day).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-    const photos = list.reduce((n, x) => n + (x.photos?.length || 0), 0);
-    const cost = list.reduce((n, x) => n + (x.cost || 0), 0);
-    const label = (d) => (d ? fmtLong(d) : 'No date');
-    const short = (d) => (d ? `${WEEKDAY.format(parseDate(d))} ${parseDate(d).getUTCDate()} ${MONTH.format(parseDate(d))}` : 'No date');
-    const keys = [null, ...days];
-    const ki = keys.indexOf(day ?? null);
-    const arrow = (dir, ic, lbl) => h('button', { type: 'button', class: 'icon-btn day-step', title: lbl, 'aria-label': lbl, disabled: !(ki + dir >= 0 && ki + dir < keys.length), onclick: () => this.stepVisitedDay(dir) }, icon(ic, 20));
-    const tabs = h('div', { class: 'area-tabs', role: 'tablist', 'aria-label': 'Days' },
-      h('button', { type: 'button', class: `area-tab${day == null ? ' on' : ''}`, role: 'tab', 'aria-selected': String(day == null), onclick: () => this.selectVisitedDay(null) }, 'All', h('small', null, all.length)),
-      days.map((d) => h('button', { type: 'button', class: `area-tab${d === day ? ' on' : ''}`, role: 'tab', 'aria-selected': String(d === day), onclick: () => this.selectVisitedDay(d) },
-        short(d), h('small', null, all.filter((x) => (x.date || '') === d).length))));
-    const stats = [`${list.length} ${list.length === 1 ? 'place' : 'places'}`, photos && `${photos} ${photos === 1 ? 'photo' : 'photos'}`, day == null && `${days.length} ${days.length === 1 ? 'day' : 'days'}`].filter(Boolean).join(' · ');
-    let body;
-    if (day == null) {
-      const groups = [];
-      for (const x of sorted) { const g = groups.at(-1); if (g && g.date === (x.date || '')) g.items.push(x); else groups.push({ date: x.date || '', items: [x] }); }
-      body = groups.map((g) => h('div', { class: 'visited-day' },
-        h('button', { type: 'button', class: 'visited-date link-like', onclick: () => this.selectVisitedDay(g.date) }, label(g.date)),
-        h('div', { class: 'vlist' }, g.items.map((it) => this.visitedCard(it)))));
-    } else body = h('div', { class: 'vlist' }, list.map((it) => this.visitedCard(it)));
-    const page = h('div', { class: `visited area-page${this.slideDir > 0 ? ' slide-next' : this.slideDir < 0 ? ' slide-prev' : ''}` },
-      h('div', { class: 'day-hd area-hd' },
-        h('div', { class: 'day-hd-top' }, h('h3', { class: 'day-hd-title' }, day == null ? 'All visits' : label(day)), days.length > 0 && arrow(-1, 'left', 'Previous'), days.length > 0 && arrow(1, 'right', 'Next')),
-        h('div', { class: 'day-hd-stats' }, h('span', null, stats), cost ? h('strong', null, fmtMoney(cost, this.cur)) : null)),
-      body, this.addVisitedBtn());
-    this.slideDir = 0;
-    return h('div', null, days.length > 1 && tabs, this.swipePages(page, (dir) => this.stepVisitedDay(dir)));
-  }
-
-  addVisitedBtn() {
-    return h('button', { type: 'button', class: 'add-pill', onclick: () => this.fabAdd() }, icon('pin', 20), 'Add a place you’ve been to');
-  }
-
   // A place in a list (To visit, a day, Visited): kind tile (or its first photo), name, a short
   // line (kind, time, length of the visit or of the stay…), cost. A tap opens placeSheet().
   placeCard(it, key, num = null) {
@@ -1233,21 +1163,24 @@ export class TripView {
     if (it.category === 'lodging') {
       const n = nightsOf(it);
       sub = ['Stay', (it.checkIn || it.checkOut) && [it.checkIn && fmtDM(it.checkIn), it.checkOut && fmtDM(it.checkOut)].filter(Boolean).join(' – '), n && `${n} ${n === 1 ? 'night' : 'nights'}`].filter(Boolean).join(' · ');
-    } else if (key === 'visited') sub = [kindName(it), it.time, it.rating && '★'.repeat(it.rating)].filter(Boolean).join(' · ');
+    } else if (it.visited) sub = [kindName(it), it.time, it.rating && '★'.repeat(it.rating)].filter(Boolean).join(' · ');
     else sub = [kindName(it), it.time, it.duration && `⏱ ${fmtDuration(it.duration * 60)}`].filter(Boolean).join(' · ');
-    return h('button', { type: 'button', class: 'vcard', onclick: () => this.placeSheet(it.id, key),
+    // A day that has begun: a stop is done (✓) or, once the day is over, missed (dashed, faded).
+    const day = /^\d{4}-/.test(key) ? key : null;
+    const state = day && day <= todayISO() ? (it.visited ? 'done' : day < todayISO() ? 'missed' : '') : '';
+    return h('button', { type: 'button', class: `vcard${state ? ` is-${state}` : ''}`, onclick: () => this.placeSheet(it.id, key),
       onmouseenter: () => this.map.highlight(it.id, true), onmouseleave: () => this.map.highlight(it.id, false) },
     it.photos?.length ? h('span', { class: 'vtile photo' }, h('img', { src: imgSrc(it.photos[0]), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }))
       : h('span', { class: 'vtile', style: `--k:${KIND_TINT[k] || 'var(--color-primary)'}`, 'aria-hidden': 'true' }, KINDS[k].emoji),
     // The stop's number (same as on the map), small on the tile; phones show it here instead of the pin.
     num != null && num !== '' && h('span', { class: 'vtile-num', 'aria-label': `Stop ${num}` }, num),
+    it.visited && h('span', { class: 'vtile-done', title: 'Visited', 'aria-label': 'Visited' }, icon('check', 14)),
     h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, it.name || 'No name', accessBadge(it)), sub && h('span', { class: 'vcard-sub' }, sub)),
     // A day's stops leave the price to the sheet and the day total.
     it.cost && num == null ? h('span', { class: 'vcard-cost' }, fmtMoney(it.cost, this.cur)) : null,
     h('span', { class: 'vcard-chev', 'aria-hidden': 'true' }, icon('right', 18)));
   }
 
-  visitedCard(it) { return h('div', { class: 'item', 'data-id': it.id }, this.placeCard(it, 'visited')); }
 
   // Details of a place in a sheet: photos (or the kind tile), name, a summary line, the fields that
   // are filled in, and Open in Google Maps. ⋯ has Edit, Move, Delete…
@@ -1276,6 +1209,8 @@ export class TripView {
     const f = findItem(this.trip, it.id);
     // To visit: "Plan for a day" (a calendar of the trip's days) takes the place of Directions.
     const plan = key === 'places' && this.trip.days.length > 0;
+    // A stop on a day that has begun: mark it visited, or send it back to To visit ("Didn't go").
+    const begun = !!f?.day && f.day.date <= todayISO();
     if (hasLL(it) && !plan) {
       const prev = f?.day ? f.day.items.slice(0, f.index).filter(hasLL).at(-1) : null;
       if (prev) { const mode = it.travelMode || defaultMode(prev, it); dirs = { url: directionsUrl(prev, it, mode), label: 'Directions', from: `from ${prev.name || 'the previous stop'}` }; }
@@ -1288,16 +1223,22 @@ export class TripView {
       h('h2', { class: 'vsheet-title' }, it.name || 'No name'),
       h('p', { class: 'vsheet-sub' }, (it.category === 'lodging'
         ? ['Stay', (it.checkIn || it.checkOut) && [it.checkIn && fmtDM(it.checkIn), it.checkOut && fmtDM(it.checkOut)].filter(Boolean).join(' – '), nightsOf(it) && `${nightsOf(it)} nights`, it.platform, money]
-        : [kindName(it), it.time, key !== 'visited' && it.duration && `⏱ ${fmtDuration(it.duration * 60)} visit`, money]).filter(Boolean).join(' · ')),
+        : [kindName(it), it.time, !it.visited && it.duration && `⏱ ${fmtDuration(it.duration * 60)} visit`, money]).filter(Boolean).join(' · ')),
       it.rating ? h('p', { class: 'vsheet-stars', 'aria-label': `${it.rating} of 5` }, '★'.repeat(it.rating), h('span', null, '★'.repeat(5 - it.rating))) : null,
       rows.length ? h('div', { class: 'vsheet-rows' }, rows) : null,
+      begun && h('div', { class: 'visit-actions' },
+        it.visited
+          ? [h('button', { type: 'button', class: 'btn vsheet-cta visited-on', onclick: () => { close(); this.setVisited(it.id, false); } }, icon('check', 18), 'Visited'),
+            h('button', { type: 'button', class: 'btn vsheet-cta secondary', onclick: () => { close(); this.editPlace(it.id); } }, icon('edit', 18), 'Notes, rating & photos')]
+          : [h('button', { type: 'button', class: 'btn primary vsheet-cta', onclick: () => { close(); this.setVisited(it.id, true); } }, icon('check', 18), 'Mark as visited'),
+            h('button', { type: 'button', class: 'btn vsheet-cta secondary', onclick: () => { close(); this.moveTo(it.id, 'places', f.day.date); toast(`“${it.name}” is back in To visit.`, 6000, { label: 'Undo', onClick: () => this.store.undo() }); } }, icon('x', 18), 'Didn’t go')]),
       plan && h('button', { type: 'button', class: 'btn primary vsheet-cta', onclick: () => {
         dlg?.querySelector('.dialog-x')?.click();
         const t = this.trip, today = todayISO();
         pickDates({ title: `Plan “${it.name || 'place'}” for`, start: today >= t.startDate && today <= t.endDate ? today : t.startDate, min: t.startDate, max: t.endDate,
           onSave: (d) => { if (d) { this.moveTo(it.id, d, 'places'); } } });
       } }, icon('calendar', 18), 'Plan for a day'),
-      dirs && h('a', { class: 'btn primary vsheet-cta', href: dirs.url, target: '_blank', rel: 'noopener' }, icon('directions', 18), h('span', { class: 'cta-text' }, dirs.label, dirs.from && h('small', null, dirs.from))),
+      dirs && h('a', { class: `btn ${begun ? 'secondary' : 'primary'} vsheet-cta`, href: dirs.url, target: '_blank', rel: 'noopener' }, icon('directions', 18), h('span', { class: 'cta-text' }, dirs.label, dirs.from && h('small', null, dirs.from))),
       h('a', { class: `btn vsheet-cta${dirs || plan ? ' secondary' : ' primary'}`, href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 18), 'Open in Google Maps'));
     dlg = openDialog({ title: '', body, actions: [], headExtra: more });
     dlg.classList.add('vsheet-dialog');
@@ -1502,7 +1443,8 @@ export class TripView {
   // Places that arrived through a #/import/ link (Visited or To visit): show them, add on "Add".
   // The same place again (same name; in Visited also the same day) updates it instead of a copy.
   previewPlaces(raw, to) {
-    const list = listById(this.trip, to) || [];
+    const dayOf = new Map(this.trip.days.flatMap((d) => d.items.map((x) => [x.id, d.date])));
+    const list = to === 'visited' ? this.trip.days.flatMap((d) => d.items) : (listById(this.trip, to) || []);
     // The same place twice in the link (same name and day) is imported once, fields merged.
     const once = [];
     for (const x of raw.map(cleanPlace).filter(Boolean)) {
@@ -1511,7 +1453,7 @@ export class TripView {
     }
     const items = once.map((x) => {
       const old = (x.id && list.find((y) => y.id === x.id))
-        || list.find((y) => y.type !== 'note' && foldText(y.name) === foldText(x.name) && (to !== 'visited' || !x.date || !y.date || y.date === x.date));
+        || list.find((y) => y.type !== 'note' && foldText(y.name) === foldText(x.name) && (to !== 'visited' || !x.date || dayOf.get(y.id) === x.date));
       return old ? { ...x, id: old.id } : x;
     });
     if (!items.length) { toast('The link contains no places with a name.', 5000); return; }
@@ -1520,10 +1462,10 @@ export class TripView {
       const keep = items.filter((x) => !skip.has(x));
       if (!keep.length) return true;
       this.addPlaces(keep, to);
-      if (this.tab !== to) this.setTab(to);
+      if (to === 'visited') { const d = keep.find((x) => x.date)?.date; if (d) this.selectDay(d); else this.setTab('itinerary'); } else if (this.tab !== to) this.setTab(to);
       return true;
     } };
-    const where = to === 'visited' ? '“Visited”' : '“To visit”';
+    const where = to === 'visited' ? 'the itinerary, as visited' : '“To visit”';
     const label = () => { const n = items.length - skip.size; btnEl().textContent = n ? `Add (${n})` : 'Nothing to add'; };
     let dlg = null;
     const btnEl = () => dlg?.querySelector('.dlg-primary') || { set textContent(v) {} };
@@ -1922,8 +1864,6 @@ export class TripView {
   // "Visited" part of the place form: date, rating and photos. Photos are uploaded to the
   // repository (assets/uploads/visited/) right away; without GitHub they stay in this browser.
   visitedFields(it, pid, fields, inp, sec, row, f, refresh, adding, costEl) {
-    const date = inp('date', { type: 'date' });
-    if (adding && !it.date) date.value = todayISO();
     const rating = (fields.rating = h('input', { type: 'hidden', value: it.rating || '' }));
     const stars = [1, 2, 3, 4, 5].map((n) => h('button', { type: 'button', class: 'star-opt', 'aria-label': `${n} of 5`, onclick: () => { rating.value = +rating.value === n ? '' : n; paint(); } }, '★'));
     const paint = () => stars.forEach((b, i) => b.classList.toggle('on', i < +rating.value));
@@ -1953,7 +1893,7 @@ export class TripView {
     } }, icon('upload', 18), h('span', null, 'Add photos'));
     draw();
     fields.vtime = h('input', { type: 'time', value: it.time || '' });
-    return sec('Visit', row(3, f('Date', date), f('Time', fields.vtime), costEl),
+    return sec('Visit', row(2, f('Time', fields.vtime), costEl),
       h('div', { class: 'field' }, h('span', null, 'Rating'), h('div', { class: 'stars' }, stars), rating),
       h('div', { class: 'field' }, h('span', null, 'Photos'), grid));
   }
@@ -2348,7 +2288,8 @@ export class TripView {
     const adding = !id;
     const fields = {};
     const summaries = [];
-    const isVis = () => (adding ? target?.value === 'visited' : !!findItem(this.trip, id)?.visited);
+    // Visit details (rating, photos) for a stop that's visited, or one added to a day that has begun.
+    const isVis = () => (adding ? (target?.value === 'visited' || (/^\d{4}-/.test(target?.value || '') && target.value <= todayISO())) : !!findItem(this.trip, id)?.item.visited);
     const refresh = () => { for (const fn of summaries) fn(); stay.hidden = fields.category.value !== 'lodging'; visit.hidden = !stay.hidden || isVis(); if (visitedSec) visitedSec.hidden = !isVis() || !stay.hidden; };
     let visitedSec = null;
     const f = (label, el) => h('label', { class: 'field' }, h('span', null, label), el);
@@ -2380,7 +2321,6 @@ export class TripView {
     const t0 = this.trip;
     const target = adding ? h('select', { onchange: () => refresh() },
       h('option', { value: 'places', selected: addTo === 'places' }, 'To visit (not scheduled)'),
-      h('option', { value: 'visited', selected: addTo === 'visited' }, 'Visited'),
       t0.days.map((d) => h('option', { value: d.date, selected: addTo === d.date }, `${fmtLong(d.date)}${d.subtitle ? ` · ${d.subtitle}` : ''}`))) : null;
     const coords = h('small', { class: 'hint' }, hasLL(it) ? `Pin at ${it.lat.toFixed(5)}, ${it.lng.toFixed(5)}.` : '');
     // New place: suggestions under Name; a pick fills the name, type, address and the pin.
@@ -2390,7 +2330,7 @@ export class TripView {
       const getLocal = (q) => {
         const f = foldText(q);
         const t = this.trip, seen = new Set(), out = [];
-        const lists = [['To visit', t.places], ['Visited', t.visited || []], ...t.days.map((d) => [fmtDM(d.date), d.items])];
+        const lists = [['To visit', t.places], ...t.days.map((d) => [fmtDM(d.date), d.items])];
         for (const [where, list] of lists) for (const x of list) {
           if (x.type === 'note' || !x.name) continue;
           const n = foldText(x.name);
@@ -2446,7 +2386,7 @@ export class TripView {
       const jlist = h('ul', { class: 'import-plan', hidden: true });
       const jtarget = h('select', null,
         h('option', { value: 'places', selected: addTo === 'places' }, 'To visit (not scheduled)'),
-        h('option', { value: 'visited', selected: addTo === 'visited' }, 'Visited'),
+        h('option', { value: 'visited', selected: addTo === 'visited' }, 'Visited (each on its day)'),
         t0.days.map((d) => h('option', { value: d.date, selected: addTo === d.date }, `${fmtLong(d.date)}${d.subtitle ? ` · ${d.subtitle}` : ''}`)));
       readPlaces = () => {
         jerr.textContent = ''; jlist.hidden = true;
@@ -2569,7 +2509,7 @@ export class TripView {
             checkIn: lodging ? val('checkIn') : '', checkOut: lodging ? val('checkOut') : '', platform: lodging ? val('platform') : '',
             url: val('url'), notes: val('notes'), address: val('address'), access: val('access'),
           };
-          if (isVis()) Object.assign(patch, { time: lodging ? '' : val('vtime'), date: val('date'), rating: num(val('rating')) || null, photos: fields.photos.value.length ? [...fields.photos.value] : null });
+          if (isVis()) Object.assign(patch, { visited: true, time: lodging ? '' : val('vtime'), rating: num(val('rating')) || null, photos: fields.photos.value.length ? [...fields.photos.value] : null });
           const newAddress = patch.address && (adding ? !hasLL(it) : patch.address !== (it.address || ''));
           let pid = id;
           if (adding) {
@@ -2615,7 +2555,15 @@ export class TripView {
     if (to !== 'visited') for (const x of items) { delete x.date; delete x.rating; delete x.photos; }
     const made = add.map((x) => ({ type: 'place', ...x, id: uid() }));
     this.store.mutate((t) => {
-      listById(t, to).push(...made);
+      if (to === 'visited') {
+        // Visits go to their day, marked visited (no day for that date: today, else To visit).
+        for (const x of made) {
+          const d = t.days.find((y) => y.date === x.date) || t.days.find((y) => y.date === todayISO());
+          delete x.date; x.visited = true;
+          (d ? d.items : t.places).push(x);
+        }
+        for (const x of upd) { x.visited = true; delete x.date; }
+      } else listById(t, to).push(...made);
       for (const x of upd) {
         const f = findItem(t, x.id);
         for (const [k, v] of Object.entries(x)) if (k !== 'id' && k !== 'name' && v != null && v !== '') f.item[k] = v;
@@ -2658,7 +2606,7 @@ ${JSON.stringify(rows, null, 1)}`;
       { label: 'Show on map', short: 'Map', icon: 'crosshair', emoji: '🗺️', tile: true, disabled: !hasLL(it), onClick: () => { if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); this.map.reveal(it.id); } },
       { label: 'Open in Google Maps', short: 'Google Maps', icon: 'external', emoji: '🧭', tile: true, onClick: () => window.open(placeUrl(it), '_blank', 'noopener') },
       null,
-      ...(key !== 'visited' ? [{ label: 'Mark as visited', icon: 'check', onClick: () => this.moveTo(it.id, 'visited', key) }] : []),
+      ...(this.canVisit(it) ? [{ label: it.visited ? 'Not visited' : 'Mark as visited', icon: 'check', onClick: () => this.setVisited(it.id, !it.visited) }] : []),
       { label: 'Duplicate', icon: 'copy', onClick: () => this.store.mutate((tr) => { const f = findItem(tr, it.id); f.list.splice(f.index + 1, 0, { ...structuredClone(f.item), id: uid() }); }) },
       { label: 'Delete', icon: 'trash', danger: true, onClick: () => this.removeItem(it.id) },
     ]);
@@ -2680,7 +2628,6 @@ ${JSON.stringify(rows, null, 1)}`;
       title: `Move “${it.name || 'place'}”`,
       body: h('div', { class: 'move-list' },
         opt('places', IDEA_COLOR, 'To visit', 'Not scheduled yet'),
-        opt('visited', VISITED_COLOR, 'Visited', 'Places you’ve been to'),
         t.days.map((d, i) => opt(d.date, DAY_COLORS[i % DAY_COLORS.length], fmtLong(d.date), d.subtitle, isPastDay(d.date)))),
       actions: [{ label: 'Cancel' }],
     });
@@ -2688,17 +2635,47 @@ ${JSON.stringify(rows, null, 1)}`;
     firstFuture?.scrollIntoView({ block: 'center' });
   }
 
-  // Move a place to "To visit", "Visited" or a day. Into Visited it gets a date: its day's, or today.
+  // A place can be marked visited when it sits on a day that has begun, or (from To visit) when the
+  // trip is under way: it then goes to today.
+  canVisit(it) {
+    const f = findItem(this.trip, it.id);
+    const today = todayISO();
+    if (f?.day) return f.day.date <= today;
+    return this.trip.days.some((d) => d.date === today);
+  }
+
+  setVisited(id, on = true) {
+    const today = todayISO();
+    let name = '';
+    this.store.mutate((t) => {
+      const f = findItem(t, id);
+      if (!f) return;
+      name = f.item.name;
+      if (!f.day && on) { // To visit → today's day
+        const d = t.days.find((x) => x.date === today);
+        if (!d) return;
+        const [x] = f.list.splice(f.index, 1);
+        delete x.travelMode;
+        d.items.push(x);
+      }
+      const x = findItem(t, id).item;
+      if (on) x.visited = true; else delete x.visited;
+    });
+    if (on) toast(`“${name}” marked as visited.`, 6000, { label: 'Add notes & photos', onClick: () => this.editPlace(id) });
+    else toast(`“${name}” is no longer marked as visited.`, 4000, { label: 'Undo', onClick: () => this.store.undo() });
+  }
+
+  // Move a place to "To visit" or a day ("visited" = mark it visited, see setVisited).
   moveTo(id, to, from) {
+    if (to === 'visited') { this.setVisited(id, true); return; }
     this.store.mutate((tr) => {
       const f = findItem(tr, id);
       if (!f) return;
       const [x] = f.list.splice(f.index, 1);
-      if (to === 'visited' && !x.date) x.date = f.day?.date && f.day.date <= todayISO() ? f.day.date : todayISO();
+      if (to === 'places') delete x.visited;
       listById(tr, to).push(x);
     });
-    if (to === 'visited' && from !== 'visited') toast(`“${findItem(this.trip, id)?.item.name || 'Place'}” marked as visited.`, 6000, { label: 'Add notes & photos', onClick: () => this.editPlace(id) });
-    else if (/^\d{4}-/.test(to) && from === 'places') toast(`Planned for ${fmtLong(to)}.`, 6000, { label: 'Show the day', onClick: () => this.selectDay(to) });
+    if (/^\d{4}-/.test(to) && from === 'places') toast(`Planned for ${fmtLong(to)}.`, 6000, { label: 'Show the day', onClick: () => this.selectDay(to) });
     else toast(`Moved to ${listName(to)}.`);
   }
 
@@ -2844,7 +2821,6 @@ ${JSON.stringify(rows, null, 1)}`;
     const place = (it, date) => { if (it.type !== 'note' && it.cost) out.push({ kind: 'place', id: it.id, cat: CATEGORIES[it.category] ? it.category : 'activities', name: it.name || 'Place', emoji: KINDS[kindOf(it)].emoji, cost: it.cost, cur: t.currency, date }); };
     t.days.forEach((d) => d.items.forEach((it) => place(it, d.date)));
     t.places.forEach((it) => place(it, ''));
-    (t.visited || []).forEach((it) => place(it, it.date || ''));
     return out;
   }
 

@@ -155,7 +155,19 @@ export function normalizeTrip(t) {
     const OLD_MODES = { scooter: 'motorbike', longtail: 'boat', kayak: 'boat' };
     if (OLD_MODES[it.travelMode]) it.travelMode = OLD_MODES[it.travelMode];
   };
-  (t.visited ||= []).forEach(fix);
+  // The old "Visited" list: each visit goes to its day (marked visited); without a day, To visit.
+  for (const x of t.visited || []) {
+    fix(x);
+    const d = t.days.find((y) => y.date === x.date);
+    x.visited = true;
+    delete x.date;
+    const list = d ? d.items : t.places;
+    // Already planned on that day under the same name: merge into it instead of a copy.
+    const key = (n) => String(n || '').normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    const old = list.find((y) => y.type !== 'note' && key(y.name) && key(y.name) === key(x.name));
+    if (old) { for (const [k, v] of Object.entries(x)) if (k !== 'id' && k !== 'type' && (old[k] == null || old[k] === '')) old[k] = v; old.visited = true; } else list.push(x);
+  }
+  delete t.visited;
   t.places.forEach(fix);
   t.days.forEach((d) => d.items.forEach(fix));
   t.reservations.forEach((r) => {
@@ -176,12 +188,10 @@ export function findItem(trip, id) {
   }
   const i = trip.places.findIndex((x) => x.id === id);
   if (i >= 0) return { list: trip.places, index: i, day: null, item: trip.places[i] };
-  const v = (trip.visited || []).findIndex((x) => x.id === id);
-  if (v >= 0) return { list: trip.visited, index: v, day: null, item: trip.visited[v], visited: true };
   return null;
 }
 
-export const listById = (trip, key) => (key === 'places' ? trip.places : key === 'visited' ? (trip.visited ||= []) : trip.days.find((d) => d.date === key)?.items);
+export const listById = (trip, key) => (key === 'places' ? trip.places : trip.days.find((d) => d.date === key)?.items);
 
 export class Store {
   constructor() {

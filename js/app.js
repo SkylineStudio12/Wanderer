@@ -338,7 +338,8 @@ async function homeRails(box, t, today) {
         over: r.start ? fmt(r.start) : T.label, title: r.title || (r.type === 'flight' ? [r.from, r.to].filter(Boolean).join(' → ') || r.flightNumber : T.label),
         sub: r.type === 'flight' ? [r.flightNumber, r.airline].filter(Boolean).join(' · ') : r.type === 'rental' ? r.city : null });
     });
-  const seen = [...(trip.visited || [])].filter((x) => x.type !== 'note')
+  // Visits are the itinerary's stops marked visited (older trips: the "visited" list).
+  const seen = [...(trip.days || []).flatMap((d) => d.items.filter((x) => x.visited).map((x) => ({ ...x, date: d.date }))), ...(trip.visited || [])].filter((x) => x.type !== 'note')
     .sort((a, b) => `${b.date || ''}${b.time || ''}`.localeCompare(`${a.date || ''}${a.time || ''}`)).slice(0, 12)
     .map((x) => card({ id: x.id, img: x.photos?.[0], emoji: KINDS[kindOf(x)]?.emoji || '📍', over: x.date ? fmt(x.date) : 'Visited', title: x.name, sub: x.rating ? '★'.repeat(x.rating) : null }));
   box.replaceChildren(...[rail('Coming up', next), rail('Recently visited', seen)].filter(Boolean));

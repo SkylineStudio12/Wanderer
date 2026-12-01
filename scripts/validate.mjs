@@ -62,7 +62,12 @@ for (const f of files) {
   const ids = new Set();
   t.days.forEach((d) => (d.items || []).forEach((it, i) => checkItem(it, `${f} ${d.date} #${i + 1}`, ids)));
   (t.places || []).forEach((it, i) => checkItem(it, `${f} places #${i + 1}`, ids));
-  (t.visited || []).forEach((it, i) => {
+  t.days.forEach((d) => (d.items || []).forEach((it) => {
+    if (it.visited != null && typeof it.visited !== 'boolean') e(`${d.date}: "${it.name}": visited must be true or false`);
+    if (it.photos != null && !Array.isArray(it.photos)) e(`${d.date}: "${it.name}": photos must be a list`);
+  }));
+  (t.visited || []).forEach((it, i) => { // older trips; the app moves these into their days
+
     checkItem(it, `${f} visited #${i + 1}`, ids);
     if (it.date && !/^\d{4}-\d{2}-\d{2}$/.test(it.date)) e(`visited #${i + 1}: date must be YYYY-MM-DD`);
     if (it.photos != null && !Array.isArray(it.photos)) e(`visited #${i + 1}: photos must be a list`);
