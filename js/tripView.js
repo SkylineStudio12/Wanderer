@@ -10,7 +10,7 @@ import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gma
 import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
 import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
-import { CompareView, parsePayload, parseBookingsPayload } from './compare.js';
+import { CompareView, parsePayload, parseBookingsPayload, parsePlacesPayload, appBaseUrl } from './compare.js';
 import { loadAirports, airportsReady, airport, airportsList, route as flightRoute, airlineCode, logoUrl, aircraftUrl, durationMin } from './flights.js';
 
 const nightsOf = (it) => (it.checkIn && it.checkOut && it.checkOut > it.checkIn ? Math.round((Date.parse(it.checkOut) - Date.parse(it.checkIn)) / 864e5) : 0);
@@ -205,6 +205,12 @@ function cleanPlace(x) {
   if (p.lat != null && (x.approx === true || x.approx === 'true')) p.notes = [p.notes, '(Approximate location)'].filter(Boolean).join(' ');
   p.kind = KINDS[x.kind] ? x.kind : guessKind(p);
   if (ACCESS[x.access]) p.access = x.access;
+  // Visited: the day, a 1-5 rating and photo links.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '').trim())) p.date = String(x.date).trim();
+  const r = Math.round(num(x.rating));
+  if (r >= 1 && r <= 5) p.rating = r;
+  const photos = (Array.isArray(x.photos) ? x.photos : []).map((u) => String(u || '').trim()).filter((u) => /^https?:\/\//i.test(u));
+  if (photos.length) p.photos = photos;
   return p;
 }
 
@@ -222,6 +228,24 @@ Fields:
 - "notes": one short line (opening hours, tickets, tips)
 - "access": only when the place can't be reached on a scooter or by car: "boat" (islands, boat-only beaches, boat tours), "4x4" (off-road tracks only), "hike" (trail or steps only). Leave it out otherwise
 Rules: apart from the coordinates, leave out fields you don't know and never invent anything; texts in English.`;
+}
+
+function visitedPrompt(trip) {
+  return `List the places we've already visited on this trip, from what we discussed above or in this project, in any other chat (trip "${trip.title}", ${trip.startDate} – ${trip.endDate}).
+Reply with ONE \`\`\`json code block in exactly this format:
+{ "trip": "${trip.id}", "visited": [ { "name": "Wat Arun", "date": "2026-11-04", "time": "17:30", "lat": 13.7437, "lng": 100.4888, "address": "Bangkok Yai, Bangkok", "kind": "temple", "rating": 5, "cost": 200, "notes": "Went at sunset, very crowded but worth it", "photos": [] } ] }
+Fields:
+- "name": the usual international name
+- "date": REQUIRED, the day of the visit (YYYY-MM-DD); "time": when we got there (HH:MM), only if known
+- "lat" / "lng": REQUIRED for every place. The coordinates of the place itself, in decimal degrees with 4–5 decimals. Look them up (web search, Google Maps, Wikipedia) rather than guessing; for an island, beach or park, give its middle. If you can't find the exact spot, give your best estimate and add "approx": true
+- "address": area, district and province
+- "kind": one of ${Object.keys(KINDS).map((k) => `"${k}"`).join(', ')}
+- "access": only when it can't be reached on a scooter or by car: "boat", "4x4" or "hike"
+- "rating": 1–5, only if we said how much we liked it; "cost": what we paid, a plain number in ${trip.currency}
+- "notes": what we did and thought there, in our words, short (1–3 sentences)
+- "photos": links to photos (https://…), only if I gave you some; otherwise leave it out
+Rules: apart from the date and coordinates, leave out fields you don't know and never invent anything; texts in English.
+If you can run code, also add a link under the block: ${appBaseUrl()}#/import/ followed by encodeURIComponent(the JSON above). Opening it adds the places to the app.`;
 }
 
 const listName = (to) => (to === 'places' ? '“To visit”' : to === 'visited' ? '“Visited”' : fmtLong(to));
@@ -458,6 +482,8 @@ export class TripView {
     if (!raw) return;
     const bookings = parseBookingsPayload(raw, isBookingType);
     if (bookings) { this.previewBookings(bookings.reservations); return; }
+    const places = parsePlacesPayload(raw);
+    if (places) { this.previewPlaces(places.items, places.to); return; }
     try { this.compare.preview(parsePayload(raw)); } catch (e) { toast(e.message, 5000); }
   }
 
@@ -1191,6 +1217,52 @@ export class TripView {
     if (this.tab !== 'res') this.setTab('res'); else this.renderContent();
     toast(made.length === 1 ? `${(RES_TYPES[made[0].type] || RES_TYPES.other).label} added.` : `${made.length} bookings added.`);
     return null;
+  }
+
+  // Places that arrived through a #/import/ link (Visited or To visit): show them, add on "Add".
+  // The same place again (same name; in Visited also the same day) updates it instead of a copy.
+  previewPlaces(raw, to) {
+    const list = listById(this.trip, to) || [];
+    // The same place twice in the link (same name and day) is imported once, fields merged.
+    const once = [];
+    for (const x of raw.map(cleanPlace).filter(Boolean)) {
+      const d = once.find((y) => foldText(y.name) === foldText(x.name) && (y.date || '') === (x.date || ''));
+      if (d) { for (const [k, v] of Object.entries(x)) d[k] ??= v; } else once.push(x);
+    }
+    const items = once.map((x) => {
+      const old = (x.id && list.find((y) => y.id === x.id))
+        || list.find((y) => y.type !== 'note' && foldText(y.name) === foldText(x.name) && (to !== 'visited' || !x.date || !y.date || y.date === x.date));
+      return old ? { ...x, id: old.id } : x;
+    });
+    if (!items.length) { toast('The link contains no places with a name.', 5000); return; }
+    const skip = new Set();
+    const btn = { label: '', primary: true, onClick: () => {
+      const keep = items.filter((x) => !skip.has(x));
+      if (!keep.length) return true;
+      this.addPlaces(keep, to);
+      if (this.tab !== to) this.setTab(to);
+      return true;
+    } };
+    const where = to === 'visited' ? '“Visited”' : '“To visit”';
+    const label = () => { const n = items.length - skip.size; btnEl().textContent = n ? `Add (${n})` : 'Nothing to add'; };
+    let dlg = null;
+    const btnEl = () => dlg?.querySelector('.btn.primary') || { set textContent(v) {} };
+    const rows = items.map((x) => {
+      const upd = !!(x.id && list.some((y) => y.id === x.id));
+      const li = h('li', { class: `${upd ? 'upd' : 'add'} plan-row` },
+        h('span', { class: 'plan-text' }, h('strong', null, upd ? '~' : '+'), ' ', `${KINDS[x.kind].emoji} ${x.name}`, accessBadge(x),
+          h('span', { class: 'muted' }, [x.date && ` · ${fmtLong(x.date)}`, x.time && `, ${x.time}`, x.rating && ` · ${'★'.repeat(x.rating)}`, x.photos && ` · ${x.photos.length} photo${x.photos.length === 1 ? '' : 's'}`, upd ? ' · update' : hasLL(x) ? '' : ' · no location'].filter(Boolean).join(''))),
+        h('button', { type: 'button', class: 'icon-btn plan-x', title: 'Leave out', onclick: () => { skip.add(x); li.remove(); label(); } }, icon('x', 16)));
+      return li;
+    });
+    dlg = openDialog({
+      title: items.length === 1 ? `Add to ${where}` : `Add ${items.length} places to ${where}`,
+      body: h('div', { class: 'form' },
+        h('p', { class: 'hint' }, `From Claude, for “${this.trip.title}”. Remove what you don’t want with ✕.`),
+        h('ul', { class: 'import-plan' }, rows)),
+      actions: [{ label: 'Cancel' }, btn],
+    });
+    label();
   }
 
   // Bookings that arrived through a #/import/ link: show them, save on "Add".
@@ -2057,7 +2129,10 @@ export class TripView {
         if (!ta.value.trim()) return null;
         try {
           let data = extractJson(ta.value);
-          if (data && !Array.isArray(data)) data = Array.isArray(data.places) ? data.places : [data];
+          if (data && !Array.isArray(data)) {
+            if (Array.isArray(data.visited)) { jtarget.value = 'visited'; data = data.visited; }
+            else data = Array.isArray(data.places) ? data.places : [data];
+          }
           const items = data.map(cleanPlace).filter(Boolean);
           if (!items.length) throw new Error('The JSON contains no places with a name.');
           jlist.replaceChildren(...items.map((x) => {
@@ -2073,7 +2148,7 @@ export class TripView {
       const json = h('div', { class: 'form' },
         h('p', { class: 'hint' }, 'Give Claude the instructions below in the conversation where you talked about these places, then paste the reply here. It can contain one or more places.'),
         h('div', { class: 'gap' },
-          h('button', { type: 'button', class: 'btn small', onclick: () => copyText(placesPrompt(t0), 'Instructions copied. Paste them into a conversation with Claude.') }, icon('copy', 14), 'Copy instructions for Claude'),
+          h('button', { type: 'button', class: 'btn small', onclick: () => copyText(jtarget.value === 'visited' ? visitedPrompt(t0) : placesPrompt(t0), 'Instructions copied. Paste them into a conversation with Claude.') }, icon('copy', 14), 'Copy instructions for Claude'),
           h('button', { type: 'button', class: 'btn small', onclick: async () => { try { ta.value = await navigator.clipboard.readText(); readPlaces(); } catch { toast('The browser does not allow reading the clipboard; paste with Ctrl+V.'); } } }, icon('download', 14), 'Paste from clipboard')),
         ta, h('label', { class: 'field plain-label' }, h('span', null, 'Add to'), jtarget), jlist, jerr);
       // "Google Maps list": the CSV of a saved list from Google Takeout.
@@ -2212,6 +2287,7 @@ export class TripView {
   async addPlaces(items, to) {
     const exists = (x) => x.id && findItem(this.trip, x.id);
     const upd = items.filter(exists), add = items.filter((x) => !exists(x));
+    if (to !== 'visited') for (const x of items) { delete x.date; delete x.rating; delete x.photos; }
     const made = add.map((x) => ({ type: 'place', ...x, id: uid() }));
     this.store.mutate((t) => {
       listById(t, to).push(...made);

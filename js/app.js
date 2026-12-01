@@ -3,7 +3,7 @@ import { Store, blankTrip, normalizeTrip } from './store.js';
 import * as sync from './sync.js';
 import { TripView, isBookingType } from './tripView.js';
 import { openDialog } from './ui.js';
-import { parsePayload, parseBookingsPayload } from './compare.js';
+import { parsePayload, parseBookingsPayload, parsePlacesPayload } from './compare.js';
 
 const app = document.getElementById('app');
 const INDEX = 'data/trips/index.json';
@@ -345,7 +345,7 @@ function newTripDialog() {
 // #/import/<payload>: hotels sent by another Claude as a link.
 async function handleImportLink(raw) {
   // Bookings (a list with booking types, or { trip, reservations }) or compare stays.
-  let payload = parseBookingsPayload(raw, isBookingType);
+  let payload = parseBookingsPayload(raw, isBookingType) || parsePlacesPayload(raw);
   if (!payload) {
     try { payload = parsePayload(raw); } catch (e) { toast(e.message, 6000); location.replace('#/'); return; }
   }

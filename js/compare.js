@@ -107,6 +107,17 @@ export function parsePayload(text) {
 // Bookings sent through an import link: a list of objects that carry a booking
 // `type`, or { "trip", "reservations": [...] }. Returns null for anything else
 // (compare-stay payloads, for example).
+// Places for "Visited" or "To visit": { "trip", "visited": [...] } or { "trip", "places": [...] }.
+export function parsePlacesPayload(text) {
+  for (const data of jsonCandidates(text)) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) continue;
+    const to = Array.isArray(data.visited) ? 'visited' : Array.isArray(data.places) ? 'places' : null;
+    if (!to || Array.isArray(data.hotels) || Array.isArray(data.reservations)) continue;
+    return { trip: typeof data.trip === 'string' ? data.trip : null, to, items: data[to].filter((x) => x && typeof x === 'object') };
+  }
+  return null;
+}
+
 export function parseBookingsPayload(text, isBookingType) {
   for (const data of jsonCandidates(text)) {
     let list = null, trip = null;

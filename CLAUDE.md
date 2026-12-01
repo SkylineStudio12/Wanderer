@@ -89,6 +89,8 @@ Claudes without repo access don't edit this file. They reply with a JSON payload
 
 The same `#/import/` link also takes bookings: a JSON list of reservations that each carry a booking `type` (`"car"` and vehicle names count as rentals), or `{ "trip": "<id>", "reservations": [...] }`. Without `trip` it goes to the open trip, or the only one. The app shows a preview and adds them on "Add". The per-type extraction prompts are `reservationPrompt` in `js/tripView.js`.
 
+And places: `{ "trip": "<id>", "visited": [...] }` (or `"places"` for To visit), items as above plus `date`, `time`, `rating`, `photos` (https links) for Visited. A place with the same name (and, in Visited, the same day) is updated instead of added. The prompt is `visitedPrompt` in `js/tripView.js` (Visited → Add → From Claude → Copy instructions for Claude).
+
 ## Code map
 
 - `index.html`: shell. Leaflet 1.9.4 and SortableJS 1.15.2 load from cdnjs.
