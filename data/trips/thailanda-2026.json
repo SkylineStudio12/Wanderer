@@ -3252,7 +3252,9 @@
           "address": "362, Mae Yao, Mueang Chiang Rai District, Chiang Rai 57100",
           "photos": [
             "assets/uploads/visited/i_v1p8y3c-mx4mi86t0.webp"
-          ]
+          ],
+          "lat": 19.95788,
+          "lng": 99.85702
         }
       ]
     },
