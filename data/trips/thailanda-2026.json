@@ -2452,13 +2452,7 @@
     {
       "date": "2026-11-02",
       "subtitle": "Flight Bucharest → Istanbul → Bangkok",
-      "items": [
-        {
-          "id": "i_3c37t90",
-          "type": "note",
-          "text": ""
-        }
-      ]
+      "items": []
     },
     {
       "date": "2026-11-03",
