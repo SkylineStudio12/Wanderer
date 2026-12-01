@@ -1018,6 +1018,7 @@ export class TripView {
     this.layout?.classList.toggle('no-add', !this.fabAction());
     this.fitRail();
     requestAnimationFrame(() => this.fitRail()); // once the bar is laid out
+    document.fonts?.ready.then(() => this.fitRail()); // labels change width once Figtree loads
     if (!this._railResize) { this._railResize = () => this.fitRail(); window.addEventListener('resize', this._railResize); }
   }
 

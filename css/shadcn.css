@@ -749,3 +749,13 @@ html { background: var(--color-background); }
 .day-acts { width: 100%; margin-top: var(--space-5); grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .day-act { aspect-ratio: auto; padding: 14px 6px; }
 .day-act:disabled { opacity: .4; cursor: default; }
+
+/* Bottom bar, revised: each section as wide as its label needs (not an equal share), so fewer fit
+   and the rest go to "More"; the current one inverted (dark pill, light icon and label). */
+@media (max-width: 900px) {
+  .rail, :root .rail { justify-content: space-between; padding: 4px; }
+  .rail-btn, .rail-btn.on { flex: 0 0 auto; min-width: 58px; padding: 0 11px; height: 54px; gap: 3px; }
+  .rail-btn .rail-label, .rail-btn.on .rail-label { font-size: 12px; max-width: none; overflow: visible; }
+  .rail-btn.on, .rail-btn.on:hover { background: var(--color-foreground); color: var(--color-background); }
+  .rail-btn.on .ic { color: var(--color-background); }
+}
