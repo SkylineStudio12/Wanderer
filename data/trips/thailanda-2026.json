@@ -2479,9 +2479,7 @@
           "address": "Bangkok, Thailand",
           "notes": "Mango sticky rice",
           "category": "food",
-          "kind": "dessert",
-          "rating": 5,
-          "visited": true
+          "kind": "dessert"
         },
         {
           "id": "p_the_quarter_ari_by_uhg",
@@ -2495,9 +2493,7 @@
           "checkOut": "2026-11-07",
           "platform": "Booking.com",
           "kind": "hotel",
-          "travelMode": "transit",
-          "notes": "Our base in Bangkok, 3-7 Nov.",
-          "visited": true
+          "travelMode": "transit"
         },
         {
           "id": "p_or_tor_kor_market",
@@ -2509,23 +2505,17 @@
           "notes": "Food market",
           "cost": 120,
           "category": "food",
-          "kind": "market",
-          "rating": 5,
-          "visited": true
+          "kind": "market"
         },
         {
           "id": "p_krua_jiang_mai",
           "type": "place",
           "name": "Krua Jiang Mai",
-          "notes": "Khao soi, both 5/5.",
+          "notes": "",
           "category": "food",
           "kind": "restaurant",
           "address": "125 24 Thong Lo, Khlong Tan Nuea, Watthana, Bangkok 10110",
-          "time": "18:00",
-          "lat": 13.73019,
-          "lng": 100.58119,
-          "rating": 5,
-          "visited": true
+          "time": "18:00"
         }
       ]
     },
@@ -2542,8 +2532,7 @@
           "address": "Bangkok, Thailand",
           "notes": "Reclining Buddha",
           "category": "activities",
-          "kind": "temple",
-          "visited": true
+          "kind": "temple"
         },
         {
           "id": "p_wat_ratchabophit",
@@ -2553,8 +2542,7 @@
           "lng": 100.49718,
           "address": "Bangkok, Thailand",
           "category": "activities",
-          "kind": "temple",
-          "visited": true
+          "kind": "temple"
         },
         {
           "id": "p_k_panich",
@@ -2565,9 +2553,7 @@
           "address": "Bangkok, Thailand",
           "notes": "Mango sticky rice Michelin",
           "category": "food",
-          "kind": "dessert",
-          "rating": 4,
-          "visited": true
+          "kind": "dessert"
         },
         {
           "id": "p_mae_panya_kitchen",
@@ -2579,9 +2565,7 @@
           "notes": "Dinner in Ari; approximate position (Ari)",
           "cost": 430,
           "category": "food",
-          "kind": "restaurant",
-          "rating": 5,
-          "visited": true
+          "kind": "restaurant"
         }
       ]
     },
@@ -2599,9 +2583,7 @@
           "notes": "Talat Phlu; approximate position (Talat Phlu)",
           "cost": 120,
           "category": "food",
-          "kind": "restaurant",
-          "rating": 5,
-          "visited": true
+          "kind": "restaurant"
         },
         {
           "id": "p_yaowarat_chinatown",
@@ -2612,8 +2594,7 @@
           "address": "Bangkok, Thailand",
           "notes": "Street food",
           "category": "food",
-          "kind": "streetfood",
-          "visited": true
+          "kind": "streetfood"
         },
         {
           "id": "p_lao_lao",
@@ -2624,51 +2605,7 @@
           "address": "Lay Lao, 65-67 Soi Ari, Phaya Thai, Bangkok",
           "notes": "Ari; the Lay Lao restaurant (assumed to be the same place)",
           "category": "food",
-          "kind": "restaurant",
-          "rating": 5,
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Grand Palace",
-          "lat": 13.74986,
-          "lng": 100.49158,
-          "address": "Phra Borom Maha Ratchawang, Phra Nakhon, Bangkok",
-          "notes": "Went at opening, 8:30.",
-          "kind": "historic",
-          "id": "i_sbtwd11",
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Wat Arun",
-          "lat": 13.74387,
-          "lng": 100.48844,
-          "address": "Wat Arun, Bangkok Yai, Bangkok",
-          "notes": "Felt too touristy. Rain started around 12:50.",
-          "kind": "temple",
-          "id": "i_qq7oc1d",
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Wat Paknam Phasi Charoen",
-          "lat": 13.72178,
-          "lng": 100.47036,
-          "address": "Pak Khlong Phasi Charoen, Phasi Charoen, Bangkok",
-          "kind": "temple",
-          "id": "i_7zxgwal",
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Wat Traimit",
-          "lat": 13.73771,
-          "lng": 100.51345,
-          "address": "Talat Noi, Samphanthawong, Bangkok",
-          "kind": "temple",
-          "id": "i_uiuinwy",
-          "visited": true
+          "kind": "restaurant"
         }
       ]
     },
@@ -2686,9 +2623,7 @@
           "notes": "Victory Monument; approximate position (Victory Monument)",
           "cost": 290,
           "category": "food",
-          "kind": "restaurant",
-          "rating": 5,
-          "visited": true
+          "kind": "restaurant"
         },
         {
           "id": "p_ayutthaya_historical_park",
@@ -2711,10 +2646,7 @@
           "address": "Ayutthaya, Thailand",
           "cost": 270,
           "category": "food",
-          "kind": "restaurant",
-          "notes": "Shelter from the rain. Andra loved her Sa Bai Thong coffee; Greg's guava frappe was average.",
-          "rating": 4,
-          "visited": true
+          "kind": "restaurant"
         },
         {
           "id": "p_roti_sai_mai_abeedeen",
@@ -2725,42 +2657,7 @@
           "address": "32/1 Mu 4, U Thong Rd, Pratu Chai, Ayutthaya (vizavi de spitalul Phra Nakhon Si Ayutthaya)",
           "cost": 60,
           "category": "food",
-          "kind": "dessert",
-          "notes": "Ayutthaya specialty, takeaway. Andra: just sugar crepes.",
-          "rating": 4,
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Wat Mahathat, Ayutthaya",
-          "lat": 14.35694,
-          "lng": 100.56751,
-          "address": "Pratuchai, Phra Nakhon Si Ayutthaya, Ayutthaya",
-          "notes": "Day trip by train from Bangkok.",
-          "kind": "historic",
-          "id": "i_woo7x42",
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Wat Ratchaburana, Ayutthaya",
-          "lat": 14.3587,
-          "lng": 100.56729,
-          "address": "Tha Wa Su Kri, Phra Nakhon Si Ayutthaya, Ayutthaya",
-          "kind": "historic",
-          "id": "i_ydxaimg",
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Ayutthaya Royal Palace ruins",
-          "lat": 14.3577,
-          "lng": 100.5571,
-          "address": "Pratuchai, Phra Nakhon Si Ayutthaya, Ayutthaya",
-          "notes": "(Approximate location)",
-          "kind": "historic",
-          "id": "i_btgtzqv",
-          "visited": true
+          "kind": "dessert"
         }
       ]
     },
@@ -2807,8 +2704,7 @@
           "checkIn": "2026-11-07",
           "checkOut": "2026-11-14",
           "platform": "Booking.com",
-          "kind": "hotel",
-          "visited": true
+          "kind": "hotel"
         },
         {
           "id": "p_khaosudsoi",
@@ -2820,8 +2716,7 @@
           "notes": "Nong Pa Khrang; approximate position (Nong Pa Khrang)",
           "cost": 348,
           "category": "food",
-          "kind": "restaurant",
-          "visited": true
+          "kind": "restaurant"
         },
         {
           "id": "p_mango_addict",
@@ -2833,9 +2728,7 @@
           "notes": "Old City; approximate position (Old City)",
           "cost": 227,
           "category": "food",
-          "kind": "dessert",
-          "rating": 4,
-          "visited": true
+          "kind": "dessert"
         },
         {
           "id": "p_wua_lai_walking_street",
@@ -2847,9 +2740,7 @@
           "notes": "Saturday night market; also on 14 Nov",
           "cost": 360,
           "category": "activities",
-          "kind": "market",
-          "rating": 5,
-          "visited": true
+          "kind": "market"
         }
       ]
     },
@@ -2866,8 +2757,7 @@
           "address": "Ruam Chok, Chiang Mai",
           "notes": "approximate position (Ruam Chok)",
           "category": "food",
-          "kind": "market",
-          "visited": true
+          "kind": "market"
         },
         {
           "id": "p_baan_kang_wat",
@@ -2878,8 +2768,7 @@
           "address": "Chiang Mai, Thailand",
           "notes": "Artists’ village",
           "category": "activities",
-          "kind": "art",
-          "visited": true
+          "kind": "art"
         },
         {
           "id": "p_bake_house_by_tippy",
@@ -2891,9 +2780,7 @@
           "notes": "Suthep; home cooking",
           "cost": 245,
           "category": "food",
-          "kind": "restaurant",
-          "rating": 5,
-          "visited": true
+          "kind": "restaurant"
         },
         {
           "id": "p_late_nite_cookies",
@@ -2904,8 +2791,7 @@
           "address": "Suthep, Chiang Mai",
           "notes": "Suthep; approximate position (Suthep)",
           "category": "food",
-          "kind": "dessert",
-          "visited": true
+          "kind": "dessert"
         },
         {
           "id": "p_khoei_chiang_mai",
@@ -2917,9 +2803,7 @@
           "notes": "Santitham; northern Thai food",
           "cost": 470,
           "category": "food",
-          "kind": "restaurant",
-          "rating": 5,
-          "visited": true
+          "kind": "restaurant"
         },
         {
           "id": "p_mango_sticky_rice_stall_suth",
@@ -2931,9 +2815,7 @@
           "notes": "Stall; approximate position (Suthep Road)",
           "cost": 85,
           "category": "food",
-          "kind": "dessert",
-          "rating": 5,
-          "visited": true
+          "kind": "dessert"
         }
       ]
     },
@@ -2951,9 +2833,7 @@
           "notes": "Wat Ket; approximate position (Wat Ket)",
           "cost": 100,
           "category": "food",
-          "kind": "restaurant",
-          "rating": 5,
-          "visited": true
+          "kind": "restaurant"
         },
         {
           "id": "p_ple_mala_grill",
@@ -2984,9 +2864,7 @@
           "notes": "Nong Pa Khrang; approximate position (Nong Pa Khrang)",
           "cost": 327,
           "category": "food",
-          "kind": "restaurant",
-          "rating": 4,
-          "visited": true
+          "kind": "restaurant"
         }
       ]
     },
@@ -3004,9 +2882,7 @@
           "notes": "Nong Pa Khrang; approximate position (Nong Pa Khrang)",
           "cost": 734,
           "category": "food",
-          "kind": "bar",
-          "rating": 5,
-          "visited": true
+          "kind": "bar"
         },
         {
           "id": "p_old_city_market",
@@ -3019,26 +2895,6 @@
           "cost": 50,
           "category": "food",
           "kind": "market"
-        },
-        {
-          "type": "place",
-          "name": "Wat Chiang Man",
-          "lat": 18.79381,
-          "lng": 98.98927,
-          "address": "Si Phum, Old City, Chiang Mai",
-          "kind": "temple",
-          "id": "i_jiufws9",
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Wat Phan Tao",
-          "lat": 18.78778,
-          "lng": 98.98775,
-          "address": "Si Phum, Old City, Chiang Mai",
-          "kind": "temple",
-          "id": "i_v8kx5ay",
-          "visited": true
         }
       ]
     },
@@ -3056,9 +2912,7 @@
           "notes": "Wat Ket; Michelin",
           "cost": 140,
           "category": "food",
-          "kind": "restaurant",
-          "rating": 4,
-          "visited": true
+          "kind": "restaurant"
         }
       ]
     },
@@ -3079,8 +2933,7 @@
           "checkIn": "2026-11-14",
           "checkOut": "2026-11-21",
           "platform": "Agoda",
-          "kind": "hotel",
-          "visited": true
+          "kind": "hotel"
         },
         {
           "id": "p_wat_suan_dok",
@@ -3090,8 +2943,7 @@
           "lng": 98.96736,
           "address": "Chiang Mai, Thailand",
           "category": "activities",
-          "kind": "temple",
-          "visited": true
+          "kind": "temple"
         },
         {
           "id": "p_wat_sri_suphan",
@@ -3102,8 +2954,7 @@
           "address": "Chiang Mai, Thailand",
           "notes": "The silver temple",
           "category": "activities",
-          "kind": "temple",
-          "visited": true
+          "kind": "temple"
         },
         {
           "id": "p_one_nimman_weekend_market",
@@ -3114,10 +2965,7 @@
           "address": "One Nimman, Suthep, Chiang Mai",
           "cost": 70,
           "category": "food",
-          "kind": "market",
-          "notes": "Takoyaki, 6 pcs, both 5/5.",
-          "rating": 5,
-          "visited": true
+          "kind": "market"
         },
         {
           "id": "p_fumo_1",
@@ -3129,9 +2977,7 @@
           "notes": "One Nimman",
           "cost": 159,
           "category": "food",
-          "kind": "streetfood",
-          "rating": 1,
-          "visited": true
+          "kind": "streetfood"
         },
         {
           "id": "p_lucky_cafe",
@@ -3143,9 +2989,7 @@
           "notes": "Wua Lai Road; approximate position (Wua Lai Road)",
           "cost": 90,
           "category": "food",
-          "kind": "cafe",
-          "rating": 5,
-          "visited": true
+          "kind": "cafe"
         },
         {
           "id": "p_wua_lai_walking_street_2",
@@ -3172,8 +3016,7 @@
           "lng": 98.9216,
           "address": "Doi Suthep, Chiang Mai",
           "category": "activities",
-          "kind": "temple",
-          "visited": true
+          "kind": "temple"
         },
         {
           "id": "p_wat_chedi_luang",
@@ -3184,8 +3027,7 @@
           "address": "Chiang Mai, Thailand",
           "notes": "In the evening",
           "category": "activities",
-          "kind": "temple",
-          "visited": true
+          "kind": "temple"
         },
         {
           "id": "p_dinky_s_bbq",
@@ -3197,8 +3039,7 @@
           "notes": "Suthep; expensive",
           "cost": 1289,
           "category": "food",
-          "kind": "restaurant",
-          "visited": true
+          "kind": "restaurant"
         },
         {
           "id": "p_soy_pao",
@@ -3210,8 +3051,7 @@
           "notes": "One Nimman",
           "cost": 165,
           "category": "food",
-          "kind": "streetfood",
-          "visited": true
+          "kind": "streetfood"
         }
       ]
     },
@@ -3233,9 +3073,7 @@
           "address": "Chiang Mai, Thailand",
           "cost": 325,
           "category": "food",
-          "kind": "cafe",
-          "notes": "They first brought the wrong order. Fried wide noodles with crispy pork 5/5.",
-          "visited": true
+          "kind": "cafe"
         }
       ]
     },
@@ -3253,9 +3091,7 @@
           "notes": "Mango sticky rice and skewers; also on 19 Nov; approximate position (near Maya)",
           "cost": 200,
           "category": "food",
-          "kind": "market",
-          "rating": 5,
-          "visited": true
+          "kind": "market"
         }
       ]
     },
@@ -3284,8 +3120,7 @@
           "notes": "Noodle soups; approximate position (Mae Rim)",
           "cost": 110,
           "category": "food",
-          "kind": "restaurant",
-          "visited": true
+          "kind": "restaurant"
         }
       ]
     },
@@ -3309,9 +3144,7 @@
           "checkIn": "2026-11-21",
           "checkOut": "2026-11-28",
           "platform": "Agoda",
-          "kind": "hotel",
-          "notes": "Stayed 21-28 Nov.",
-          "visited": true
+          "kind": "hotel"
         }
       ]
     },
@@ -3333,10 +3166,7 @@
           "address": "Chiang Rai, Thailand",
           "notes": "Tea plantation",
           "category": "activities",
-          "kind": "nature",
-          "visited": true,
-          "cost": 725,
-          "rating": 5
+          "kind": "nature"
         },
         {
           "id": "p_bhu_bhirom",
@@ -3348,30 +3178,7 @@
           "notes": "Singha Park; expensive",
           "cost": 620,
           "category": "food",
-          "kind": "restaurant",
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Wat Rong Khun (White Temple)",
-          "lat": 19.82327,
-          "lng": 99.76271,
-          "address": "Pa O Don Chai, Mueang Chiang Rai, Chiang Rai",
-          "notes": "Huge queue for the bridge at midday, so we didn't go in.",
-          "kind": "temple",
-          "id": "i_a2sgcbm",
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Wat Huay Pla Kang",
-          "lat": 19.9492,
-          "lng": 99.80671,
-          "address": "Ban Du, Mueang Chiang Rai, Chiang Rai",
-          "notes": "The big white Guanyin statue.",
-          "kind": "temple",
-          "id": "i_t67ue7v",
-          "visited": true
+          "kind": "restaurant"
         }
       ]
     },
@@ -3389,31 +3196,7 @@
           "notes": "Thai desserts; approximate position (on Banphaprakan Rd)",
           "cost": 190,
           "category": "food",
-          "kind": "dessert",
-          "rating": 5,
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Baan Dam Museum (Black House)",
-          "lat": 19.99204,
-          "lng": 99.86075,
-          "address": "Nang Lae, Mueang Chiang Rai, Chiang Rai",
-          "notes": "Very strange, didn't like it. Chairs made of horns, odd phalluses even next to the toilet, psychedelic. We left relieved. The rescued cats were the nice part.",
-          "kind": "art",
-          "id": "i_j8iklu9",
-          "visited": true
-        },
-        {
-          "type": "place",
-          "name": "Wat Rong Suea Ten (Blue Temple)",
-          "lat": 19.9234,
-          "lng": 99.84187,
-          "address": "Rim Kok, Mueang Chiang Rai, Chiang Rai",
-          "notes": "Beautiful colours and details. Inside it looks done in a hurry, I checked if the walls were wallpaper. Very instagrammable, lots of tripods.",
-          "kind": "temple",
-          "id": "i_j5rko64",
-          "visited": true
+          "kind": "dessert"
         }
       ]
     },
@@ -3431,9 +3214,7 @@
           "notes": "Jim jum",
           "cost": 200,
           "category": "food",
-          "kind": "market",
-          "rating": 5,
-          "visited": true
+          "kind": "market"
         }
       ]
     },
@@ -3451,9 +3232,7 @@
           "notes": "Northern Thai food; Old City, Chiang Mai. Approximate position (on Prapokklao Rd, in the north of the Old City).",
           "cost": 415,
           "category": "food",
-          "kind": "restaurant",
-          "rating": 1,
-          "visited": true
+          "kind": "restaurant"
         }
       ]
     },
@@ -3478,8 +3257,7 @@
           "checkIn": "2026-11-28",
           "checkOut": "2026-12-05",
           "platform": "Booking.com",
-          "kind": "hotel",
-          "visited": true
+          "kind": "hotel"
         },
         {
           "id": "p_daen_niyom",
@@ -3490,8 +3268,7 @@
           "address": "San Sai, San Sai",
           "notes": "Family-run Isaan restaurant; approximate position (San Sai)",
           "category": "food",
-          "kind": "restaurant",
-          "visited": true
+          "kind": "restaurant"
         }
       ]
     },
@@ -3508,7 +3285,8 @@
           "address": "Chiang Mai, Thailand",
           "notes": "AIS SIM card and LAN cable",
           "category": "shopping",
-          "kind": "mall"
+          "kind": "mall",
+          "time": "18:04"
         },
         {
           "id": "p_mae_kampong",
@@ -3519,7 +3297,8 @@
           "address": "Mae On, Thailand",
           "notes": "Mountain village, by scooter",
           "category": "activities",
-          "kind": "village"
+          "kind": "village",
+          "travelMode": "motorbike"
         },
         {
           "id": "p_pa_muead_market",
@@ -3530,7 +3309,19 @@
           "address": "San Sai, San Sai",
           "notes": "Local market; approximate position (San Sai)",
           "category": "food",
-          "kind": "market"
+          "kind": "market",
+          "travelMode": "motorbike"
+        },
+        {
+          "id": "i_4v4zyz0",
+          "type": "place",
+          "name": "BudgetCatcher Rent A Car & Motorbike Rental Head Office Prim Park Chiang Mai",
+          "kind": "other",
+          "time": "12:03",
+          "cost": 2100,
+          "address": "Thippanet, Tambon Hai Ya, Mueang Chiang Mai District, Chiang Mai 50000",
+          "lat": 18.77151,
+          "lng": 98.99004
         }
       ]
     },
@@ -3583,9 +3374,7 @@
           "address": "332 หมู่ 2 Choeng Doi, Doi Saket District, Chiang Mai 50220",
           "lat": 18.91384,
           "lng": 99.13122,
-          "travelMode": "motorbike",
-          "notes": "Lunch, then worked from there. Tom kha gai, grilled pork neck and cashew chicken. Huge portions, the soup was enough for three.",
-          "visited": true
+          "travelMode": "motorbike"
         }
       ]
     },
