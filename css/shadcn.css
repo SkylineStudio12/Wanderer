@@ -696,3 +696,14 @@ html { background: var(--color-background); }
 .vcard-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .vcard-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rsheet-hero.contain:has(img[src*="vehicles"]) { background: #fff; aspect-ratio: 4 / 3; }
+
+/* Compare stays, list view */
+.cmp-vlist { margin-top: var(--space-2); }
+.vcard.hover-hl, .vcard.flash-card { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent); }
+.vcard-cost small { font-size: 12px; font-weight: 400; color: var(--color-muted-foreground); margin-left: 1px; }
+.fav-dot { color: #e0484f; }
+.stay-actions { justify-content: center; margin-top: var(--space-3); }
+.btn.fav-on { color: #e0484f; border-color: color-mix(in srgb, #e0484f 40%, transparent); }
+.stay-desc { margin: var(--space-4) 0 0; font-size: 15px; line-height: 1.5; color: var(--color-muted-foreground); text-align: left; }
+.vsheet .badges { justify-content: center; margin-bottom: var(--space-2); }
+.vsheet-rows .cmp-list { margin: 2px 0 0; padding-left: 18px; }

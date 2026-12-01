@@ -468,9 +468,10 @@ export class TripView {
   // the card is out of view.
   hoverStay(id, on) {
     if (this.tab !== 'compare') return;
-    const col = this.content.querySelector(`.cmp-col[data-hotel="${CSS.escape(id)}"]`);
-    const card = col?.querySelector('.cmp-card');
+    const col = this.content.querySelector(`[data-hotel="${CSS.escape(id)}"]`);
+    const card = col?.querySelector('.cmp-card, .vcard');
     if (!card) return;
+    if (card.classList.contains('vcard')) { card.classList.toggle('hover-hl', on); if (on) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if (on === card.classList.contains('hover-hl')) return; // the pin fires mouseover again for its children
     card.classList.toggle('hover-hl', on);
     if (!on) return;
@@ -569,8 +570,8 @@ export class TripView {
       const col = this.content.querySelector(`[data-hotel="${CSS.escape(id)}"]`);
       if (this.layout.classList.contains('show-map')) this.toggleMobileMap();
       col?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-      col?.querySelector('.cmp-card')?.classList.add('flash-card');
-      setTimeout(() => col?.querySelector('.cmp-card')?.classList.remove('flash-card'), 1500);
+      col?.querySelector('.cmp-card, .vcard')?.classList.add('flash-card');
+      setTimeout(() => col?.querySelector('.cmp-card, .vcard')?.classList.remove('flash-card'), 1500);
       return;
     }
     const f = findItem(this.trip, id);

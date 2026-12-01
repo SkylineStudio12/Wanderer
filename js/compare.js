@@ -236,6 +236,8 @@ export class CompareView {
     this.group = null;
     this.sort = 'manual';
     this.near = null; // { name, lat, lng, radiusKm }: only stays in this area ("Find stays here")
+    // "list": compact cards that open a details sheet; "table": the stays side by side.
+    try { this.view = localStorage.getItem('wanderer:cmpView') || 'list'; } catch { this.view = 'list'; }
   }
 
   isNear(x) {
@@ -271,7 +273,10 @@ export class CompareView {
     }
 
     const needFix = this.needsLocation(all.filter((x) => !this.group || x.group === this.group));
+    const seg = (k, label) => h('button', { type: 'button', class: `seg-btn${this.view === k ? ' on' : ''}`, 'aria-pressed': String(this.view === k),
+      onclick: () => { this.view = k; try { localStorage.setItem('wanderer:cmpView', k); } catch { /* private mode */ } this.v.renderContent(); } }, label);
     const actions = h('div', { class: 'gap' },
+      all.length > 0 && h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, seg('list', 'List'), seg('table', 'Table')),
       h('button', { class: 'btn small primary', onclick: () => this.openImport() }, icon('download', 16), 'Import from Claude'),
       h('button', { class: 'icon-btn', title: 'More', onclick: (e) => openMenu(e.currentTarget, [
         { label: 'Add a place manually', short: 'Add', icon: 'plus', emoji: '✍️', tile: true, onClick: () => this.editDialog(null) },
@@ -350,6 +355,14 @@ export class CompareView {
       ['Source', 'link', (x) => (x.source ? h('span', { class: 'muted small' }, x.source) : null)],
     ];
     const hasVal = (v) => (Array.isArray(v) ? v.some(hasVal) : v != null && v !== '');
+    const isCheapest = (x) => x.pricePerNight === bestPrice && (x.currency || cur) === mainCur;
+
+    if (this.view === 'list') {
+      const near = (x) => (Number.isFinite(x.lat) && Number.isFinite(x.lng) && ideas.length ? nearby(x, ideas, ideaAreas, NEAR_KM).count : null);
+      body.append(h('div', { class: 'vlist cmp-vlist' }, list.map((x) => this.listCard(x, { money, cheapest: isCheapest(x), near: near(x),
+        open: () => this.staySheet(x, { money, cheapest: isCheapest(x), rows: ROWS.filter(([label]) => label !== 'Pros' && label !== 'Cons').map(([label, ic, fn]) => [label, ic, fn(x)]).filter(([, , v]) => hasVal(v)), pros: x.pros, cons: x.cons }) }))));
+      return this.v.section('sec-compare', 'Compare stays', body, { actions });
+    }
 
     const table = h('table', { class: 'cmp' },
       h('thead', null, h('tr', null, h('th', { class: 'cmp-label' }), list.map((x) => h('th', { class: 'cmp-col', 'data-hotel': x.id, onmouseenter: () => this.v.map.highlight(x.id, true), onmouseleave: () => this.v.map.highlight(x.id, false) }, this.card(x, { cheapest: x.pricePerNight === bestPrice && (x.currency || cur) === mainCur, money }))))),
@@ -382,6 +395,49 @@ export class CompareView {
         x.url && h('a', { class: 'btn small', href: x.url, target: '_blank', rel: 'noopener noreferrer' }, 'Book')),
       desc,
       desc && h('button', { class: 'link-btn more-btn', onclick: (e) => { desc.classList.toggle('open'); e.target.textContent = desc.classList.contains('open') ? 'Less' : 'More details'; } }, 'More details'));
+  }
+
+  // List view: photo, name (♥ when favourite), area · rating · places nearby, price per night.
+  listCard(x, { money, cheapest, near, open }) {
+    const sub = [x.area, x.rating != null && `★ ${x.rating}`, near > 0 && `${near} nearby`, cheapest && 'Cheapest'].filter(Boolean).join(' · ');
+    return h('div', { class: 'item', 'data-hotel': x.id },
+      h('button', { type: 'button', class: 'vcard', onclick: open,
+        onmouseenter: () => this.v.map.highlight(x.id, true), onmouseleave: () => this.v.map.highlight(x.id, false) },
+      x.image ? h('span', { class: 'vtile photo' }, h('img', { src: x.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('span', null, '🏨')) }))
+        : h('span', { class: 'vtile', style: '--k:#3d6fe0', 'aria-hidden': 'true' }, '🏨'),
+      h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, x.favorite && h('span', { class: 'fav-dot', 'aria-label': 'Favourite' }, '♥ '), x.name), sub && h('span', { class: 'vcard-sub' }, sub)),
+      x.pricePerNight != null ? h('span', { class: 'vcard-cost' }, money(x, x.pricePerNight), h('small', null, '/night')) : null,
+      h('span', { class: 'vcard-chev', 'aria-hidden': 'true' }, icon('right', 18))));
+  }
+
+  // Everything about one stay in a sheet: photo, name, price, the comparison rows that are filled
+  // in, pros and cons, and Book. Favourite and "Not for us" right under the title.
+  staySheet(x, { money, cheapest, rows, pros, cons }) {
+    let dlg = null;
+    const close = () => dlg?.querySelector('.dialog-x')?.click();
+    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: () => {
+      const anchor = this.v.content.querySelector(`[data-hotel="${CSS.escape(x.id)}"]`) || this.v.content;
+      close(); this.hotelMenu(anchor, x);
+    } }, icon('more', 20));
+    const list = (arr, cls, title, ic) => arr?.length ? h('div', { class: 'vsheet-row' }, h('span', { class: 'vsheet-ic' }, icon(ic, 20)), h('div', null, h('strong', null, title), h('ul', { class: `cmp-list ${cls}` }, arr.map((a) => h('li', null, a))))) : null;
+    const total = totalOf(x);
+    const body = h('div', { class: 'vsheet' },
+      x.image ? h('div', { class: 'rsheet-hero' }, h('img', { src: x.image, alt: '', referrerpolicy: 'no-referrer' })) : h('span', { class: 'vtile big', style: '--k:#3d6fe0' }, '🏨'),
+      h('div', { class: 'badges' }, x.badge && h('span', { class: 'badge b-custom' }, x.badge), cheapest && h('span', { class: 'badge b-cheap' }, 'Cheapest'), x.group && h('span', { class: 'badge' }, x.group)),
+      h('h2', { class: 'vsheet-title' }, x.name),
+      h('p', { class: 'vsheet-sub' }, [x.pricePerNight != null && `${money(x, x.pricePerNight)} / night`, total != null && `${money(x, total)} total`].filter(Boolean).join(' · ') || 'Price unknown'),
+      h('div', { class: 'gap stay-actions' },
+        h('button', { type: 'button', class: `btn small${x.favorite ? ' fav-on' : ''}`, onclick: () => { this.mutateHotel(x.id, (y) => { y.favorite = !y.favorite; if (!y.favorite) delete y.favorite; }); close(); } }, x.favorite ? '♥ Favourite' : '♡ Favourite'),
+        h('button', { type: 'button', class: 'btn small danger', onclick: () => { close(); this.removeOne(x); } }, icon('x', 14), 'Not for us')),
+      x.description && h('p', { class: 'stay-desc' }, x.description),
+      h('div', { class: 'vsheet-rows' },
+        rows.map(([label, ic, v]) => h('div', { class: 'vsheet-row' }, h('span', { class: 'vsheet-ic' }, icon(ic, 20)), h('div', null, h('strong', null, label), h('div', null, v)))),
+        list(pros, 'pros', 'Pros', 'plus'), list(cons, 'cons', 'Cons', 'x')),
+      x.url && h('a', { class: 'btn primary vsheet-cta', href: x.url, target: '_blank', rel: 'noopener noreferrer' }, icon('external', 18), 'Book'));
+    dlg = openDialog({ title: '', body, actions: [], headExtra: more });
+    dlg.classList.add('vsheet-dialog');
+    this.v.map.highlight(x.id, true);
+    dlg.addEventListener('close', () => this.v.map.highlight(x.id, false));
   }
 
   hotelMenu(anchor, x) {
