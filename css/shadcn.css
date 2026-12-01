@@ -808,3 +808,10 @@ html { background: var(--color-background); }
   .rail-more, .rail-more.on { width: var(--h, 50px); min-width: var(--h, 50px); padding: 0; flex: none; }
   .rail-more .rail-label { display: none !important; }
 }
+/* Phones: the bar takes the full width; "+" floats above it on the right, the map button above "+" */
+@media (max-width: 900px) {
+  .rail, :root .rail, .no-add .rail, .show-map .rail { left: 16px; right: 16px; }
+  .fab-add { width: 58px; height: 58px; right: 18px; bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .mobile-toggle { right: 21px; bottom: calc(156px + env(safe-area-inset-bottom)) !important; }
+  .no-add .mobile-toggle, .show-map .mobile-toggle { bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+}
