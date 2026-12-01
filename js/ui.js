@@ -137,20 +137,27 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
     }
     close();
   };
-  // Phones: a plain "Cancel" next to a primary button is dropped (✕, tap outside and swipe
-  // already cancel), and a destructive "left" action (Delete) becomes a link at the end of the form.
+  // Phones (bottom sheet): round ✕ on the left, title in the middle, the primary action as a pill
+  // on the right. A plain "Cancel"/"Close" is dropped (✕, tap outside and swipe close it), and a
+  // destructive "left" action (Delete) becomes a link at the end of the form.
+  // Desktop: title, round ✕ on the right, buttons at the bottom.
   const phone = isPhone();
-  const hasPrimary = actions.some((a) => a?.primary);
-  const shown = actions.filter((a) => !(phone && ((hasPrimary && !a.onClick && !a.primary) || a.left)));
+  const btn = (a) => h('button', {
+    class: `btn${a.primary ? ' primary dlg-primary' : ''}${a.danger ? ' danger' : ''}${a.left ? ' left' : ''}`,
+    onclick: run(a),
+  }, phone && a.primary ? (a.short || a.label.replace(/^Save changes$/, 'Save')) : a.label);
+  const primary = phone ? actions.find((a) => a?.primary) : null;
+  const shown = actions.filter((a) => a && a !== primary && !(phone && (!a.onClick || a.left)));
   const bodyEl = h('div', { class: 'dialog-body' }, body,
-    phone && actions.filter((a) => a.left).map((a) => h('button', { type: 'button', class: `sheet-link${a.danger ? ' danger' : ''}`, onclick: run(a) }, a.label)));
+    phone && actions.filter((a) => a?.left).map((a) => h('button', { type: 'button', class: `sheet-link${a.danger ? ' danger' : ''}`, onclick: run(a) }, a.label)));
+  const x = h('button', { class: 'icon-btn dialog-x', 'aria-label': 'Close', onclick: close }, icon('x'));
+  dlg.classList.toggle('has-head-action', !!primary);
   dlg.append(
-    h('div', { class: 'dialog-head' }, h('h2', null, title), h('button', { class: 'icon-btn dialog-x', 'aria-label': 'Close', onclick: close }, icon('x'))),
+    phone
+      ? h('div', { class: 'dialog-head sheet-head' }, x, h('h2', null, title), primary ? btn(primary) : h('span', { class: 'head-spacer' }))
+      : h('div', { class: 'dialog-head' }, h('h2', null, title), x),
     bodyEl,
-    h('div', { class: `dialog-actions${phone && shown.length === 1 && shown[0].primary ? ' single' : ''}` }, shown.map((a) => h('button', {
-      class: `btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}${a.left ? ' left' : ''}`,
-      onclick: run(a),
-    }, a.label))),
+    ...(shown.length ? [h('div', { class: 'dialog-actions' }, shown.map(btn))] : []),
   );
   decorateFields(bodyEl);
   new MutationObserver(() => decorateFields(bodyEl)).observe(bodyEl, { childList: true, subtree: true });

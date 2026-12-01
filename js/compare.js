@@ -479,7 +479,7 @@ If you can run code, also add a link under the block: ${appBaseUrl()}#/import/ f
     let dlg = null;
     const left = () => n - skip.size;
     const refresh = () => {
-      const btn = dlg?.querySelector('.dialog-actions .btn.primary');
+      const btn = dlg?.querySelector('.dlg-primary');
       if (btn) { btn.textContent = `Apply (${left()})`; btn.disabled = !left(); }
     };
     const row = (item, sign, cls, name, extra) => {

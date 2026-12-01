@@ -1246,7 +1246,7 @@ export class TripView {
     const where = to === 'visited' ? '“Visited”' : '“To visit”';
     const label = () => { const n = items.length - skip.size; btnEl().textContent = n ? `Add (${n})` : 'Nothing to add'; };
     let dlg = null;
-    const btnEl = () => dlg?.querySelector('.btn.primary') || { set textContent(v) {} };
+    const btnEl = () => dlg?.querySelector('.dlg-primary') || { set textContent(v) {} };
     const rows = items.map((x) => {
       const upd = !!(x.id && list.some((y) => y.id === x.id));
       const li = h('li', { class: `${upd ? 'upd' : 'add'} plan-row` },

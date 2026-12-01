@@ -343,3 +343,28 @@ button, input, select, textarea { font-family: var(--font-sans); }
   .form .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .form .row3 > :nth-child(3):last-child { grid-column: 1 / -1; }
 }
+
+/* =====================================================================================
+   Step 3: dialog and sheet headers. Round ✕ button. Phones: ✕ left, centred title,
+   the primary action as a pill on the right; no footer unless there are other actions.
+   ===================================================================================== */
+.dialog-x {
+  width: 40px; height: 40px; border-radius: 50%; color: var(--color-foreground);
+  border: var(--border-w) solid var(--color-border); background: var(--color-background);
+}
+.dialog-x:hover { background: var(--color-accent); }
+.dialog-head h2 { min-width: 0; }
+@media (max-width: 640px) {
+  .dialog-head.sheet-head {
+    display: grid; grid-template-columns: minmax(40px, auto) minmax(0, 1fr) minmax(40px, auto); align-items: center; gap: 12px;
+    padding: 26px 16px 12px; border-bottom: var(--border-w) solid transparent;
+  }
+  .sheet-head h2 { text-align: center; font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sheet-head .dialog-x { justify-self: start; box-shadow: var(--shadow-float); border-color: transparent; }
+  .sheet-head .btn.primary { justify-self: end; height: 40px; padding: 0 18px; font-size: 15px; box-shadow: var(--shadow-float); }
+  .sheet-head .head-spacer { width: 40px; }
+  .dialog-body { padding: 8px 16px 20px; }
+  .dialog-actions { border-top: var(--border-w) solid var(--color-border); }
+  .dialog-actions .btn { flex: 1; justify-content: center; min-height: 48px; font-size: 16px; }
+  .sheet-link { margin-top: var(--space-6); font-weight: 600; }
+}
