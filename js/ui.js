@@ -407,3 +407,60 @@ export function glassGlare(el) {
   el.addEventListener('pointerdown', move, { passive: true });
   for (const ev of ['pointerleave', 'pointerup', 'pointercancel']) el.addEventListener(ev, leave, { passive: true });
 }
+
+// Place suggestions while typing a name: Photon (https://photon.komoot.io, OpenStreetMap data, made
+// for search-as-you-type), biased towards `bias` ({lat, lng}). Returns [{ name, address, lat, lng, kind }].
+export async function suggestPlaces(q, bias) {
+  const p = new URLSearchParams({ q, limit: '7', lang: 'en' });
+  if (bias && Number.isFinite(bias.lat)) { p.set('lat', bias.lat.toFixed(3)); p.set('lon', bias.lng.toFixed(3)); }
+  const r = await fetch(`https://photon.komoot.io/api/?${p}`);
+  if (!r.ok) throw new Error(`Search unavailable (${r.status})`);
+  const j = await r.json();
+  const seen = new Set();
+  return (j.features || []).map((f) => {
+    const x = f.properties || {};
+    const [lng, lat] = f.geometry?.coordinates || [];
+    const parts = [x.street && [x.street, x.housenumber].filter(Boolean).join(' '), x.district || x.locality, x.city || x.county, x.state, x.country].filter(Boolean);
+    return { name: x.name || parts[0] || q, address: [...new Set(parts)].join(', '), lat, lng, kind: String(x.osm_value || '').replace(/_/g, ' ') };
+  }).filter((x) => Number.isFinite(x.lat) && !seen.has(`${x.name}|${x.address}`) && seen.add(`${x.name}|${x.address}`));
+}
+
+// Suggestions under a form field (the Name of a new place): type and pick, or paste coordinates or a
+// Google Maps link. onPick({ name, address, lat, lng, kind }).
+export function attachSuggest(input, { getBias, onPick }) {
+  const list = h('div', { class: 'suggest-list', role: 'listbox', hidden: true });
+  input.closest('.field')?.append(list);
+  input.setAttribute('autocomplete', 'off');
+  let results = [], sel = 0, seq = 0, picked = '';
+  const show = (rs, msg) => {
+    results = rs; sel = 0;
+    list.replaceChildren(...(msg ? [h('div', { class: 'search-msg' }, msg)] : []),
+      ...rs.map((r, i) => h('button', { type: 'button', class: `search-row${i === sel ? ' sel' : ''}`, role: 'option',
+        onmousedown: (e) => e.preventDefault(), onclick: (e) => { e.preventDefault(); pick(i); } },
+      h('div', { class: 'search-name' }, r.name, r.kind && h('span', { class: 'search-kind' }, r.kind)), h('div', { class: 'search-addr' }, r.address))));
+    list.hidden = !rs.length && !msg;
+  };
+  const pick = (i) => { const r = results[i]; if (!r) return; picked = r.name; onPick({ ...r }); show([]); };
+  const run = debounce(async () => {
+    const q = input.value.trim();
+    const my = ++seq;
+    if (q.length < 3 || q === picked) return show([]);
+    const loc = parseLocation(q);
+    if (loc) return show([loc]);
+    try {
+      const rs = await suggestPlaces(q, getBias?.());
+      if (my === seq) show(rs, rs.length ? null : 'No matches. Keep typing, or fill the details yourself.');
+    } catch (e) { if (my === seq) show([], e.message); }
+  }, 350);
+  input.addEventListener('input', run);
+  input.addEventListener('keydown', (e) => {
+    if (list.hidden || !results.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
+      [...list.querySelectorAll('.search-row')].forEach((b, i) => b.classList.toggle('sel', i === sel));
+    } else if (e.key === 'Enter') { e.preventDefault(); pick(sel); } else if (e.key === 'Escape') show([]);
+  });
+  input.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 150));
+  return list;
+}

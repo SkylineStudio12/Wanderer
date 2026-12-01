@@ -11,7 +11,7 @@ import { findAreas, rangeOf, areaRadius, RANGE_CHOICES, rideTime } from './areas
 import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gmaps.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
-import { openMenu, openDialog, pickTile, glassGlare, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
+import { openMenu, openDialog, pickTile, glassGlare, attachSuggest, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
 import { CompareView, parsePayload, parseBookingsPayload, parsePlacesPayload, appBaseUrl } from './compare.js';
 import { loadAirports, airportsReady, airport, airportsList, route as flightRoute, airlineCode, logoUrl, aircraftUrl, durationMin } from './flights.js';
 
@@ -2382,7 +2382,19 @@ export class TripView {
       h('option', { value: 'places', selected: addTo === 'places' }, 'To visit (not scheduled)'),
       h('option', { value: 'visited', selected: addTo === 'visited' }, 'Visited'),
       t0.days.map((d) => h('option', { value: d.date, selected: addTo === d.date }, `${fmtLong(d.date)}${d.subtitle ? ` · ${d.subtitle}` : ''}`))) : null;
-    const coords = hasLL(it) ? h('small', { class: 'hint' }, `Pin at ${it.lat.toFixed(5)}, ${it.lng.toFixed(5)}.`) : null;
+    const coords = h('small', { class: 'hint' }, hasLL(it) ? `Pin at ${it.lat.toFixed(5)}, ${it.lng.toFixed(5)}.` : '');
+    // New place: suggestions under Name; a pick fills the name, type, address and the pin.
+    if (adding) {
+      const getBias = () => { try { const c = this.map.map.getCenter(); return { lat: c.lat, lng: c.lng }; } catch { return null; } };
+      setTimeout(() => attachSuggest(fields.name, { getBias, onPick: (r) => {
+        fields.name.value = r.name || fields.name.value;
+        if (r.address) fields.address.value = r.address;
+        if (Number.isFinite(r.lat)) { it.lat = +(+r.lat).toFixed(6); it.lng = +(+r.lng).toFixed(6); coords.textContent = `Pin at ${it.lat.toFixed(5)}, ${it.lng.toFixed(5)}.`; }
+        fields.kind.value = guessKind({ name: r.name }, r.kind || '');
+        for (const k of ['name', 'address', 'kind']) touched.add(k);
+        refresh();
+      } }), 0);
+    }
     const newId = adding ? uid() : id;
     visitedSec = this.visitedFields(it, newId, fields, inp, sec, row, f, refresh, adding, costC);
     const body = h('div', { class: 'form rform' },

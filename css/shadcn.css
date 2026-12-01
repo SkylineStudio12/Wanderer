@@ -1030,3 +1030,13 @@ button.travel::before, .items button.travel:is(*)::before { left: calc(var(--tl-
 .leg-save, .leg-save:is(*) { width: 44px; height: 44px; border-radius: 50%; background: var(--color-primary-fill, var(--color-primary)); color: #fff; border: 0; }
 .leg-save:hover { background: var(--color-primary); color: #fff; }
 @media (min-width: 641px) { .leg-grid { margin: 0; padding: 2px 0; } }
+/* Suggestions under the Name of a new place */
+.field.box { overflow: visible; }
+.suggest-list {
+  position: absolute; left: -1.5px; right: -1.5px; top: calc(100% + 6px); z-index: 30; max-height: 300px; overflow-y: auto;
+  background: var(--color-popover); border: var(--border-w) solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow-float); padding: 6px;
+}
+.suggest-list .search-row { padding: 10px 12px; border-radius: 10px; }
+.suggest-list .search-name { font-weight: 600; }
+.suggest-list .search-kind { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--color-muted-foreground); }
+.suggest-list .search-addr { font-size: 13px; color: var(--color-muted-foreground); }
