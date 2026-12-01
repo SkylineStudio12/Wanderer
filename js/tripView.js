@@ -525,8 +525,8 @@ export class TripView {
       case 'places': return () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: 'places', withClaude: true });
       case 'visited': return () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: 'visited', withClaude: true });
       case 'itinerary': {
-        const day = t.days.find((d) => !isPastDay(d.date)) || t.days[0];
-        return day ? () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date, withClaude: true }) : null;
+        const day = t.days.find((d) => d.date === this.currentDay());
+        return day && !isPastDay(day.date) ? () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date, withClaude: true }) : null;
       }
       case 'compare': return () => this.compare.editDialog(null);
       default: return null;
@@ -551,6 +551,7 @@ export class TripView {
   }
 
   scrollTo(id) {
+    if (id.startsWith('day-')) { this.selectDay(id.slice(4)); return; }
     const tab = { 'sec-res': 'res', 'sec-places': 'places', 'sec-visited': 'visited', 'sec-compare': 'compare', 'sec-budget': 'budget' }[id] || (id === 'sec-itinerary' || id.startsWith('day-') ? 'itinerary' : null);
     if (tab && tab !== this.tab) { this.tab = tab; this.renderContent(); }
     if (id.startsWith('sec-')) { this.scrollToTabs(); return; }
@@ -578,7 +579,7 @@ export class TripView {
       return;
     }
     const f = findItem(this.trip, id);
-    if (f?.day && this.collapsed.has(f.day.date)) { this.collapsed.delete(f.day.date); this.renderContent(); }
+    if (f?.day && f.day.date !== this.day) { this.day = f.day.date; this.renderContent(); }
     const el = this.content.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
     if (!el) return;
     if (this.layout.classList.contains('show-map')) this.toggleMobileMap();
@@ -593,7 +594,12 @@ export class TripView {
   syncMap() {
     const t = this.trip;
     if (this.tab !== 'res') this.focusFlight = null;
-    if (this.tab === 'itinerary') { this.map.clearOverlay(); return; }
+    if (this.tab === 'itinerary') {
+      this.map.clearOverlay();
+      // The map shows the selected day (once per day; "All days" stays until another day is picked).
+      if (this._mapDay !== this.currentDay()) { this._mapDay = this.day; this.setMapFocus(this.day); }
+      return;
+    }
     if (['res', 'budget'].includes(this.tab) && !airportsReady()) return; // renderContent() runs this again once loaded
     let spec;
     if (this.tab === 'res') {
@@ -926,11 +932,11 @@ export class TripView {
       const names = d.items.filter((x) => x.type !== 'note').map((x) => x.name).filter(Boolean);
       const color = DAY_COLORS[i % DAY_COLORS.length];
       strip.append(h('button', {
-        class: `side-day${this.map.focus === d.date ? ' focused' : ''}${d.date < today ? ' past' : ''}${d.date === today ? ' today' : ''}`,
+        class: `side-day${d.date === this.currentDay() ? ' focused' : ''}${d.date < today ? ' past' : ''}${d.date === today ? ' today' : ''}`,
         'data-key': d.date,
         title: [fmtLong(d.date), d.subtitle, names.length ? names.join(' • ') : 'Nothing planned'].filter(Boolean).join('\n'),
         style: `--c:${color}`,
-        onclick: () => { this.scrollTo(`day-${d.date}`); this.setMapFocus(d.date); },
+        onclick: () => this.selectDay(d.date),
       },
       h('span', { class: 'ds-wd' }, WEEKDAY.format(dt).replace('.', '')),
       h('span', { class: 'ds-num' }, dt.getUTCDate()),
@@ -939,11 +945,14 @@ export class TripView {
     // The month of the first day in view, above the strip (updated while it scrolls).
     const label = h('div', { class: 'ds-label' });
     const LONG = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-    strip.updateMonth = () => {
-      const first = [...strip.querySelectorAll('.side-day')].find((b) => b.offsetLeft + b.offsetWidth / 2 >= strip.scrollLeft) || strip.querySelector('.side-day');
+    strip.updateMonth = (initial = false) => {
+      const first = (initial && strip.querySelector('.side-day.focused'))
+        || [...strip.querySelectorAll('.side-day')].find((b) => b.offsetLeft + b.offsetWidth / 2 >= strip.scrollLeft) || strip.querySelector('.side-day');
       if (first) label.textContent = LONG.format(parseDate(first.dataset.key));
     };
-    strip.addEventListener('scroll', () => strip.updateMonth(), { passive: true });
+    // Until the strip is scrolled by hand, the label shows the selected day's month.
+    for (const ev of ['touchstart', 'wheel', 'pointerdown']) strip.addEventListener(ev, () => { strip.byUser = true; }, { passive: true });
+    strip.addEventListener('scroll', () => strip.updateMonth(!strip.byUser), { passive: true });
     return h('div', { class: 'ds-wrap' }, label, strip);
   }
 
@@ -973,7 +982,7 @@ export class TripView {
         if (target) { strip.scrollTop = target.offsetTop - 60; strip.scrollLeft = target.offsetLeft - 60; }
       }
       strip.addEventListener('scroll', () => { this.stripScroll = { key, top: strip.scrollTop, left: strip.scrollLeft }; }, { passive: true });
-      strip.updateMonth?.();
+      strip.updateMonth?.(true);
     }
     this.content.querySelectorAll('textarea').forEach(autosize);
     this.initSortables();
@@ -1192,6 +1201,14 @@ export class TripView {
       ACCESS[it.access] && row(h('span', { class: 'pd-emoji' }, ACCESS[it.access].emoji), 'Getting there', ACCESS[it.access].hint),
       host && row('link', 'Link', h('a', { href: it.url, target: '_blank', rel: 'noopener' }, host)),
     ].filter(Boolean);
+    // Directions: from the stop before it on the same day (with that leg's travel mode), else from here.
+    let dirs = null;
+    const f = findItem(this.trip, it.id);
+    if (hasLL(it)) {
+      const prev = f?.day ? f.day.items.slice(0, f.index).filter(hasLL).at(-1) : null;
+      if (prev) { const mode = it.travelMode || defaultMode(prev, it); dirs = { url: directionsUrl(prev, it, mode), label: 'Directions', from: `from ${prev.name || 'the previous stop'}` }; }
+      else dirs = { url: `https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`, label: 'Directions' };
+    }
     const body = h('div', { class: 'vsheet' },
       it.photos?.length
         ? h('div', { class: 'vsheet-photos' }, it.photos.map((src, i) => h('button', { type: 'button', onclick: () => this.viewPhotos(it, i), 'aria-label': 'View photo' }, h('img', { src: imgSrc(src), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }))))
@@ -1202,7 +1219,8 @@ export class TripView {
         : [kindName(it), it.time, key !== 'visited' && it.duration && `⏱ ${fmtDuration(it.duration * 60)} visit`, money]).filter(Boolean).join(' · ')),
       it.rating ? h('p', { class: 'vsheet-stars', 'aria-label': `${it.rating} of 5` }, '★'.repeat(it.rating), h('span', null, '★'.repeat(5 - it.rating))) : null,
       rows.length ? h('div', { class: 'vsheet-rows' }, rows) : null,
-      h('a', { class: 'btn primary vsheet-cta', href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 18), 'Open in Google Maps'));
+      dirs && h('a', { class: 'btn primary vsheet-cta', href: dirs.url, target: '_blank', rel: 'noopener' }, icon('directions', 18), h('span', { class: 'cta-text' }, dirs.label, dirs.from && h('small', null, dirs.from))),
+      h('a', { class: `btn vsheet-cta${dirs ? ' secondary' : ' primary'}`, href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 18), 'Open in Google Maps'));
     dlg = openDialog({ title: '', body, actions: [], headExtra: more });
     dlg.classList.add('vsheet-dialog');
     this.map.highlight(it.id, true);
@@ -1850,43 +1868,92 @@ export class TripView {
   }
 
   // ---------------- Itinerary ----------------
+  // The selected day of the itinerary (one day at a time): today when the trip is under way, else the
+  // first day still to come, else the first day.
+  currentDay() {
+    const days = this.trip.days;
+    if (!days.length) return null;
+    if (!days.some((d) => d.date === this.day)) {
+      const today = todayISO();
+      this.day = (days.find((d) => d.date === today) || days.find((d) => d.date > today) || days[0]).date;
+    }
+    return this.day;
+  }
+
+  // Show another day: the strip, the page and the map follow. dir (-1/1) slides the page in.
+  selectDay(date, dir = 0) {
+    if (!this.trip.days.some((d) => d.date === date)) return;
+    this.day = date;
+    this._mapDay = date;
+    this.slideDir = dir;
+    if (this.tab !== 'itinerary') { this.tab = 'itinerary'; this.layout?.classList.remove('fab-hidden'); }
+    this.renderContent();
+    this.content.scrollTop = 0;
+    this.setMapFocus(date);
+    const btn = this.content.querySelector(`.side-day[data-key="${CSS.escape(date)}"]`);
+    btn?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: dir ? 'smooth' : 'auto' });
+  }
+
+  stepDay(dir) {
+    const days = this.trip.days;
+    const i = days.findIndex((d) => d.date === this.currentDay());
+    const next = days[i + dir];
+    if (next) this.selectDay(next.date, dir);
+  }
+
   renderItinerary() {
     const t = this.trip;
     if (!t.days.length) return h('section', { class: 'sec', id: 'sec-itinerary' }, h('p', { class: 'hint' }, 'Set the trip dates to see the days.'));
-    return h('section', { id: 'sec-itinerary', class: 'itinerary' },
-      h('div', { class: 'itin-head' },
-        h('div', { class: 'gap' },
-          h('button', { class: 'btn small ghost', onclick: () => { t.days.forEach((d) => this.collapsed.add(`day-${d.date}`)); this.renderContent(); } }, 'Collapse all'),
-          h('button', { class: 'btn small ghost', onclick: () => { t.days.forEach((d) => this.collapsed.delete(`day-${d.date}`)); this.renderContent(); } }, 'Expand all'))),
-      t.days.map((d, i) => this.renderDay(d, i)));
+    const date = this.currentDay();
+    const idx = t.days.findIndex((d) => d.date === date);
+    const page = h('section', { id: 'sec-itinerary', class: `itinerary one-day${this.slideDir > 0 ? ' slide-next' : this.slideDir < 0 ? ' slide-prev' : ''}` }, this.renderDay(t.days[idx], idx));
+    this.slideDir = 0;
+    // Swipe left / right: the next / previous day. Passive listeners only (scrolling stays smooth);
+    // a drag of a card (Sortable) or a swipe that starts in the day strip doesn't count.
+    let x0 = null, y0 = 0;
+    page.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || e.target.closest('.day-strip, input, textarea, .sortable-chosen')) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    page.addEventListener('touchend', (e) => {
+      if (x0 == null || this.dragFrom) { x0 = null; return; }
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) this.stepDay(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    return page;
   }
 
   renderDay(day, idx) {
     const color = DAY_COLORS[idx % DAY_COLORS.length];
     const id = `day-${day.date}`;
-    const collapsed = this.collapsed.has(id);
     const places = day.items.filter(hasLL);
     const stats = h('span', { class: 'day-stats-text' });
     if (places.length > 1) this.fillDayStats(day, stats);
     else stats.textContent = places.length ? '1 place' : '';
-
-    const toggle = () => { collapsed ? this.collapsed.delete(id) : this.collapsed.add(id); this.renderContent(); };
-    const d = parseDate(day.date);
     const cost = day.items.reduce((a, it) => a + (it.cost || 0), 0);
-    // Header: the date large (a tap opens daySheet()), the fold chevron beside it; the subtitle,
-    // then the day's stats with its cost on the right.
-    const statsLine = [places.length > 0 && stats].filter(Boolean);
-    return h('section', { class: `day${collapsed ? ' collapsed' : ''}`, id, style: `--c:${color}` },
+    const days = this.trip.days;
+    // Empty: nothing but blank notes.
+    const empty = !day.items.some((x) => x.type !== 'note' || (x.text || '').trim());
+    const arrow = (dir, ic, label) => h('button', { type: 'button', class: 'icon-btn day-step', title: label, 'aria-label': label, disabled: !days[idx + dir], onclick: () => this.stepDay(dir) }, icon(ic, 20));
+    const add = () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date, withClaude: true });
+    // Header: the date large (a tap opens daySheet()), previous / next day; the subtitle when
+    // there is one, then the day's stats with its cost on the right.
+    return h('section', { class: 'day', id, style: `--c:${color}` },
       h('div', { class: 'day-hd' },
         h('div', { class: 'day-hd-top' },
           h('button', { type: 'button', class: 'day-hd-title', onclick: () => this.daySheet(day.date), title: 'Day details' }, fmtLong(day.date)),
-          h('button', { type: 'button', class: 'icon-btn day-fold', title: collapsed ? 'Show the day' : 'Fold the day', 'aria-label': collapsed ? 'Show the day' : 'Fold the day', 'aria-expanded': String(!collapsed), onclick: toggle }, icon(collapsed ? 'down' : 'up', 20))),
-        (day.subtitle || !places.length) && h('div', { class: 'day-hd-sub', onclick: () => this.daySheet(day.date) }, day.subtitle || 'Nothing planned'),
-        (statsLine.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, ...statsLine), cost ? h('strong', null, fmtMoney(cost, this.cur)) : null)),
-      !collapsed && [
-        this.renderList(day.date, day.items, color, true),
-        this.addRow(day.date),
-      ]);
+          arrow(-1, 'left', 'Previous day'), arrow(1, 'right', 'Next day')),
+        day.subtitle && h('div', { class: 'day-hd-sub', onclick: () => this.daySheet(day.date) }, day.subtitle),
+        (places.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, places.length > 0 && stats), cost ? h('strong', null, fmtMoney(cost, this.cur)) : null)),
+      empty
+        ? h('div', { class: 'day-empty' },
+          h('span', { class: 'vtile big date-tile', style: `--k:${color}`, 'aria-hidden': 'true' }, h('small', null, WEEKDAY.format(parseDate(day.date))), h('strong', null, parseDate(day.date).getUTCDate())),
+          h('h3', null, 'Nothing planned yet'),
+          h('p', { class: 'hint' }, isPastDay(day.date) ? 'This day has passed.' : 'Add a place, or drag one from To visit onto this day in the strip above.'),
+          !isPastDay(day.date) && h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 18), 'Add something'),
+          h('div', { class: 'items empty-drop', 'data-list': day.date }))
+        : [this.renderList(day.date, day.items, color, true), this.addRow(day.date)]);
   }
 
   async fillDayStats(day, el) {
@@ -2065,8 +2132,7 @@ export class TripView {
       h('span', { class: 'travel-ic' }, icon(MODES[mode].icon, 18)),
       h('span', { class: 'travel-text' },
         h('button', { type: 'button', class: 'travel-sel', 'aria-label': `Travel mode: ${MODES[mode].label}. Change`, onclick: choose }, MODES[mode].label, icon('down', 14)),
-        h('span', { class: 'travel-dot', 'aria-hidden': 'true' }, ' · '), info),
-      h('a', { class: 'travel-dir', href: directionsUrl(a, b, mode), target: '_blank', rel: 'noopener' }, 'Directions'));
+        h('span', { class: 'travel-dot', 'aria-hidden': 'true' }, ' · '), info));
   }
 
   // Expanded place card: what the card face doesn't show, as a list, and an Edit button (modal).

@@ -881,3 +881,23 @@ a.travel-dir:hover { color: var(--color-primary); text-decoration: underline; }
 .day .items .item::before { border-radius: 0; top: -1px; bottom: -1px; }
 .day .items .item:has(.prow.has-pin):first-of-type::before { top: 50%; border-radius: 2px 2px 0 0; }
 .day .items .item:last-child::before { bottom: 50%; border-radius: 0 0 2px 2px; }
+
+/* Itinerary: one day per page (the strip is the tabs; swipe for the next / previous day) */
+.one-day .day { margin: 0; }
+.day-step { width: 40px; height: 40px; border-radius: 50%; border: var(--border-w) solid var(--color-border); flex: none; }
+.day-step:disabled { opacity: .35; }
+.day-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); padding: var(--space-10) var(--space-4); }
+.day-empty h3 { margin: var(--space-3) 0 0; font-size: var(--text-section); font-weight: 700; }
+.day-empty .hint { max-width: 300px; margin: 0 0 var(--space-3); }
+.day-empty .btn.primary { height: 48px; padding: 0 24px; font-size: 16px; }
+.day-empty .items.empty-drop { min-height: 8px; border: 0; width: 100%; }
+.slide-next { animation: day-in-next .28s cubic-bezier(.2, .8, .2, 1); }
+.slide-prev { animation: day-in-prev .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes day-in-next { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes day-in-prev { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slide-next, .slide-prev { animation: none; } }
+.vsheet-cta.secondary { margin-top: var(--space-3); background: var(--color-background); color: var(--color-foreground); border-color: var(--color-input); }
+.vsheet-cta + .vsheet-cta { margin-top: var(--space-3); }
+.vsheet-cta .cta-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.15; }
+.vsheet-cta .cta-text small { font-size: 12px; font-weight: 500; opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vsheet-cta:has(small) { height: 58px; }
