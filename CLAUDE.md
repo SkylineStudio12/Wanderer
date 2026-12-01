@@ -70,6 +70,8 @@ Item (`days[].items[]` and `places[]`):
 { "id": "n_x", "type": "note", "text": "free text between places" }
 ```
 
+A day's stops that have a `time` are kept in time order (`sortDayByTime` in js/store.js, on load and after every change); stops without a time and notes keep their place.
+
 All fields except `id`, `type` and `name` (or `text` for notes) are optional. When you change the date range, add or remove `days` entries to match. The app moves items from out-of-range days to `places`.
 
 ### Accommodation comparison (`compare`)

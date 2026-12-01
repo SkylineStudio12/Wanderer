@@ -126,6 +126,17 @@ export function blankTrip({ id, title, startDate, endDate, currency = 'EUR' }) {
 // Make any trip object (hand-edited JSON included) safe to render.
 // Days are regenerated from the date range; items from days that fall outside
 // the range are moved to `places` so nothing is lost.
+// A day in time order: the stops with a time are put in order of their time, in the slots the
+// timed stops already hold; stops and notes without a time stay where they are.
+export function sortDayByTime(items) {
+  const slots = [], timed = [];
+  items.forEach((x, i) => { if (x.type !== 'note' && /^\d{1,2}:\d{2}/.test(x.time || '')) { slots.push(i); timed.push(x); } });
+  const sorted = [...timed].sort((a, b) => a.time.padStart(5, '0').localeCompare(b.time.padStart(5, '0')));
+  if (sorted.every((x, i) => x === timed[i])) return false;
+  slots.forEach((i, k) => { items[i] = sorted[k]; });
+  return true;
+}
+
 export function normalizeTrip(t) {
   t.version ??= 1;
   t.title ??= 'Trip';
@@ -170,6 +181,7 @@ export function normalizeTrip(t) {
   delete t.visited;
   t.places.forEach(fix);
   t.days.forEach((d) => d.items.forEach(fix));
+  t.days.forEach((d) => sortDayByTime(d.items));
   t.reservations.forEach((r) => {
     r.id ||= uid('r');
     r.type ||= 'other';
@@ -224,6 +236,7 @@ export class Store {
     this._lastT = now;
     this.future = [];
     fn(this.trip);
+    for (const d of this.trip.days || []) sortDayByTime(d.items); // stops with a time stay in time order
     this.emit({ type: 'change', soft });
   }
 
