@@ -877,3 +877,7 @@ a.travel-dir:hover { color: var(--color-primary); text-decoration: underline; }
 .day .items .item { margin: 0; }
 .content { scroll-padding-top: 150px; }
 @media (max-width: 900px) { .content { scroll-padding-top: 140px; } }
+/* timeline line: square ends that overlap by a pixel, so the segments of consecutive stops join seamlessly */
+.day .items .item::before { border-radius: 0; top: -1px; bottom: -1px; }
+.day .items .item:has(.prow.has-pin):first-of-type::before { top: 50%; border-radius: 2px 2px 0 0; }
+.day .items .item:last-child::before { bottom: 50%; border-radius: 0 0 2px 2px; }
