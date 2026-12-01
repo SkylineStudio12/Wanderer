@@ -63,6 +63,8 @@ export class TripMap {
       return {
         key: d.date, color: DAY_COLORS[i % DAY_COLORS.length], label: fmtShort(d.date),
         pts: d.items.filter(hasLL).map((it) => ({ id: it.id, name: it.name, lat: it.lat, lng: it.lng, n: ++n })),
+        // The day's line runs from the stay it starts at to the one it ends at (set by the trip view).
+        line: this.dayRoute?.(d)?.map((p) => [p.lat, p.lng]),
       };
     });
     groups.push({
@@ -85,8 +87,9 @@ export class TripMap {
     this.markers.clear();
     for (const g of this.groups) {
       const dim = this.focus && this.focus !== g.key;
-      if (!g.idea && g.pts.length > 1) {
-        L.polyline(g.pts.map((p) => [p.lat, p.lng]), {
+      const line = g.line || g.pts.map((p) => [p.lat, p.lng]);
+      if (!g.idea && line.length > 1) {
+        L.polyline(line, {
           color: g.color, weight: 3, opacity: dim ? 0.15 : 0.75, dashArray: '6 7',
         }).addTo(this.layer);
       }

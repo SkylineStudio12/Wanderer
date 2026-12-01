@@ -46,7 +46,8 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
   }],
   "places": [ /* items not yet scheduled ("To visit") */ ],
   "days": [                          // exactly one entry per date startDate..endDate, in order
-    { "date": "2024-12-20", "subtitle": "", "items": [ /* items, in visiting order */ ] }
+    { "date": "2024-12-20", "subtitle": "", "items": [ /* items, in visiting order */ ],
+      "returnMode": "motorbike" }   // optional: how you got back to the stay at the end of the day (travelMode values)
   ]
 }
 ```
@@ -69,6 +70,8 @@ Item (`days[].items[]` and `places[]`):
 // Shown as a small badge next to the name. Leave it out for places reachable by road.
 { "id": "n_x", "type": "note", "text": "free text between places" }
 ```
+
+Every day starts and ends at its stay on its own (`dayEnds`, `dayLegs`, `stayStop` in js/tripView.js): the lodging item (category `lodging` with `checkIn`/`checkOut`) you slept in the night before is the start, the one you sleep in that night the end; they are not stored as items. The leg from the start stay to the first stop is that stop's `travelMode`; the leg back is the day's `returnMode`. A day with nothing planned shows its stay, and the travel times, Route and the map line include these legs.
 
 A day's stops that have a `time` are kept in time order (`sortDayByTime` in js/store.js, on load and after every change); stops without a time and notes keep their place.
 

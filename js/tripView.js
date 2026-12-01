@@ -382,6 +382,7 @@ export class TripView {
       onAreaClick: (name) => this.openArea(name),
       onMapClick: (ll) => this.addFromMap(ll),
     });
+    this.map.dayRoute = (d) => this.dayRoute(d);
   }
 
   render() {
@@ -709,6 +710,35 @@ export class TripView {
   // Booked stays with a location: the accommodation places in the itinerary, matched to hotel bookings.
   lodgingPlaces() {
     return this.trip.days.flatMap((d) => d.items).filter((it) => hasLL(it) && (it.category === 'lodging' || it.kind === 'hotel'));
+  }
+
+  // The stays around a day: `from` is where you woke up (slept there the night before), `to` where
+  // you sleep that night. Each day starts and ends at them on its own (no stop to add): a day with
+  // nothing planned still shows the hotel, and the legs to and from it carry a transport. A stay
+  // already first / last on the day (the check-in day's own hotel stop) isn't repeated.
+  dayEnds(day) {
+    const stays = this.lodgingPlaces().filter((s) => s.checkIn && s.checkOut);
+    const from = stays.find((s) => s.checkIn < day.date && day.date <= s.checkOut) || null;
+    const to = stays.find((s) => s.checkIn <= day.date && day.date < s.checkOut) || null;
+    const pts = day.items.filter(hasLL);
+    return { start: from && pts[0]?.id !== from.id ? from : null, end: to && pts.at(-1)?.id !== to.id ? to : null, pts };
+  }
+
+  // Every leg of a day, the stays at its ends included: [{ a, b, mode }].
+  dayLegs(day) {
+    const { start, end, pts } = this.dayEnds(day);
+    const chain = [start, ...pts].filter(Boolean);
+    const legs = [];
+    for (let i = 1; i < chain.length; i++) legs.push({ a: chain[i - 1], b: chain[i], mode: chain[i].travelMode || defaultMode(chain[i - 1], chain[i]) });
+    const last = chain.at(-1);
+    if (end && last && last.id !== end.id) legs.push({ a: last, b: end, mode: day.returnMode || defaultMode(last, end) });
+    return legs;
+  }
+
+  // The day's points in order, from the stay it starts at to the one it ends at.
+  dayRoute(day) {
+    const legs = this.dayLegs(day);
+    return legs.length ? [legs[0].a, ...legs.map((l) => l.b)] : day.items.filter(hasLL);
   }
 
   bookedStays() {
@@ -1996,8 +2026,10 @@ export class TripView {
     const color = DAY_COLORS[idx % DAY_COLORS.length];
     const id = `day-${day.date}`;
     const places = day.items.filter(hasLL);
+    const { start, end } = this.dayEnds(day);
+    const legs = this.dayLegs(day);
     const stats = h('span', { class: 'day-stats-text' });
-    if (places.length > 1) this.fillDayStats(day, stats);
+    if (legs.length) this.fillDayStats(day, stats);
     else stats.textContent = places.length ? '1 place' : '';
     const cost = day.items.reduce((a, it) => a + (it.cost || 0), 0);
     const days = this.trip.days;
@@ -2021,25 +2053,53 @@ export class TripView {
           // Phones: the day sheet; desktop: straight to the day's menu at the button.
           h('button', { type: 'button', class: 'icon-btn day-more', title: 'Day options', 'aria-label': 'Day options', onclick: (e) => (this.layout.offsetWidth < 900 ? this.daySheet(day.date) : this.dayMenu(e.currentTarget, day)) }, icon('more', 20)),
           arrow(-1, 'left', 'Previous day'), arrow(1, 'right', 'Next day')),
-        (places.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, places.length > 0 && stats, places.length > 0 && cost ? ' · ' : '', cost ? fmtMoney(cost, this.cur) : ''))),
-      empty
+        (places.length > 0 || legs.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, (places.length > 0 || legs.length > 0) && stats, (places.length > 0 || legs.length > 0) && cost ? ' · ' : '', cost ? fmtMoney(cost, this.cur) : ''))),
+      empty && (start || end)
+        // Nothing planned, but you stayed somewhere: the hotel (or the move from one to the next).
+        ? h('div', null,
+          h('div', { class: 'day-chain' }, start && end && start.id !== end.id
+            ? [this.stayStop(start, 'start', color), this.stayStop(end, 'end', color, start, day)]
+            : this.stayStop(start || end, 'all', color)),
+          h('div', { class: 'day-empty-mini' }, h('p', { class: 'hint' }, isPastDay(day.date) ? 'Nothing else added for this day.' : 'Nothing else planned yet.'),
+            h('button', { type: 'button', class: 'btn', onclick: add }, icon('plus', 18), 'Add something')),
+          h('div', { class: 'items empty-drop', 'data-list': day.date }))
+        : empty
         ? h('div', { class: 'day-empty' },
           h('span', { class: 'vtile big date-tile', style: `--k:${color}`, 'aria-hidden': 'true' }, h('small', null, WEEKDAY.format(parseDate(day.date))), h('strong', null, parseDate(day.date).getUTCDate())),
           h('h3', null, 'Nothing planned yet'),
           h('p', { class: 'hint' }, isPastDay(day.date) ? 'This day has passed. You can still add what you did.' : 'Add a place, or drag one from To visit onto this day in the strip above.'),
           h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 18), 'Add something'),
           h('div', { class: 'items empty-drop', 'data-list': day.date }))
-        : this.renderList(day.date, day.items, color, true));
+        : h('div', { class: `day-chain${start ? ' has-start' : ''}${end ? ' has-end' : ''}` },
+          start && this.stayStop(start, 'start', color),
+          this.renderList(day.date, day.items, color, true, start),
+          end && this.stayStop(end, 'end', color, legs.at(-1)?.a, day)));
+  }
+
+  // The stay a day starts or ends at: a bed in the timeline's circle, the hotel's card (its sheet
+  // on tap) and, at the end, the leg back to it (its transport is the day's returnMode).
+  stayStop(stay, which, color, prev = null, day = null) {
+    const key = this.trip.days.find((d) => d.items.includes(stay))?.date || 'places';
+    const label = { start: 'Start of the day', end: 'Back for the night', all: 'Stayed here' }[which];
+    const wrap = h('div', { class: `items stay-list ${which}` }, h('div', { class: 'item stay-item' },
+      prev && day && this.renderTravel(prev, stay, { mode: day.returnMode, onSave: (m) => this.store.mutate((t) => { const d = t.days.find((x) => x.date === day.date); if (d) d.returnMode = m; }) }),
+      h('div', { class: 'prow has-pin' },
+        h('span', { class: 'num stay-pin', style: `--c:${color}`, 'aria-hidden': 'true' }, icon('bed', 16)),
+        h('button', { type: 'button', class: 'vcard stay-card', onclick: () => this.placeSheet(stay.id, key),
+          onmouseenter: () => this.map.highlight(stay.id, true), onmouseleave: () => this.map.highlight(stay.id, false) },
+        h('span', { class: 'vtile', style: `--k:${KIND_TINT.hotel || 'var(--color-primary)'}`, 'aria-hidden': 'true' }, KINDS.hotel.emoji),
+        h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, stay.name || 'Stay'), h('span', { class: 'vcard-sub' }, label)),
+        h('span', { class: 'vcard-chev', 'aria-hidden': 'true' }, icon('right', 18))))));
+    return wrap;
   }
 
   async fillDayStats(day, el) {
     const pts = day.items.filter(hasLL);
-    const segs = [];
-    for (let i = 1; i < pts.length; i++) segs.push(travel(pts[i - 1], pts[i], pts[i].travelMode || defaultMode(pts[i - 1], pts[i])));
+    const segs = this.dayLegs(day).map((l) => travel(l.a, l.b, l.mode));
     el.replaceChildren(orb('solving', 20, { label: 'Working out the travel times…' }));
     const rs = await Promise.all(segs);
     const dur = rs.reduce((s, r) => s + r.duration, 0), dist = rs.reduce((s, r) => s + r.distance, 0);
-    el.textContent = `${pts.length} places · ${fmtDuration(dur)} · ${fmtDistance(dist)}`;
+    el.textContent = [pts.length && `${pts.length} ${pts.length === 1 ? 'place' : 'places'}`, fmtDuration(dur), fmtDistance(dist)].filter(Boolean).join(' · ');
   }
 
   optimizeDay(date) {
@@ -2071,8 +2131,9 @@ export class TripView {
     } }, icon('more', 20));
     const subtitle = h('input', { value: day.subtitle || '', placeholder: 'e.g. Arrival in Bangkok, Ari',
       oninput: (e) => this.store.mutate((t) => { const x = t.days.find((y) => y.date === date); if (x) x.subtitle = e.target.value; }, { soft: true, coalesce: `${date}:subtitle` }) });
-    const stats = h('span', null, pts.length > 1 ? '' : `${places.length} ${places.length === 1 ? 'place' : 'places'}`);
-    if (pts.length > 1) this.fillDayStats(day, stats);
+    const hasLegs = this.dayLegs(day).length > 0;
+    const stats = h('span', null, hasLegs ? '' : `${places.length} ${places.length === 1 ? 'place' : 'places'}`);
+    if (hasLegs) this.fillDayStats(day, stats);
     const action = (ic, label, fn, disabled) => h('button', { type: 'button', class: 'tile-opt day-act', disabled: !!disabled, onclick: () => { close(); fn(); } }, h('span', { class: 'tile-ic' }, icon(ic, 24)), h('span', { class: 'tile-label' }, label));
     const body = h('div', { class: 'vsheet' },
       h('span', { class: 'vtile big date-tile', style: `--k:${color}`, 'aria-hidden': 'true' }, h('small', null, WEEKDAY.format(d)), h('strong', null, d.getUTCDate())),
@@ -2083,7 +2144,7 @@ export class TripView {
       h('div', { class: 'tile-grid day-acts' },
         action('map', 'Show on map', () => { this.setMapFocus(date); if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); }),
         action('route', 'Optimize', () => this.optimizeDay(date), pts.length < 3),
-        action('external', 'Route', () => window.open(routeUrl(pts.slice(0, 10)), '_blank', 'noopener'), pts.length < 2),
+        action('external', 'Route', () => window.open(routeUrl(this.dayRoute(day).slice(0, 10)), '_blank', 'noopener'), this.dayRoute(day).length < 2),
         action('note', 'Add a note', () => this.addNote(date))));
     dlg = openDialog({ title: '', body, actions: [], headExtra: more });
     dlg.classList.add('vsheet-dialog');
@@ -2096,7 +2157,7 @@ export class TripView {
     openMenu(anchor, [
       { label: 'Show only this day on the map', short: 'Map', icon: 'map', emoji: '🗺️', tile: true, onClick: () => { this.setMapFocus(day.date); if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); } },
       { label: 'Optimize the route', short: 'Optimize', icon: 'route', emoji: '🔀', tile: true, disabled: pts.length < 3, onClick: () => this.optimizeDay(day.date) },
-      { label: 'Open the route in Google Maps', short: 'Route', icon: 'external', emoji: '🧭', tile: true, disabled: pts.length < 2, onClick: () => window.open(routeUrl(pts.slice(0, 10)), '_blank', 'noopener') },
+      { label: 'Open the route in Google Maps', short: 'Route', icon: 'external', emoji: '🧭', tile: true, disabled: this.dayRoute(day).length < 2, onClick: () => window.open(routeUrl(this.dayRoute(day).slice(0, 10)), '_blank', 'noopener') },
       { label: 'Add a note', short: 'Note', icon: 'note', emoji: '📝', tile: true, onClick: () => this.addNote(day.date) },
       null,
       { label: 'Move all places to “To visit”', icon: 'list', disabled: !day.items.length, onClick: () => this.store.mutate((t) => { const d = t.days.find((x) => x.date === day.date); t.places.push(...d.items); d.items = []; }) },
@@ -2156,9 +2217,9 @@ export class TripView {
   }
 
   // ---------------- Items ----------------
-  renderList(key, items, color, numbered) {
+  renderList(key, items, color, numbered, first = null) {
     const list = h('div', { class: `items${items.length ? '' : ' empty'}`, 'data-list': key });
-    let n = 0, prev = null;
+    let n = 0, prev = first; // first: the stay the day starts at
     for (const it of items) {
       const num = hasLL(it) && numbered ? ++n : null;
       list.append(this.renderItem(it, { key, color, num, prev: numbered ? prev : null }));
@@ -2193,8 +2254,9 @@ export class TripView {
     return wrap;
   }
 
-  renderTravel(a, b) {
-    const mode = b.travelMode || defaultMode(a, b);
+  // { mode, onSave(mode) } for a leg whose transport isn't b's travelMode (the way back to the stay).
+  renderTravel(a, b, { mode: fixed, onSave } = {}) {
+    const mode = (onSave ? fixed : b.travelMode) || defaultMode(a, b);
     const info = h('span', { class: 'travel-info' });
     const show = (r) => { info.textContent = `${r.estimated ? '~' : ''}${fmtDuration(r.duration)} · ${fmtDistance(r.distance)}`; };
     const c = cachedTravel(a, b, mode);
@@ -2202,7 +2264,7 @@ export class TripView {
     else { info.replaceChildren(orb('connecting', 20, { label: 'Working out the travel time…' })); travel(a, b, mode).then(show); }
     // A shaded row on the timeline: mode icon ⌄ · time · distance (no mode name; the aria-label has it). A tap opens the leg: change the
     // transport or get directions.
-    return h('button', { type: 'button', class: 'travel', 'aria-label': `${MODES[mode].label} from ${a.name || 'the previous stop'} to ${b.name || 'this stop'}`, onclick: () => this.legSheet(a, b, mode) },
+    return h('button', { type: 'button', class: 'travel', 'aria-label': `${MODES[mode].label} from ${a.name || 'the previous stop'} to ${b.name || 'this stop'}`, onclick: () => this.legSheet(a, b, mode, onSave) },
       h('span', { class: 'travel-ic' }, icon(MODES[mode].icon, 18)),
       h('span', { class: 'travel-text' },
         h('span', { class: 'travel-sel' }, icon('down', 14)),
@@ -2212,7 +2274,7 @@ export class TripView {
   // One leg of the day ("Change transport"): from → to, every way of travelling as an icon tile in
   // two scrolling rows (the picked one filled, its name, time and distance below), Directions,
   // and ✓ to keep the choice.
-  legSheet(a, b, mode) {
+  legSheet(a, b, mode, onSave = null) {
     let dlg = null, pick = mode;
     const close = () => dlg?.querySelector('.dialog-x')?.click();
     const info = h('p', { class: 'leg-pick' });
@@ -2228,7 +2290,7 @@ export class TripView {
       type: 'button', class: 'leg-tile', 'data-mode': k, title: m.label, 'aria-label': m.label, onclick: () => { pick = k; paint(); },
     }, icon(m.icon, 26)));
     const end = (letter, p) => h('div', { class: 'leg-end' }, h('span', { class: 'leg-letter' }, letter), h('span', { class: 'leg-name' }, p.name || 'Stop'));
-    const save = h('button', { type: 'button', class: 'icon-btn leg-save', title: 'Save', 'aria-label': 'Save', onclick: () => { close(); if (pick !== mode) this.edit(b.id, { travelMode: pick }, 'mode', false); } }, icon('check', 22));
+    const save = h('button', { type: 'button', class: 'icon-btn leg-save', title: 'Save', 'aria-label': 'Save', onclick: () => { close(); if (pick === mode) return; if (onSave) onSave(pick); else this.edit(b.id, { travelMode: pick }, 'mode', false); } }, icon('check', 22));
     const body = h('div', { class: 'leg-sheet' },
       h('div', { class: 'leg-ends' }, end('A', a), end('B', b)),
       h('div', { class: 'leg-grid', role: 'listbox', 'aria-label': 'How do you get there?' }, tiles),

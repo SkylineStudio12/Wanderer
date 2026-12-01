@@ -62,6 +62,7 @@ for (const f of files) {
   const ids = new Set();
   t.days.forEach((d) => (d.items || []).forEach((it, i) => checkItem(it, `${f} ${d.date} #${i + 1}`, ids)));
   (t.places || []).forEach((it, i) => checkItem(it, `${f} places #${i + 1}`, ids));
+  t.days.forEach((d) => { if (d.returnMode && !MODES.includes(d.returnMode)) e(`${d.date}: returnMode invalid "${d.returnMode}"`); });
   t.days.forEach((d) => (d.items || []).forEach((it) => {
     if (it.visited != null && typeof it.visited !== 'boolean') e(`${d.date}: "${it.name}": visited must be true or false`);
     if (it.photos != null && !Array.isArray(it.photos)) e(`${d.date}: "${it.name}": photos must be a list`);
