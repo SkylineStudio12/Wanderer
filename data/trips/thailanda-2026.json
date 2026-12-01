@@ -3314,21 +3314,7 @@
     {
       "date": "2026-11-30",
       "subtitle": "Just relax and work",
-      "items": [
-        {
-          "id": "i_fgu01a3",
-          "type": "place",
-          "name": "a Place on earth",
-          "lat": 18.89255,
-          "lng": 98.99731,
-          "address": "25, เทศบาลเมืองแม่โจ้ San Sai District, Chiang Mai 50290",
-          "kind": "restaurant",
-          "time": "11:20",
-          "category": "food",
-          "cost": 500,
-          "notes": "Azi lucram si mancam de aici. Azi luam biletele pentru Krabi"
-        }
-      ]
+      "items": []
     },
     {
       "date": "2026-12-01",
@@ -4767,6 +4753,20 @@
       "address": "Tweechol Botanical Garden, Garden City Ville, Ban Rong Khilek, San Pa Pao, San Sai District, Chiang Mai Province, Thailand",
       "kind": "nature",
       "date": "2026-12-01"
+    },
+    {
+      "id": "i_fgu01a3",
+      "type": "place",
+      "name": "a Place on earth",
+      "lat": 18.89255,
+      "lng": 98.99731,
+      "address": "25, เทศบาลเมืองแม่โจ้ San Sai District, Chiang Mai 50290",
+      "kind": "restaurant",
+      "time": "11:20",
+      "category": "food",
+      "cost": 500,
+      "notes": "Azi lucram si mancam de aici. Azi luam biletele pentru Krabi",
+      "date": "2026-11-30"
     }
   ]
 }
