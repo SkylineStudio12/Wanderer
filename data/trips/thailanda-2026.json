@@ -3321,9 +3321,17 @@
       "subtitle": "",
       "items": [
         {
-          "id": "i_38cgfxs",
-          "type": "note",
-          "text": ""
+          "id": "i_oyxcxjs",
+          "type": "place",
+          "name": "Tweechol Botanical Garden",
+          "kind": "nature",
+          "category": "activities",
+          "time": "11:00",
+          "duration": 120,
+          "cost": 350,
+          "address": "118, Choeng Doi, Doi Saket District, Chiang Mai 50220",
+          "lat": 18.87316,
+          "lng": 99.13649
         }
       ]
     },
