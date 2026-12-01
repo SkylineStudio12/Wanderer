@@ -6,6 +6,7 @@ import {
 import { DAY_COLORS, IDEA_COLOR, VISITED_COLOR, CATEGORIES, KINDS, ACCESS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { orb } from './orb.js';
+import { pickDates } from './datepicker.js';
 import { findAreas, rangeOf, areaRadius, RANGE_CHOICES, rideTime } from './areas.js';
 import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gmaps.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
@@ -1130,7 +1131,7 @@ export class TripView {
       case 'res': return this.section('sec-res', 'Bookings', this.renderReservations(), {
         actions: h('button', { class: 'btn small desk-only', onclick: (e) => this.addReservationMenu(e.currentTarget) }, icon('plus', 16), 'Add'),
       });
-      case 'places': return h('div', { class: 'tab-split' }, this.renderDayStrip({ futureOnly: true }), h('div', { class: 'tab-main' }, this.section('sec-places', 'To visit', this.renderPlaces(), {
+      case 'places': return h('div', { class: 'tab-split' }, h('div', { class: 'tab-main' }, this.section('sec-places', 'To visit', this.renderPlaces(), {
         actions: h('button', { class: 'btn small desk-only', onclick: () => this.fabAdd() }, icon('plus', 16), 'Add'),
       })));
       case 'visited': return this.section('sec-visited', 'Visited', this.renderVisited(), {
@@ -1273,7 +1274,9 @@ export class TripView {
     // Directions: from the stop before it on the same day (with that leg's travel mode), else from here.
     let dirs = null;
     const f = findItem(this.trip, it.id);
-    if (hasLL(it)) {
+    // To visit: "Plan for a day" (a calendar of the trip's days) takes the place of Directions.
+    const plan = key === 'places' && this.trip.days.length > 0;
+    if (hasLL(it) && !plan) {
       const prev = f?.day ? f.day.items.slice(0, f.index).filter(hasLL).at(-1) : null;
       if (prev) { const mode = it.travelMode || defaultMode(prev, it); dirs = { url: directionsUrl(prev, it, mode), label: 'Directions', from: `from ${prev.name || 'the previous stop'}` }; }
       else dirs = { url: `https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`, label: 'Directions' };
@@ -1288,8 +1291,14 @@ export class TripView {
         : [kindName(it), it.time, key !== 'visited' && it.duration && `⏱ ${fmtDuration(it.duration * 60)} visit`, money]).filter(Boolean).join(' · ')),
       it.rating ? h('p', { class: 'vsheet-stars', 'aria-label': `${it.rating} of 5` }, '★'.repeat(it.rating), h('span', null, '★'.repeat(5 - it.rating))) : null,
       rows.length ? h('div', { class: 'vsheet-rows' }, rows) : null,
+      plan && h('button', { type: 'button', class: 'btn primary vsheet-cta', onclick: () => {
+        dlg?.querySelector('.dialog-x')?.click();
+        const t = this.trip, today = todayISO();
+        pickDates({ title: `Plan “${it.name || 'place'}” for`, start: today >= t.startDate && today <= t.endDate ? today : t.startDate, min: t.startDate, max: t.endDate,
+          onSave: (d) => { if (d) { this.moveTo(it.id, d, 'places'); } } });
+      } }, icon('calendar', 18), 'Plan for a day'),
       dirs && h('a', { class: 'btn primary vsheet-cta', href: dirs.url, target: '_blank', rel: 'noopener' }, icon('directions', 18), h('span', { class: 'cta-text' }, dirs.label, dirs.from && h('small', null, dirs.from))),
-      h('a', { class: `btn vsheet-cta${dirs ? ' secondary' : ' primary'}`, href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 18), 'Open in Google Maps'));
+      h('a', { class: `btn vsheet-cta${dirs || plan ? ' secondary' : ' primary'}`, href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 18), 'Open in Google Maps'));
     dlg = openDialog({ title: '', body, actions: [], headExtra: more });
     dlg.classList.add('vsheet-dialog');
     this.map.highlight(it.id, true);
@@ -2648,6 +2657,7 @@ ${JSON.stringify(rows, null, 1)}`;
       listById(tr, to).push(x);
     });
     if (to === 'visited' && from !== 'visited') toast(`“${findItem(this.trip, id)?.item.name || 'Place'}” marked as visited.`, 6000, { label: 'Add notes & photos', onClick: () => this.editPlace(id) });
+    else if (/^\d{4}-/.test(to) && from === 'places') toast(`Planned for ${fmtLong(to)}.`, 6000, { label: 'Show the day', onClick: () => this.selectDay(to) });
     else toast(`Moved to ${listName(to)}.`);
   }
 
