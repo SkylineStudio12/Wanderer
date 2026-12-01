@@ -190,6 +190,31 @@ export const chevBtn = (open, toggle) => h('button', {
   title: open ? 'Hide details' : 'Show details', onclick: (e) => { e.stopPropagation(); toggle(); },
 }, icon(open ? 'up' : 'right', 18));
 
+// Several photos at once (Visited), each shrunk like pickImage. Resolves to a list (empty when none).
+export function pickImages(max = 1280) {
+  return new Promise((res) => {
+    const inp = h('input', { type: 'file', accept: 'image/*', multiple: true, style: { display: 'none' } });
+    inp.addEventListener('change', async () => {
+      const files = [...inp.files]; inp.remove();
+      const out = [];
+      for (const file of files) { try { out.push(await shrinkImage(file, max)); } catch { /* skip unreadable files */ } }
+      res(out);
+    });
+    document.body.append(inp); inp.click();
+  });
+}
+
+async function shrinkImage(file, max) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.82));
+  const dataUrl = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  return { blob, dataUrl, base64: dataUrl.split(',')[1] };
+}
+
 // Pick an image and shrink it to at most `max` px on the long side, as WebP.
 // Resolves to { blob, base64, dataUrl } or null when nothing was picked.
 export function pickImage(max = 640) {

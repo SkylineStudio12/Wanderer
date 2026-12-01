@@ -62,6 +62,11 @@ for (const f of files) {
   const ids = new Set();
   t.days.forEach((d) => (d.items || []).forEach((it, i) => checkItem(it, `${f} ${d.date} #${i + 1}`, ids)));
   (t.places || []).forEach((it, i) => checkItem(it, `${f} places #${i + 1}`, ids));
+  (t.visited || []).forEach((it, i) => {
+    checkItem(it, `${f} visited #${i + 1}`, ids);
+    if (it.date && !/^\d{4}-\d{2}-\d{2}$/.test(it.date)) e(`visited #${i + 1}: date must be YYYY-MM-DD`);
+    if (it.photos != null && !Array.isArray(it.photos)) e(`visited #${i + 1}: photos must be a list`);
+  });
   (t.reservations || []).forEach((r, i) => {
     if (!r.id) e(`reservations #${i + 1}: missing "id"`); else if (ids.has(r.id)) e(`duplicate id "${r.id}"`); else ids.add(r.id);
     if (r.type && !RES.includes(r.type)) e(`reservations #${i + 1}: type invalid "${r.type}"`);

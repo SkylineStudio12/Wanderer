@@ -45,6 +45,8 @@ Static web app (no build step) hosted on GitHub Pages. Trip data lives in this r
     // Trains and buses without an image use assets/defaults/train.webp / bus.webp (set via "Change image").
   }],
   "places": [ /* items not yet scheduled ("To visit") */ ],
+  "visited": [ /* places you've been to ("Visited" tab): items plus "date" (YYYY-MM-DD), "time", "rating" (1-5),
+                 "photos": ["assets/uploads/visited/<file>.webp" or photo URLs] */ ],
   "days": [                          // exactly one entry per date startDate..endDate, in order
     { "date": "2024-12-20", "subtitle": "", "items": [ /* items, in visiting order */ ] }
   ]

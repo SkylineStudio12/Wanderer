@@ -2,6 +2,7 @@ import { uid, dateRange } from './utils.js';
 
 export const DAY_COLORS = ['#6d4aff', '#2f80ed', '#1f9d63', '#ef8a17', '#8e44ad', '#0097a7', '#d6336c', '#6d8a00', '#3f51b5', '#a0522d', '#00897b', '#c2185b'];
 export const IDEA_COLOR = '#7c8490';
+export const VISITED_COLOR = '#16a34a';
 
 export const CATEGORIES = {
   food: 'Food', transport: 'Transport', lodging: 'Accommodation',
@@ -132,6 +133,7 @@ export function normalizeTrip(t) {
   t.notes ??= '';
   t.reservations ||= [];
   t.places ||= [];
+  t.visited ||= [];
   t.compare ||= [];
   t.days ||= [];
   const byDate = new Map(t.days.map((d) => [d.date, d]));
@@ -170,10 +172,12 @@ export function findItem(trip, id) {
   }
   const i = trip.places.findIndex((x) => x.id === id);
   if (i >= 0) return { list: trip.places, index: i, day: null, item: trip.places[i] };
+  const v = (trip.visited || []).findIndex((x) => x.id === id);
+  if (v >= 0) return { list: trip.visited, index: v, day: null, item: trip.visited[v], visited: true };
   return null;
 }
 
-export const listById = (trip, key) => (key === 'places' ? trip.places : trip.days.find((d) => d.date === key)?.items);
+export const listById = (trip, key) => (key === 'places' ? trip.places : key === 'visited' ? (trip.visited ||= []) : trip.days.find((d) => d.date === key)?.items);
 
 export class Store {
   constructor() {
