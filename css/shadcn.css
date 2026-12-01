@@ -1085,3 +1085,7 @@ button.travel::before, .items button.travel:is(*)::before { left: calc(var(--tl-
 .day-empty-mini { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-6) 0 0; }
 .day-empty-mini .hint { margin: 0; }
 .day .day-chain .items.stay-list.end > .item.stay-item::before { bottom: 38px; border-radius: 0 0 2px 2px; }
+
+/* Dark mode: picture tiles shown whole (aircraft, logos, vehicles) get a lighter tint, so they don't read as black squares */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.vtile.photo.contain, .rsheet-hero.contain) { background: color-mix(in srgb, var(--k) 32%, var(--color-card)); } }
+:root[data-theme="dark"] :is(.vtile.photo.contain, .rsheet-hero.contain) { background: color-mix(in srgb, var(--k) 32%, var(--color-card)); }
