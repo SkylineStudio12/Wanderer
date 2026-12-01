@@ -803,3 +803,8 @@ html { background: var(--color-background); }
 @media (max-width: 900px) {
   .rail-btn, .rail-btn.on { --h: 50px; height: var(--h); min-width: 0; padding: 0 calc(var(--h) / 2); border-radius: calc(var(--h) / 2); }
 }
+/* "More" is an icon-only circle, leaving room for one more section */
+@media (max-width: 900px) {
+  .rail-more, .rail-more.on { width: var(--h, 50px); min-width: var(--h, 50px); padding: 0; flex: none; }
+  .rail-more .rail-label { display: none !important; }
+}
