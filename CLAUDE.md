@@ -91,6 +91,10 @@ The same `#/import/` link also takes bookings: a JSON list of reservations that 
 
 And places: `{ "trip": "<id>", "visited": [...] }` (or `"places"` for To visit), items as above plus `date`, `time`, `rating`, `photos` (https links) for Visited. A place with the same name (and, in Visited, the same day) is updated instead of added. The prompt is `visitedPrompt` in `js/tripView.js` (Visited → Add → From Claude → Copy instructions for Claude).
 
+## Design system
+
+The UI follows **shadcn/ui** (https://ui.shadcn.com, "new-york" style), ported to plain CSS because the app has no React or Tailwind. `css/shadcn.css` (loaded after `css/app.css`) is the source: the shadcn color tokens as `--color-*` (background, foreground, card, popover, primary, secondary, muted, accent, destructive, border, input, ring), `--radius`, the shadows, and the look of Button, Input/Label, Card, Badge, Tabs, Toggle group, Dropdown menu, Dialog/Sheet and Sonner toast. Primary is the app icon's blue instead of shadcn's near-black. For new UI, start from the matching shadcn component (sizes, radius, states) and use the tokens; don't hard-code colors. The app's older variables (`--bg`, `--text`, `--muted`, `--panel`, `--accent`…) are mapped to the tokens in the same file.
+
 ## Code map
 
 - `index.html`: shell. Leaflet 1.9.4 and SortableJS 1.15.2 load from cdnjs.
@@ -105,7 +109,7 @@ And places: `{ "trip": "<id>", "visited": [...] }` (or `"places"` for To visit),
 - `js/areas.js`: groups "To visit" places into areas (within ~10 km of a centre) and counts places near a stay; used by the Areas view and the "Near you" row in Compare stays.
 - `js/gmaps.js`: Google Maps saved lists (Takeout CSV: Title, Note, URL…) for To visit → Add → "Google Maps list". The CSV has no coordinates column, but each link holds Google's place id (`1s0x…:0x…`), whose first half is the S2 cell of the place: `coordsFromPlaceKey` turns it into exact lat/lng. Use it whenever you have a Google Maps place link.
 - `js/compare.js`: accommodation comparison (data cleanup, import parsing and preview, the prompt for other Claudes, the comparison table).
-- `css/app.css`: all styles. Light and dark themes come from CSS variables.
+- `css/app.css`: layout and app-specific styles. `css/shadcn.css`: design system tokens and base components (see above). Light and dark themes come from CSS variables.
 - `extension/`: Chrome extension (load unpacked) that sends the hotels of a Booking.com or Agoda results page to Compare stays through `#/import/` (see `extension/README.md`).
 - `sw.js`: service worker; loads the app's own files network-first (revalidated on every load), so updates show immediately and the last version works offline.
 

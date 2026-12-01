@@ -1,0 +1,216 @@
+/* =====================================================================================
+   Design system: shadcn/ui (https://ui.shadcn.com), "new-york" style, v4 tokens.
+   The app has no React or Tailwind, so this file is the plain-CSS port: the shadcn color
+   tokens (as Tailwind v4 --color-* names, so they don't clash with the app's own variables)
+   and the look of its components (Button, Input, Label, Card, Badge, Tabs, Dialog / Sheet,
+   Dropdown menu, Toggle group, Sonner toast). Loaded after app.css, so it wins.
+   New UI: start from the matching shadcn component and use these tokens; never hard-code colors.
+   Brand: primary is the blue of the app icon instead of shadcn's near-black.
+   ===================================================================================== */
+:root {
+  --radius: 10px;                                   /* shadcn 0.625rem */
+  --color-background: #ffffff;
+  --color-foreground: #09090b;                      /* zinc-950 */
+  --color-card: #ffffff;
+  --color-card-foreground: #09090b;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #09090b;
+  --color-primary: #2f66f2;                         /* brand blue (app icon) */
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f4f4f5;                       /* zinc-100 */
+  --color-secondary-foreground: #18181b;
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #71717a;                /* zinc-500 */
+  --color-accent: #f4f4f5;                          /* shadcn "accent" = hover surface */
+  --color-accent-foreground: #18181b;
+  --color-destructive: #dc2626;
+  --color-border: #e4e4e7;                          /* zinc-200 */
+  --color-input: #e4e4e7;
+  --color-ring: #2f66f2;
+  --color-subtle: #a1a1aa;                          /* zinc-400 */
+  --color-strong-muted: #e4e4e7;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+  --input-bg: transparent;
+
+  /* The app's variables, taken from the tokens */
+  --bg: var(--color-background);
+  --text: var(--color-foreground);
+  --panel: var(--color-muted);
+  --panel-2: var(--color-strong-muted);
+  --card: var(--color-muted);
+  --card-hover: var(--color-strong-muted);
+  --muted: var(--color-muted-foreground);
+  --faint: var(--color-subtle);
+  --border: var(--color-border);
+  --accent: var(--color-primary);
+  --accent-ink: var(--color-primary-foreground);
+  --dark: var(--color-foreground);
+  --dark-ink: var(--color-background);
+  --err: var(--color-destructive);
+  --link: var(--color-primary);
+  --shadow: var(--shadow-lg);
+  --sheet: var(--color-popover);
+  --sheet-tile: var(--color-accent);
+  --sheet-hi: var(--color-background);
+  --sheet-edge: transparent;
+  --field: var(--color-background);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-background: #09090b; --color-foreground: #fafafa;
+    --color-card: #18181b; --color-card-foreground: #fafafa;
+    --color-popover: #18181b; --color-popover-foreground: #fafafa;
+    --color-primary: #4b7cf6; --color-primary-foreground: #ffffff;
+    --color-secondary: #27272a; --color-secondary-foreground: #fafafa;
+    --color-muted: #27272a; --color-muted-foreground: #a1a1aa;
+    --color-accent: #27272a; --color-accent-foreground: #fafafa;
+    --color-destructive: #f87171;
+    --color-border: rgb(255 255 255 / .1); --color-input: rgb(255 255 255 / .15); --color-ring: #4b7cf6;
+    --color-subtle: #71717a; --color-strong-muted: #3f3f46;
+    --input-bg: rgb(255 255 255 / .045);
+    --shadow: 0 10px 30px rgb(0 0 0 / .5);
+    --sheet: var(--color-card); --sheet-tile: #27272a; --sheet-hi: #3f3f46; --sheet-edge: rgb(255 255 255 / .06); --field: #232327;
+  }
+}
+:root[data-theme="dark"] {
+  --color-background: #09090b; --color-foreground: #fafafa;
+  --color-card: #18181b; --color-card-foreground: #fafafa;
+  --color-popover: #18181b; --color-popover-foreground: #fafafa;
+  --color-primary: #4b7cf6; --color-primary-foreground: #ffffff;
+  --color-secondary: #27272a; --color-secondary-foreground: #fafafa;
+  --color-muted: #27272a; --color-muted-foreground: #a1a1aa;
+  --color-accent: #27272a; --color-accent-foreground: #fafafa;
+  --color-destructive: #f87171;
+  --color-border: rgb(255 255 255 / .1); --color-input: rgb(255 255 255 / .15); --color-ring: #4b7cf6;
+  --color-subtle: #71717a; --color-strong-muted: #3f3f46;
+  --input-bg: rgb(255 255 255 / .045);
+  --shadow: 0 10px 30px rgb(0 0 0 / .5);
+  --sheet: var(--color-card); --sheet-tile: #27272a; --sheet-hi: #3f3f46; --sheet-edge: rgb(255 255 255 / .06); --field: #232327;
+}
+
+body { font-size: 14px; }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ring) 45%, transparent); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary); }
+
+/* ---------- Button ---------- */
+.btn {
+  height: 36px; padding: 0 16px; gap: 8px; border-radius: calc(var(--radius) - 2px);
+  font-size: 14px; font-weight: 500; border: 1px solid var(--color-input); background: var(--color-background);
+  box-shadow: var(--shadow-xs); transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s;
+}
+.btn:hover { background: var(--color-accent); color: var(--color-accent-foreground); }
+.btn.primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-foreground); }
+.btn.primary:hover { filter: none; background: color-mix(in srgb, var(--color-primary) 90%, #000); color: var(--color-primary-foreground); }
+.btn.dark { background: var(--color-foreground); border-color: var(--color-foreground); color: var(--color-background); }
+.btn.dark:hover { background: color-mix(in srgb, var(--color-foreground) 90%, var(--color-background)); color: var(--color-background); }
+.btn.ghost { border-color: transparent; background: transparent; box-shadow: none; }
+.btn.ghost:hover { background: var(--color-accent); color: var(--color-accent-foreground); }
+.btn.danger { color: var(--color-destructive); }
+.btn.danger:hover { background: color-mix(in srgb, var(--color-destructive) 10%, transparent); color: var(--color-destructive); }
+.btn.small { height: 32px; padding: 0 12px; gap: 6px; font-size: 13px; }
+.btn:disabled { opacity: .5; pointer-events: none; }
+.icon-btn { border-radius: calc(var(--radius) - 2px); transition: background-color .15s, color .15s; }
+.icon-btn:hover { background: var(--color-accent); color: var(--color-accent-foreground); }
+
+/* ---------- Label / Input / Select / Textarea ---------- */
+.field > span, .plain-labels .field > span {
+  font-size: 13px; font-weight: 500; color: var(--color-foreground); text-transform: none; letter-spacing: 0;
+}
+.field input, .field select, .field textarea, .form input:not([type="checkbox"]):not([type="radio"]), .form select,
+.range-ctl select, .cmp-sort select {
+  min-height: 36px; padding: 6px 12px; border: 1px solid var(--color-input); border-radius: calc(var(--radius) - 2px);
+  background: var(--input-bg); box-shadow: var(--shadow-xs); font-size: 14px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.field textarea { padding: 8px 12px; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible,
+.form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible, .range-ctl select:focus-visible {
+  border-color: var(--color-ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ring) 35%, transparent);
+}
+.field input::placeholder, .field textarea::placeholder, .form input::placeholder { color: var(--color-muted-foreground); }
+@media (max-width: 640px) {
+  /* 16px keeps iOS from zooming into fields */
+  .field input, .field select, .field textarea, .form input:not([type="checkbox"]):not([type="radio"]), .form select { font-size: 16px; }
+}
+
+/* ---------- Card ---------- */
+.card, .scard, .area-card, .day-card, .trip-card {
+  border-color: var(--color-border); border-radius: calc(var(--radius) + 4px); box-shadow: var(--shadow-xs);
+}
+.card:hover, .scard:hover { box-shadow: var(--shadow-md); }
+.card.open, .scard.open, .area-card.open { border-color: color-mix(in srgb, var(--color-foreground) 22%, transparent); }
+
+/* ---------- Badge ---------- */
+.badge {
+  font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 2px 8px;
+  border-radius: calc(var(--radius) - 4px); border: 1px solid transparent;
+  background: var(--color-secondary); color: var(--color-secondary-foreground);
+}
+
+/* ---------- Tabs (segmented controls) ---------- */
+.seg, .mode-tabs { padding: 3px; border-radius: var(--radius); background: var(--color-muted); }
+.seg-btn, .mode-tab { border-radius: calc(var(--radius) - 2px); font-size: 14px; font-weight: 500; color: var(--color-muted-foreground); border: 1px solid transparent; }
+.seg-btn.on, .mode-tab.on { background: var(--color-background); color: var(--color-foreground); box-shadow: var(--shadow-sm); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.seg-btn.on, .mode-tab.on) { background: var(--input-bg); border-color: var(--color-input); } }
+:root[data-theme="dark"] :is(.seg-btn.on, .mode-tab.on) { background: var(--input-bg); border-color: var(--color-input); }
+.dialog .mode-tabs { background: var(--color-muted); }
+
+/* ---------- Toggle group (chips) ---------- */
+.chip-opt {
+  height: 32px; padding: 0 12px; border-radius: calc(var(--radius) - 2px); border: 1px solid var(--color-input);
+  background: var(--input-bg); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-xs);
+}
+.chip-opt:hover { background: var(--color-accent); }
+.chip-opt.on { background: var(--color-foreground); border-color: var(--color-foreground); color: var(--color-background); }
+.res-filter { border-radius: calc(var(--radius) - 2px); border-color: var(--color-input); box-shadow: var(--shadow-xs); }
+.res-filter.on { background: var(--color-foreground); border-color: var(--color-foreground); color: var(--color-background); }
+
+/* ---------- Dropdown menu ---------- */
+.menu:not(.sheet) { border-radius: calc(var(--radius) - 2px); padding: 4px; box-shadow: var(--shadow-md); background: var(--color-popover); color: var(--color-popover-foreground); }
+.menu:not(.sheet) .menu-item { padding: 6px 8px; border-radius: calc(var(--radius) - 4px); font-size: 14px; gap: 8px; }
+.menu-item:hover:not(:disabled), .menu-item:focus-visible { background: var(--color-accent); color: var(--color-accent-foreground); box-shadow: none; }
+.menu-item.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-destructive) 10%, transparent); color: var(--color-destructive); }
+.menu-sep { margin: 4px -4px; background: var(--color-border); }
+.menu-header { font-size: 12px; font-weight: 500; color: var(--color-muted-foreground); text-transform: none; letter-spacing: 0; padding: 6px 8px; }
+.menu-backdrop { background: rgb(0 0 0 / .5); }
+
+/* ---------- Dialog / Sheet ---------- */
+.dialog { border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-background); box-shadow: var(--shadow-lg); }
+.dialog::backdrop { background: rgb(0 0 0 / .5); }
+.dialog-head { padding: 24px 24px 0; }
+.dialog-head h2 { font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.dialog-body { padding: 16px 24px; }
+.dialog-actions { padding: 0 24px 24px; gap: 8px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dialog { background: var(--color-card); } }
+:root[data-theme="dark"] .dialog { background: var(--color-card); }
+@media (max-width: 640px) {
+  .dialog, .dialog.wide { border-width: 1px 0 0; border-radius: var(--radius) var(--radius) 0 0; }
+  .dialog-head { padding: 24px 16px 0; }
+  .dialog-body { padding: 12px 16px; }
+  .dialog-actions { padding: 10px 16px 14px; }
+  .menu.sheet { border-radius: var(--radius) var(--radius) 0 0; border-top: 1px solid var(--color-border); }
+}
+
+/* ---------- Toast (Sonner) ---------- */
+#toast {
+  background: var(--color-popover); color: var(--color-popover-foreground); border: 1px solid var(--color-border);
+  border-radius: var(--radius); padding: 14px 16px; font-size: 13px; box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 12px;
+}
+.toast-action {
+  margin-left: auto; height: 24px; padding: 0 8px; border: 0; border-radius: 6px; font-size: 12px; font-weight: 500;
+  background: var(--color-foreground); color: var(--color-background); white-space: nowrap;
+}
+
+/* Outline buttons in dark mode: translucent input surface (shadcn dark:bg-input/30) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:not(.primary):not(.dark):not(.ghost) { background: var(--input-bg); border-color: var(--color-input); } :root:not([data-theme="light"]) .btn:not(.primary):not(.dark):not(.ghost):hover { background: var(--color-accent); } }
+:root[data-theme="dark"] .btn:not(.primary):not(.dark):not(.ghost) { background: var(--input-bg); border-color: var(--color-input); }
+:root[data-theme="dark"] .btn:not(.primary):not(.dark):not(.ghost):hover { background: var(--color-accent); }
+@media (max-width: 640px) {
+  .mode-tabs { display: flex; }
+  .mode-tab { flex: 1; justify-content: center; text-align: center; padding: 7px 6px; font-size: 13px; line-height: 1.2; }
+  .mode-tab .ic { display: none; }
+}
