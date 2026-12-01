@@ -108,6 +108,7 @@ On top of shadcn, the look follows a travel-app philosophy (inspired by Polarste
 - `js/routing.js`: travel times via routing.openstreetmap.de (OSRM), with caching and estimated fallbacks; route optimizer.
 - `js/ui.js`: menus, dialogs, form field boxes, place search (Nominatim, coordinates, Google Maps links).
 - `js/datepicker.js`: calendar sheet for dates and date ranges, and `enhanceDateInput`.
+- Icons: Lucide (https://lucide.dev, ISC, licence in `js/vendor/LICENSE-lucide`), inlined as the `ICONS` map in `js/utils.js` (key → Lucide name in a comment); `icon(name, size)` draws one. Add new icons by copying the inner SVG of the Lucide icon into `ICONS`; don't draw icons by hand.
 - `js/orb.js`: loading indicators, `orb(state, size)` and `orbLoading(text)`: the thinking-orbs engine (https://libraries.dev/orbs, MIT, vendored unchanged in `js/vendor/thinking-orbs/`) driven without React. Use it for every loading state instead of "…" or a spinner: 64 px for pages, 20 px inline.
 - `js/flights.js`: flight cards, airports (`data/airports.json`), airline logos and aircraft illustrations (`assets/`, from the Airlog flight log).
 - `js/areas.js`: groups "To visit" places into areas (within ~10 km of a centre) and counts places near a stay; used by the Areas view and the "Near you" row in Compare stays.
