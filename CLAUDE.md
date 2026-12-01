@@ -106,7 +106,7 @@ On top of shadcn, the look follows a travel-app philosophy (inspired by Polarste
 - `js/sync.js`: GitHub Contents API, static reads, local drafts in localStorage.
 - `js/map.js`: Leaflet map (OSM tiles, Esri street and satellite).
 - `js/routing.js`: travel times via routing.openstreetmap.de (OSRM), with caching and estimated fallbacks; route optimizer.
-- `js/ui.js`: menus, dialogs, form field boxes, place search (Nominatim, coordinates, Google Maps links), and search-as-you-type suggestions (`suggestPlaces` via Photon, photon.komoot.io; `attachSuggest` under the Name of a new place: a pick fills name, type, address and pin).
+- `js/ui.js`: menus, dialogs, form field boxes, place search (Nominatim, coordinates, Google Maps links), and search-as-you-type suggestions (`suggestPlaces` via Photon, photon.komoot.io; `attachSuggest` under the Name of a new place: places already in the trip come first, marked with where they are, and a pick copies all their details; a Photon pick fills name, type, address and pin).
 - `js/datepicker.js`: calendar sheet for dates and date ranges, and `enhanceDateInput`.
 - Icons: Lucide (https://lucide.dev, ISC, licence in `js/vendor/LICENSE-lucide`), inlined as the `ICONS` map in `js/utils.js` (key → Lucide name in a comment); `icon(name, size)` draws one. Add new icons by copying the inner SVG of the Lucide icon into `ICONS`; don't draw icons by hand.
 - `js/orb.js`: loading indicators, `orb(state, size)` and `orbLoading(text)`: the thinking-orbs engine (https://libraries.dev/orbs, MIT, vendored unchanged in `js/vendor/thinking-orbs/`) driven without React. Use it for every loading state instead of "…" or a spinner: 64 px for pages, 20 px inline.

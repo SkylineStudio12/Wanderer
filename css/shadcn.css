@@ -1040,3 +1040,4 @@ button.travel::before, .items button.travel:is(*)::before { left: calc(var(--tl-
 .suggest-list .search-name { font-weight: 600; }
 .suggest-list .search-kind { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--color-muted-foreground); }
 .suggest-list .search-addr { font-size: 13px; color: var(--color-muted-foreground); }
+.search-kind.saved { color: var(--color-primary); font-weight: 600; }

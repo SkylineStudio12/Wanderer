@@ -427,7 +427,7 @@ export async function suggestPlaces(q, bias) {
 
 // Suggestions under a form field (the Name of a new place): type and pick, or paste coordinates or a
 // Google Maps link. onPick({ name, address, lat, lng, kind }).
-export function attachSuggest(input, { getBias, onPick }) {
+export function attachSuggest(input, { getBias, getLocal, onPick }) {
   const list = h('div', { class: 'suggest-list', role: 'listbox', hidden: true });
   input.closest('.field')?.append(list);
   input.setAttribute('autocomplete', 'off');
@@ -437,7 +437,7 @@ export function attachSuggest(input, { getBias, onPick }) {
     list.replaceChildren(...(msg ? [h('div', { class: 'search-msg' }, msg)] : []),
       ...rs.map((r, i) => h('button', { type: 'button', class: `search-row${i === sel ? ' sel' : ''}`, role: 'option',
         onmousedown: (e) => e.preventDefault(), onclick: (e) => { e.preventDefault(); pick(i); } },
-      h('div', { class: 'search-name' }, r.name, r.kind && h('span', { class: 'search-kind' }, r.kind)), h('div', { class: 'search-addr' }, r.address))));
+      h('div', { class: 'search-name' }, r.name, r.saved ? h('span', { class: 'search-kind saved' }, r.where || 'In your trip') : r.kind && h('span', { class: 'search-kind' }, r.kind)), h('div', { class: 'search-addr' }, r.address))));
     list.hidden = !rs.length && !msg;
   };
   const pick = (i) => { const r = results[i]; if (!r) return; picked = r.name; onPick({ ...r }); show([]); };
@@ -447,10 +447,15 @@ export function attachSuggest(input, { getBias, onPick }) {
     if (q.length < 3 || q === picked) return show([]);
     const loc = parseLocation(q);
     if (loc) return show([loc]);
+    // Places already in the trip come first (with all their details), then Photon's.
+    const local = (getLocal?.(q) || []).slice(0, 4);
+    if (local.length) show(local);
     try {
       const rs = await suggestPlaces(q, getBias?.());
-      if (my === seq) show(rs, rs.length ? null : 'No matches. Keep typing, or fill the details yourself.');
-    } catch (e) { if (my === seq) show([], e.message); }
+      const fold = (x) => String(x || '').toLowerCase();
+      const more = rs.filter((r) => !local.some((l) => fold(l.name) === fold(r.name) && Math.abs(l.lat - r.lat) < 0.01 && Math.abs(l.lng - r.lng) < 0.01));
+      if (my === seq) show([...local, ...more], local.length || more.length ? null : 'No matches. Keep typing, or fill the details yourself.');
+    } catch (e) { if (my === seq) show(local, local.length ? null : e.message); }
   }, 350);
   input.addEventListener('input', run);
   input.addEventListener('keydown', (e) => {

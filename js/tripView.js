@@ -2386,7 +2386,35 @@ export class TripView {
     // New place: suggestions under Name; a pick fills the name, type, address and the pin.
     if (adding) {
       const getBias = () => { try { const c = this.map.map.getCenter(); return { lat: c.lat, lng: c.lng }; } catch { return null; } };
-      setTimeout(() => attachSuggest(fields.name, { getBias, onPick: (r) => {
+      // Places entered before (anywhere in the trip, with their details): matched on the name.
+      const getLocal = (q) => {
+        const f = foldText(q);
+        const t = this.trip, seen = new Set(), out = [];
+        const lists = [['To visit', t.places], ['Visited', t.visited || []], ...t.days.map((d) => [fmtDM(d.date), d.items])];
+        for (const [where, list] of lists) for (const x of list) {
+          if (x.type === 'note' || !x.name) continue;
+          const n = foldText(x.name);
+          if (!n.includes(f) || seen.has(n)) continue;
+          seen.add(n);
+          out.push({ saved: true, where, item: x, name: x.name, address: x.address || '', lat: x.lat, lng: x.lng, kind: kindOf(x), starts: n.startsWith(f) });
+        }
+        return out.sort((a, b) => b.starts - a.starts);
+      };
+      setTimeout(() => attachSuggest(fields.name, { getBias, getLocal, onPick: (r) => {
+        if (r.saved) {
+          // Copy what was filled in before; the date, rating and photos of a visit stay behind.
+          const x = r.item;
+          for (const k of ['name', 'address', 'notes', 'url', 'duration', 'time', 'platform']) if (fields[k] && x[k] != null && x[k] !== '') fields[k].value = x[k];
+          if (x.cost != null) costs.forEach((c) => { c.value = x.cost; });
+          if (x.category && fields.category) fields.category.value = x.category;
+          if (fields.access) fields.access.value = x.access || '';
+          if (hasLL(x)) { it.lat = x.lat; it.lng = x.lng; coords.textContent = `Pin at ${it.lat.toFixed(5)}, ${it.lng.toFixed(5)}.`; }
+          if (x.gmapsUrl) it.gmapsUrl = x.gmapsUrl;
+          fields.kind.value = kindOf(x);
+          for (const k of Object.keys(fields)) touched.add(k);
+          refresh();
+          return;
+        }
         fields.name.value = r.name || fields.name.value;
         if (r.address) fields.address.value = r.address;
         if (Number.isFinite(r.lat)) { it.lat = +(+r.lat).toFixed(6); it.lng = +(+r.lng).toFixed(6); coords.textContent = `Pin at ${it.lat.toFixed(5)}, ${it.lng.toFixed(5)}.`; }
@@ -2547,6 +2575,7 @@ export class TripView {
           if (adding) {
             const x = { id: newId, type: 'place' };
             if (hasLL(it)) { x.lat = it.lat; x.lng = it.lng; }
+            if (it.gmapsUrl) x.gmapsUrl = it.gmapsUrl;
             for (const [k, v] of Object.entries(patch)) if (v !== '' && v != null) x[k] = v;
             pid = x.id;
             this.store.mutate((t) => listById(t, target.value).push(x));
