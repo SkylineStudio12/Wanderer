@@ -498,3 +498,38 @@ button.travel-sel .ic { position: static; }
 .kind-tab .kind-label { font-size: 14px; font-weight: 600; white-space: nowrap; }
 @media (max-width: 640px) { .tile-dialog, .tile-dialog.wide { width: 100%; } }
 @media (hover: none) { .tile-opt:hover:not(.on) { border-color: var(--color-input); background: var(--input-bg); } }
+
+/* =====================================================================================
+   Step 7: horizontal rows of photo-first cards (home "Coming up" / "Recently visited",
+   Areas in To visit). The row scrolls sideways and snaps card by card.
+   ===================================================================================== */
+.home-rails { margin-top: var(--space-10); display: flex; flex-direction: column; gap: var(--space-10); }
+.home-rail h2 { margin: 0 0 var(--space-4); font-size: var(--text-title); font-weight: 700; letter-spacing: -.015em; }
+.home-rail.in-tab { margin: var(--space-2) 0 var(--space-6); }
+.home-rail.in-tab h2 { font-size: var(--text-section); margin-bottom: var(--space-3); }
+.carousel {
+  display: flex; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 0; padding: 0 0 var(--space-1);
+}
+.carousel::-webkit-scrollbar { display: none; }
+.rail-card {
+  flex: 0 0 auto; width: 200px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px;
+  padding: 0; border: 0; background: none; text-align: left; font: inherit; color: var(--color-foreground); cursor: pointer;
+}
+.rail-card-img {
+  position: relative; aspect-ratio: 1; border-radius: var(--radius-photo); overflow: hidden; margin-bottom: var(--space-2);
+  display: grid; place-items: center; background: color-mix(in srgb, var(--color-primary) 10%, var(--color-muted));
+}
+.rail-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+.rail-card-img.contain img { object-fit: contain; padding: 14%; }
+.rail-card:hover .rail-card-img img { transform: scale(1.04); }
+.rail-card-emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 52px; line-height: 1; letter-spacing: -6px; }
+.area-tile { background: color-mix(in srgb, var(--c, var(--color-primary)) 16%, var(--color-background)); }
+.area-tile .rail-card-emoji { font-size: 40px; letter-spacing: 0; }
+.rail-card-title { font-size: var(--text-card); font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rail-card-sub { font-size: var(--text-small); color: var(--color-muted-foreground); }
+@media (max-width: 640px) { .rail-card { width: 62vw; max-width: 240px; } }
+.home-rail.in-tab .rail-card { width: 168px; }
+.home-rail.in-tab .rail-card-img { aspect-ratio: 4 / 3; border-radius: var(--radius-card); }
+.home-rail.in-tab .rail-card-title { font-size: 16px; }
+.res-slot > .flash { animation: flash 1.4s ease; border-radius: var(--radius-card); }

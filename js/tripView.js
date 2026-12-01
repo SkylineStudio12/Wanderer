@@ -477,6 +477,20 @@ export class TripView {
 
   // An import waiting from a #/import/... link (see app.js).
   checkPendingImport() {
+    // A card on the home page asked to show one item (place, visited place or booking).
+    let rid = null;
+    try { rid = sessionStorage.getItem('wanderer:reveal'); sessionStorage.removeItem('wanderer:reveal'); } catch { /* ignore */ }
+    if (rid) {
+      if (this.trip.reservations.some((r) => r.id === rid)) { this.setTab('res');
+        // after the airports load (the list renders again then)
+        setTimeout(() => {
+          const el = this.content.querySelector(`[data-res~="${CSS.escape(rid)}"]`)?.firstElementChild;
+          el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          el?.classList.add('flash');
+          setTimeout(() => el?.classList.remove('flash'), 1600);
+        }, 700); }
+      else requestAnimationFrame(() => this.revealItem(rid));
+    }
     let raw = null;
     try { raw = sessionStorage.getItem('hoinar:pendingImport'); sessionStorage.removeItem('hoinar:pendingImport'); } catch { /* ignore */ }
     if (!raw) return;
@@ -1130,8 +1144,30 @@ export class TripView {
       places.length > 1 && h('div', { class: 'kind-tabs', role: 'toolbar', 'aria-label': 'Filter by type of place' },
         tab('all', '🗺️', 'All', places.length),
         present.map((k) => tab(k, KINDS[k].emoji, KINDS[k].label, places.filter((x) => kindOf(x) === k).length))),
+      !areasMode && this.placeFilter === 'all' && this.areaRail(),
       areasMode ? this.renderAreas() : this.renderList('places', shown, IDEA_COLOR, false),
       this.addRow('places'));
+  }
+
+  // List view of To visit: the areas as a scrolling row of cards; one opens that area in Areas.
+  areaRail() {
+    const areas = this.placeAreas().filter((a) => a.places.length > 1).slice(0, 12);
+    if (areas.length < 2) return null;
+    const hours = (n) => (n >= 1 ? `${Math.round(n * 2) / 2} h` : `${Math.round(n * 60)} min`);
+    return h('section', { class: 'home-rail in-tab' },
+      h('h2', null, 'Areas'),
+      h('div', { class: 'carousel' }, areas.map((a, i) => {
+        const kinds = [...new Set(a.places.map((p) => kindOf(p)))].slice(0, 3);
+        return h('button', { type: 'button', class: 'rail-card', style: `--c:${DAY_COLORS[i % DAY_COLORS.length]}`, onclick: () => {
+          this.placesView = 'areas';
+          try { localStorage.setItem('wanderer:placesView', 'areas'); } catch { /* private mode */ }
+          this.openArea(a.name);
+        } },
+        h('div', { class: 'rail-card-img area-tile' }, h('span', { class: 'rail-card-emoji' }, kinds.map((k) => KINDS[k].emoji).join(''))),
+        h('div', { class: 'overline' }, `${a.places.length} places`),
+        h('div', { class: 'rail-card-title' }, a.name),
+        a.hours > 0 && h('div', { class: 'rail-card-sub' }, `⏱ ${hours(a.hours)} of visits`));
+      })));
   }
 
   // "Range": how far you'd ride from your stay. Sets the size of the areas in To visit and what
@@ -1501,7 +1537,7 @@ export class TripView {
     const shown = this.resFilter === 'all' ? sorted : sorted.filter((r) => typeOf(r) === this.resFilter);
     return h('div', null, bar,
       !shown.length && h('p', { class: 'hint' }, `No ${(RES_TYPES[this.resFilter]?.plural || 'bookings').toLowerCase()} yet. Use “Add” to create one.`),
-      h('div', { class: 'res-list' }, this.groupFlights(shown).map((x) => (Array.isArray(x) ? this.renderFlightGroup(x) : this.renderReservation(x)))));
+      h('div', { class: 'res-list' }, this.groupFlights(shown).map((x) => h('div', { class: 'res-slot', 'data-res': (Array.isArray(x) ? x.map((y) => y.id) : [x.id]).join(' ') }, Array.isArray(x) ? this.renderFlightGroup(x) : this.renderReservation(x)))));
   }
 
   // Flights with the same booking code (connecting flights bought together, one price)

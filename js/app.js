@@ -1,5 +1,6 @@
 import { h, icon, toast, debounce, slugify, download, pickFile, fmtDayMonthYear, hasLL, LOGO_SVG, addDays, toISO } from './utils.js';
-import { Store, blankTrip, normalizeTrip } from './store.js';
+import { Store, blankTrip, normalizeTrip, RES_TYPES, KINDS, kindOf } from './store.js';
+import { aircraftUrl } from './flights.js';
 import * as sync from './sync.js';
 import { TripView, isBookingType } from './tripView.js';
 import { openDialog } from './ui.js';
@@ -271,6 +272,7 @@ async function showHome() {
   ctrl.view = null;
   document.title = 'Wanderer · Trips';
   const grid = h('div', { class: 'trip-grid' }, h('div', { class: 'loading' }, 'Loading…'));
+  const rails = h('div', { class: 'home-rails' });
   app.replaceChildren(h('div', { class: 'home' },
     h('header', { class: 'home-top' },
       h('a', { class: 'logo', href: '#/', html: LOGO_SVG }), h('span', { class: 'brand' }, 'Wanderer'),
@@ -280,7 +282,7 @@ async function showHome() {
       h('div', { class: 'home-title' }, h('h1', null, 'My trips'),
         h('button', { class: 'new-trip-btn', onclick: newTripDialog, title: 'New trip', 'aria-label': 'New trip' }, icon('plus', 22))),
       !sync.hasRemote() && h('div', { class: 'banner' }, h('div', null, 'Read-only: connect GitHub in Settings to save changes to the repository.')),
-      grid)));
+      grid, rails)));
 
   let list = [];
   try { const r = await sync.read(INDEX); if (r) list = JSON.parse(r.text).trips || []; }
@@ -308,6 +310,37 @@ async function showHome() {
         h('div', { class: 'overline' }, t.startDate ? `${fmtDayMonthYear(t.startDate)} – ${fmtDayMonthYear(t.endDate)}` : 'No dates'),
         h('div', { class: 'trip-card-title' }, t.title)));
   }) : [h('div', { class: 'empty-state' }, h('p', null, 'No trips yet.'), h('button', { class: 'btn primary', onclick: newTripDialog }, 'Create your first trip'))]));
+
+  // The trip under way (or the next one): what's coming up and what you've seen, as scrolling rows.
+  const cur = list.find((t) => t.startDate <= today && (!t.endDate || t.endDate >= today)) || [...list].reverse().find((t) => t.startDate > today);
+  if (cur) homeRails(rails, cur, today).catch(() => {});
+}
+
+// Horizontal rows of photo-first cards on the home page. A card opens the trip at that item.
+async function homeRails(box, t, today) {
+  const draft = sync.getDraft(t.id);
+  let trip = draft?.dirty ? draft.trip : null;
+  if (!trip) { const r = await sync.read(tripPath(t.id)); trip = r ? JSON.parse(r.text) : draft?.trip; }
+  if (!trip) return;
+  const open = (id) => { try { sessionStorage.setItem('wanderer:reveal', id); } catch { /* ignore */ } location.hash = `#/trip/${t.id}`; };
+  const card = ({ id, img, emoji, over, title, sub, contain }) => h('button', { type: 'button', class: 'rail-card', onclick: () => open(id) },
+    h('div', { class: `rail-card-img${contain ? ' contain' : ''}` }, img ? h('img', { src: img, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('span', { class: 'rail-card-emoji' }, emoji)) }) : h('span', { class: 'rail-card-emoji' }, emoji)),
+    h('div', { class: 'overline' }, over), h('div', { class: 'rail-card-title' }, title), sub && h('div', { class: 'rail-card-sub' }, sub));
+  const rail = (title, cards) => cards.length > 0 && h('section', { class: 'home-rail' },
+    h('h2', null, title), h('div', { class: 'carousel' }, cards));
+  const fmt = (d) => fmtDayMonthYear(d.slice(0, 10));
+  const next = (trip.reservations || []).filter((r) => (r.end || r.start || '').slice(0, 10) >= today)
+    .sort((a, b) => (a.start || '').localeCompare(b.start || '')).slice(0, 12)
+    .map((r) => {
+      const T = RES_TYPES[r.type] || RES_TYPES.other;
+      return card({ id: r.id, img: r.type === 'flight' ? aircraftUrl(r) : r.image, contain: r.type === 'flight', emoji: T.emoji,
+        over: r.start ? fmt(r.start) : T.label, title: r.title || (r.type === 'flight' ? [r.from, r.to].filter(Boolean).join(' → ') || r.flightNumber : T.label),
+        sub: r.type === 'flight' ? [r.flightNumber, r.airline].filter(Boolean).join(' · ') : r.type === 'rental' ? r.city : null });
+    });
+  const seen = [...(trip.visited || [])].filter((x) => x.type !== 'note')
+    .sort((a, b) => `${b.date || ''}${b.time || ''}`.localeCompare(`${a.date || ''}${a.time || ''}`)).slice(0, 12)
+    .map((x) => card({ id: x.id, img: x.photos?.[0], emoji: KINDS[kindOf(x)]?.emoji || '📍', over: x.date ? fmt(x.date) : 'Visited', title: x.name, sub: x.rating ? '★'.repeat(x.rating) : null }));
+  box.replaceChildren(...[rail('Coming up', next), rail('Recently visited', seen)].filter(Boolean));
 }
 
 function newTripDialog() {
