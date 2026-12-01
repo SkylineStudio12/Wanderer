@@ -3332,6 +3332,15 @@
           "address": "118, Choeng Doi, Doi Saket District, Chiang Mai 50220",
           "lat": 18.87316,
           "lng": 99.13649
+        },
+        {
+          "id": "i_lyoqv14",
+          "type": "place",
+          "name": "Sanay Mae Kuang Coffee & Restaurant เสน่ห์แม่กวง​ (Sa​ Nhe​ Mae​ Kuang)​",
+          "kind": "restaurant",
+          "time": "13:25",
+          "duration": 240,
+          "cost": 500
         }
       ]
     },
