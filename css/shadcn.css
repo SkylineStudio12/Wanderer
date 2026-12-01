@@ -821,3 +821,59 @@ html { background: var(--color-background); }
   .no-add .mobile-toggle, .show-map .mobile-toggle { bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
   .mobile-toggle .ic svg { width: 24px; height: 24px; }
 }
+
+/* =====================================================================================
+   Itinerary, mobile-first: month above the day strip, selected day tinted; plain day header;
+   stops as a numbered timeline joined by a line; travel legs: mode ⌄ · time · distance, Directions right.
+   ===================================================================================== */
+.ds-wrap { position: sticky; top: 0; z-index: 20; background: var(--color-background); padding-top: var(--space-3); border-bottom: var(--border-w) solid var(--color-border); }
+.ds-wrap .day-strip, .ds-wrap .day-strip:is(*) { position: static; border-bottom: 0; margin: 0; padding: var(--space-2) 0 var(--space-3); background: none; }
+.ds-label { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.ds-wrap .ds-month { display: none; }
+.side-day { border-radius: 16px; border: var(--border-w) solid var(--color-border); background: var(--color-background); }
+.side-day.today { border-color: var(--color-border); box-shadow: none; }
+.side-day.today .ds-num, .side-day.today .ds-wd { color: var(--color-primary); }
+.side-day.focused, .side-day.focused:hover { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-background)); border-color: transparent; color: var(--color-primary); }
+.side-day.focused .ds-wd { color: var(--color-primary); opacity: 1; }
+.ds-num { font-weight: 600; }
+@media (max-width: 900px) { .side-day { width: 50px; height: 58px; } .ds-wrap { margin-top: -12px; } }
+
+.day-hd { padding: var(--space-2) 0 var(--space-4); }
+.day-hd-top { display: flex; align-items: center; gap: var(--space-2); }
+.day-hd-title { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 0; font: inherit; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: var(--color-foreground); cursor: pointer; }
+.day-hd-sub { margin-top: 4px; font-size: 17px; color: var(--color-muted-foreground); cursor: pointer; }
+.day-hd-stats { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-top: 6px; font-size: 16px; color: var(--color-muted-foreground); }
+.day-hd-stats strong { font-weight: 700; color: var(--color-muted-foreground); white-space: nowrap; }
+.day.collapsed .day-hd { opacity: .7; }
+
+/* timeline */
+.day .items .prow { position: relative; margin: 0; padding: 6px 0; }
+.day .items .prow.has-pin > .num {
+  width: 34px; height: 34px; border-radius: 50%; transform: none; margin: 0; z-index: 1;
+  background: var(--c); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 0 0 4px var(--color-background);
+}
+.day .items .prow.has-pin > .num > * { transform: none; }
+.day .items .item { position: relative; }
+.day .items .item::before {
+  content: ""; position: absolute; left: 16px; width: 3px; top: 0; bottom: 0; border-radius: 2px;
+  background: color-mix(in srgb, var(--c) 30%, var(--color-background));
+}
+.day .items .item:has(.prow.has-pin):first-of-type::before { top: 50%; }
+.day .items .item:last-child::before { bottom: 50%; }
+.day .items .item:only-child::before, .day .items .item.is-note::before { display: none; }
+.day .items .prow > .vcard { margin-left: 4px; }
+.items .travel { padding: 4px 0 4px 52px; gap: 10px; font-size: 15px; }
+.items .travel::before { display: none; }
+.travel-ic { color: var(--color-muted-foreground); display: grid; }
+.travel-text { flex: 1; min-width: 0; color: var(--color-muted-foreground); }
+.travel-text button.travel-sel { padding: 2px 4px; margin-left: -4px; font-size: 15px; font-weight: 700; color: var(--color-foreground); }
+.travel-dot { color: var(--color-muted-foreground); }
+a.travel-dir { margin-left: auto; color: var(--color-primary); font-weight: 700; white-space: nowrap; }
+a.travel-dir:hover { color: var(--color-primary); text-decoration: underline; }
+.items .travel, .items .travel:is(*) { flex-wrap: nowrap; padding-left: 52px; }
+.items .travel > a.travel-dir { flex-basis: auto; padding-left: 0; }
+.travel-text { display: flex; flex-wrap: wrap; align-items: center; column-gap: 2px; }
+.day .items { gap: 0; }
+.day .items .item { margin: 0; }
+.content { scroll-padding-top: 150px; }
+@media (max-width: 900px) { .content { scroll-padding-top: 140px; } }

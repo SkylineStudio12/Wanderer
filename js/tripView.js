@@ -936,7 +936,15 @@ export class TripView {
       h('span', { class: 'ds-num' }, dt.getUTCDate()),
       h('span', { class: `ds-bar${names.length ? ' on' : ''}` })));
     }
-    return strip;
+    // The month of the first day in view, above the strip (updated while it scrolls).
+    const label = h('div', { class: 'ds-label' });
+    const LONG = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    strip.updateMonth = () => {
+      const first = [...strip.querySelectorAll('.side-day')].find((b) => b.offsetLeft + b.offsetWidth / 2 >= strip.scrollLeft) || strip.querySelector('.side-day');
+      if (first) label.textContent = LONG.format(parseDate(first.dataset.key));
+    };
+    strip.addEventListener('scroll', () => strip.updateMonth(), { passive: true });
+    return h('div', { class: 'ds-wrap' }, label, strip);
   }
 
   // ---------------- Content ----------------
@@ -965,6 +973,7 @@ export class TripView {
         if (target) { strip.scrollTop = target.offsetTop - 60; strip.scrollLeft = target.offsetLeft - 60; }
       }
       strip.addEventListener('scroll', () => { this.stripScroll = { key, top: strip.scrollTop, left: strip.scrollLeft }; }, { passive: true });
+      strip.updateMonth?.();
     }
     this.content.querySelectorAll('textarea').forEach(autosize);
     this.initSortables();
@@ -1864,17 +1873,16 @@ export class TripView {
     const toggle = () => { collapsed ? this.collapsed.delete(id) : this.collapsed.add(id); this.renderContent(); };
     const d = parseDate(day.date);
     const cost = day.items.reduce((a, it) => a + (it.cost || 0), 0);
-    const sub = [day.subtitle, !day.subtitle && !places.length && 'Nothing planned', places.length > 0 && stats].filter(Boolean);
-    // Header: a compact card like the places (date tile in the day's colour, date, subtitle and
-    // stats, cost); a tap opens daySheet(); the chevron folds the day.
+    // Header: the date large (a tap opens daySheet()), the fold chevron beside it; the subtitle,
+    // then the day's stats with its cost on the right.
+    const statsLine = [places.length > 0 && stats].filter(Boolean);
     return h('section', { class: `day${collapsed ? ' collapsed' : ''}`, id, style: `--c:${color}` },
-      h('div', { class: 'day-row' },
-        h('button', { type: 'button', class: 'vcard day-vcard', onclick: () => this.daySheet(day.date) },
-          h('span', { class: 'vtile date-tile', style: `--k:${color}`, 'aria-hidden': 'true' }, h('small', null, WEEKDAY.format(d)), h('strong', null, d.getUTCDate())),
-          h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, fmtLong(day.date)),
-            h('span', { class: 'vcard-sub' }, ...sub.flatMap((x, i) => (i ? [' · ', x] : [x])))),
-          cost ? h('span', { class: 'vcard-cost' }, fmtMoney(cost, this.cur)) : null),
-        h('button', { type: 'button', class: 'icon-btn day-fold', title: collapsed ? 'Show the day' : 'Fold the day', 'aria-label': collapsed ? 'Show the day' : 'Fold the day', 'aria-expanded': String(!collapsed), onclick: toggle }, icon(collapsed ? 'down' : 'up', 20))),
+      h('div', { class: 'day-hd' },
+        h('div', { class: 'day-hd-top' },
+          h('button', { type: 'button', class: 'day-hd-title', onclick: () => this.daySheet(day.date), title: 'Day details' }, fmtLong(day.date)),
+          h('button', { type: 'button', class: 'icon-btn day-fold', title: collapsed ? 'Show the day' : 'Fold the day', 'aria-label': collapsed ? 'Show the day' : 'Fold the day', 'aria-expanded': String(!collapsed), onclick: toggle }, icon(collapsed ? 'down' : 'up', 20))),
+        (day.subtitle || !places.length) && h('div', { class: 'day-hd-sub', onclick: () => this.daySheet(day.date) }, day.subtitle || 'Nothing planned'),
+        (statsLine.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, ...statsLine), cost ? h('strong', null, fmtMoney(cost, this.cur)) : null)),
       !collapsed && [
         this.renderList(day.date, day.items, color, true),
         this.addRow(day.date),
@@ -1888,7 +1896,7 @@ export class TripView {
     el.textContent = '…';
     const rs = await Promise.all(segs);
     const dur = rs.reduce((s, r) => s + r.duration, 0), dist = rs.reduce((s, r) => s + r.distance, 0);
-    el.textContent = `${pts.length} places · ${fmtDuration(dur)} travelling, ${fmtDistance(dist)}`;
+    el.textContent = `${pts.length} places · ${fmtDuration(dur)} travel · ${fmtDistance(dist)}`;
   }
 
   optimizeDay(date) {
@@ -2052,11 +2060,13 @@ export class TripView {
     const choose = () => pickTile({ title: 'How do you get there?', value: mode,
       options: Object.entries(MODES).map(([k, m]) => ({ key: k, label: m.label, icon: m.icon })),
       onPick: (k) => this.edit(b.id, { travelMode: k }, 'mode', false) });
+    // Mode first (its chevron opens the picker), then duration and distance; Directions on the right.
     return h('div', { class: 'travel' },
-      h('span', { class: 'travel-ic' }, icon(MODES[mode].icon, 16)),
-      info,
-      h('button', { type: 'button', class: 'travel-sel', 'aria-label': `Travel mode: ${MODES[mode].label}. Change`, onclick: choose }, MODES[mode].label, icon('down', 14)),
-      h('a', { href: directionsUrl(a, b, mode), target: '_blank', rel: 'noopener' }, 'Directions'));
+      h('span', { class: 'travel-ic' }, icon(MODES[mode].icon, 18)),
+      h('span', { class: 'travel-text' },
+        h('button', { type: 'button', class: 'travel-sel', 'aria-label': `Travel mode: ${MODES[mode].label}. Change`, onclick: choose }, MODES[mode].label, icon('down', 14)),
+        h('span', { class: 'travel-dot', 'aria-hidden': 'true' }, ' · '), info),
+      h('a', { class: 'travel-dir', href: directionsUrl(a, b, mode), target: '_blank', rel: 'noopener' }, 'Directions'));
   }
 
   // Expanded place card: what the card face doesn't show, as a list, and an Edit button (modal).
