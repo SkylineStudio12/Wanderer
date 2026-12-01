@@ -533,3 +533,4 @@ button.travel-sel .ic { position: static; }
 .home-rail.in-tab .rail-card-img { aspect-ratio: 4 / 3; border-radius: var(--radius-card); }
 .home-rail.in-tab .rail-card-title { font-size: 16px; }
 .res-slot > .flash { animation: flash 1.4s ease; border-radius: var(--radius-card); }
+.dialog-head.sheet-head { touch-action: none; }

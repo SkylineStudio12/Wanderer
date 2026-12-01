@@ -13,15 +13,19 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(
 // Swipe down to close a bottom sheet (phones only). The drag starts anywhere on the sheet,
 // except in text fields, and only while `scroller` is at its top (so scrolling the content
 // still works). A long drag, or a quick flick, closes it; a short one snaps back.
-function sheetSwipe(sheet, scroller, onClose) {
+// Swipe down to close a bottom sheet. With `handle`, only the handle (the sheet's header) listens:
+// a non-passive touchmove on the whole sheet makes every scroll of its content wait for JavaScript,
+// which makes long sheets (the calendar, long forms) scroll with lag on phones.
+function sheetSwipe(sheet, scroller, onClose, handle = null) {
   let y0 = null, x0 = 0, t0 = 0, dy = 0, dragging = false, startedAtTop = false;
-  sheet.addEventListener('touchstart', (e) => {
+  const zone = handle || sheet;
+  zone.addEventListener('touchstart', (e) => {
     if (!isPhone() || e.touches.length !== 1) { y0 = null; return; }
     if (e.target.closest('input, textarea, select, [contenteditable], .leaflet-container')) { y0 = null; return; }
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; dragging = false;
-    startedAtTop = !scroller || !scroller.contains(e.target) || scroller.scrollTop <= 0;
+    startedAtTop = !!handle || !scroller || !scroller.contains(e.target) || scroller.scrollTop <= 0;
   }, { passive: true });
-  sheet.addEventListener('touchmove', (e) => {
+  zone.addEventListener('touchmove', (e) => {
     if (y0 == null) return;
     const ddy = e.touches[0].clientY - y0, ddx = e.touches[0].clientX - x0;
     if (!dragging) {
@@ -42,8 +46,8 @@ function sheetSwipe(sheet, scroller, onClose) {
     sheet.style.transition = 'transform .2s ease';
     if (dy > 110 || fast) { sheet.style.transform = 'translateY(100%)'; setTimeout(onClose, 180); } else sheet.style.transform = '';
   };
-  sheet.addEventListener('touchend', end);
-  sheet.addEventListener('touchcancel', end);
+  zone.addEventListener('touchend', end);
+  zone.addEventListener('touchcancel', end);
 }
 
 // items: [{label, icon, onClick, danger, header, disabled}] or null for a divider
@@ -207,7 +211,7 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
   new MutationObserver(() => decorateFields(bodyEl)).observe(bodyEl, { childList: true, subtree: true });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   // Bottom sheet on phones: swipe down to close.
-  sheetSwipe(dlg, dlg.querySelector('.dialog-body'), close);
+  sheetSwipe(dlg, dlg.querySelector('.dialog-body'), close, dlg.querySelector('.dialog-head'));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
   document.body.append(dlg);
   dlg.showModal();
