@@ -34,6 +34,13 @@ export const KINDS = {
   other: { emoji: '📍', label: 'Other' },
 };
 
+// Places you can't ride to on a scooter: `access` says what it takes to get there.
+export const ACCESS = {
+  boat: { emoji: '🚤', label: 'Boat only', hint: 'Only by boat or ferry' },
+  '4x4': { emoji: '🚙', label: '4x4 only', hint: 'Only by 4x4 / off-road vehicle' },
+  hike: { emoji: '🥾', label: 'On foot only', hint: 'Only on foot (trail or steps)' },
+};
+
 // Best guess for a place without an explicit `kind` (name, OSM type, cost category).
 export function guessKind(it, osmType = '') {
   if (it.category === 'lodging') return 'hotel';

@@ -3,7 +3,7 @@ import {
   h, icon, chevBtn, pickImage, parseDate, fmtDayMonthYear, fmtLong, fmtShort, fmtDM, fmtDuration, fmtDistance, fmtMoney, fmtDateTime,
   hasLL, haversine, uid, autosize, toast, LOGO_SVG,
 } from './utils.js';
-import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
+import { DAY_COLORS, IDEA_COLOR, CATEGORIES, KINDS, ACCESS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
 import { findAreas, rangeOf, areaRadius, RANGE_CHOICES, rideTime } from './areas.js';
 import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gmaps.js';
@@ -172,6 +172,22 @@ function platformField(input) {
   return h('div', { class: 'field' }, h('span', null, 'Platform'), h('div', { class: 'chip-opts' }, chips, otherChip), input);
 }
 
+// Small badge for places a scooter can't reach (boat, 4x4, on foot).
+function accessBadge(it) {
+  const a = ACCESS[it.access];
+  return a ? h('span', { class: 'access-badge', title: a.hint, 'aria-label': a.hint }, a.emoji) : null;
+}
+
+// "Getting there": chips for the ways a scooter can't do; none picked = reachable by road.
+function accessField(input) {
+  const keys = Object.keys(ACCESS);
+  const chips = keys.map((k) => h('button', { type: 'button', class: 'chip-opt', onclick: () => { input.value = input.value === k ? '' : k; sync(); } }, `${ACCESS[k].emoji} ${ACCESS[k].label}`));
+  const sync = () => chips.forEach((c, i) => c.classList.toggle('on', input.value === keys[i]));
+  setTimeout(sync, 0);
+  return h('div', { class: 'field' }, h('span', null, 'Getting there'), h('div', { class: 'chip-opts' }, chips), input,
+    h('small', { class: 'hint' }, 'Pick one only if you can’t get there on a scooter.'));
+}
+
 // A place from Claude's JSON, cleaned: null without a name.
 function cleanPlace(x) {
   if (!x || typeof x !== 'object' || !String(x.name || '').trim()) return null;
@@ -188,6 +204,7 @@ function cleanPlace(x) {
   if (CATEGORIES[x.category]) p.category = x.category;
   if (p.lat != null && (x.approx === true || x.approx === 'true')) p.notes = [p.notes, '(Approximate location)'].filter(Boolean).join(' ');
   p.kind = KINDS[x.kind] ? x.kind : guessKind(p);
+  if (ACCESS[x.access]) p.access = x.access;
   return p;
 }
 
@@ -203,6 +220,7 @@ Fields:
 - "category" (cost category): one of ${Object.keys(CATEGORIES).map((k) => `"${k}"`).join(', ')}
 - "duration": minutes to spend there; "cost": price for us, a plain number in ${trip.currency}
 - "notes": one short line (opening hours, tickets, tips)
+- "access": only when the place can't be reached on a scooter or by car: "boat" (islands, boat-only beaches, boat tours), "4x4" (off-road tracks only), "hike" (trail or steps only). Leave it out otherwise
 Rules: apart from the coordinates, leave out fields you don't know and never invent anything; texts in English.`;
 }
 
@@ -1108,7 +1126,7 @@ export class TripView {
         isOpen && h('div', { class: 'area-body', onclick: (e) => e.stopPropagation() },
           h('ul', { class: 'area-places' }, [...a.places].sort((x, y) => (y.duration || 0) - (x.duration || 0)).map((p) => h('li', null,
             h('button', { type: 'button', class: 'link-btn area-place', onclick: () => { if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); this.map.reveal(p.id); } },
-              h('span', { 'aria-hidden': 'true' }, KINDS[kindOf(p)].emoji), p.name),
+              h('span', { 'aria-hidden': 'true' }, KINDS[kindOf(p)].emoji), p.name, accessBadge(p)),
             p.duration ? h('span', { class: 'muted' }, ` ⏱ ${fmtDuration(p.duration * 60)}`) : null,
             h('button', { type: 'button', class: 'icon-btn area-x', title: `Delete ${p.name}`, 'aria-label': `Delete ${p.name}`, onclick: () => this.removePlaces([p.id]) }, icon('x', 15))))),
           h('button', { type: 'button', class: 'btn small primary', onclick: () => {
@@ -1808,7 +1826,7 @@ export class TripView {
     if (it.cost) meta.push(fmtMoney(it.cost, this.cur));
     // The kind emoji before the name; in "To visit" the pin already shows it.
     const titleEl = h('div', { class: 'card-title' },
-      key !== 'places' && h('span', { class: 'card-kind', 'aria-hidden': 'true' }, KINDS[kindOf(it)].emoji), it.name || 'No name');
+      key !== 'places' && h('span', { class: 'card-kind', 'aria-hidden': 'true' }, KINDS[kindOf(it)].emoji), it.name || 'No name', accessBadge(it));
     const toggle = () => { isOpen ? this.open.delete(it.id) : this.open.add(it.id); this.renderContent(); };
 
     wrap.append(h('div', {
@@ -1853,6 +1871,7 @@ export class TripView {
     const K = KINDS[kindOf(it)];
     row('Type', `${K.emoji} ${K.label}`);
     row('Cost category', CATEGORIES[it.category]);
+    if (ACCESS[it.access]) row('Getting there', `${ACCESS[it.access].emoji} ${ACCESS[it.access].hint}`);
     row('Address', it.address);
     if (it.url && it.category !== 'lodging') { let host = it.url; try { host = new URL(it.url).hostname.replace(/^www\./, ''); } catch { /* keep */ } row('Link', h('a', { href: it.url, target: '_blank', rel: 'noopener' }, host, icon('external', 13))); }
     row('Notes', it.notes);
@@ -1865,6 +1884,7 @@ export class TripView {
     if (it.url && it.category !== 'lodging') { host = it.url; try { host = new URL(it.url).hostname.replace(/^www\./, ''); } catch { /* keep */ } }
     const mob = h('div', { class: 'pd-mob' },
       irow(h('span', { class: 'pd-emoji' }, K.emoji), [one, CATEGORIES[it.category]].filter(Boolean).join(' · ')),
+      ACCESS[it.access] && irow(h('span', { class: 'pd-emoji' }, ACCESS[it.access].emoji), ACCESS[it.access].hint),
       it.address && irow(icon('pin', 18), it.address),
       it.notes && irow(icon('note', 18), it.notes),
       host && irow(icon('link', 18), h('a', { href: it.url, target: '_blank', rel: 'noopener' }, host)),
@@ -1924,7 +1944,7 @@ export class TripView {
     const body = h('div', { class: 'form rform' },
       sec(null, row(2, f('Name', inp('name', { placeholder: namePlaceholder })), f('Place type', kindSel)), adding && f('Add to', target)),
       visit, stay,
-      sec('Location', f('Address', addr), coords, h('small', { class: 'hint' }, adding ? (hasLL(it) ? '' : 'The pin is placed at this address when you add the place.') : 'When the address changes, the pin moves to it on save.')),
+      sec('Location', f('Address', addr), accessField(fields.access = h('input', { type: 'hidden', value: it.access || '' })), coords, h('small', { class: 'hint' }, adding ? (hasLL(it) ? '' : 'The pin is placed at this address when you add the place.') : 'When the address changes, the pin moves to it on save.')),
       h('div', { class: 'rf-rows' },
         more('Notes', () => val('notes').split('\n')[0], f('Notes', area('notes', 'Opening hours, tickets, tips…'))),
         more('Category and link', () => [CATEGORIES[val('category')], val('url') && 'Link added'].filter(Boolean).join(' · '),
@@ -2059,7 +2079,7 @@ export class TripView {
             name: val('name') || 'No name', kind: val('kind'), category: val('category'),
             time: lodging ? '' : val('time'), duration: lodging ? null : num(val('duration')), cost: num(costV),
             checkIn: lodging ? val('checkIn') : '', checkOut: lodging ? val('checkOut') : '', platform: lodging ? val('platform') : '',
-            url: val('url'), notes: val('notes'), address: val('address'),
+            url: val('url'), notes: val('notes'), address: val('address'), access: val('access'),
           };
           const newAddress = patch.address && (adding ? !hasLL(it) : patch.address !== (it.address || ''));
           let pid = id;

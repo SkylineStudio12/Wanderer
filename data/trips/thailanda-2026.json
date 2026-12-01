@@ -270,7 +270,8 @@
       "category": "activities",
       "kind": "beach",
       "lat": 8.0115,
-      "lng": 98.8378
+      "lng": 98.8378,
+      "access": "boat"
     },
     {
       "id": "i_79eiysu",
@@ -283,7 +284,8 @@
       "category": "activities",
       "kind": "beach",
       "lat": 8.0058,
-      "lng": 98.8382
+      "lng": 98.8382,
+      "access": "boat"
     },
     {
       "id": "i_x3n9z0r",
@@ -296,7 +298,8 @@
       "category": "activities",
       "kind": "historic",
       "lat": 8.0047,
-      "lng": 98.8384
+      "lng": 98.8384,
+      "access": "boat"
     },
     {
       "id": "i_jobqn9p",
@@ -308,7 +311,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 8.0786,
-      "lng": 98.6778
+      "lng": 98.6778,
+      "access": "boat"
     },
     {
       "id": "i_6i207u0",
@@ -320,7 +324,8 @@
       "category": "activities",
       "kind": "nature",
       "lat": 8.078,
-      "lng": 98.6765
+      "lng": 98.6765,
+      "access": "boat"
     },
     {
       "id": "i_gkoygxt",
@@ -332,7 +337,8 @@
       "category": "activities",
       "kind": "viewpoint",
       "lat": 8.0795,
-      "lng": 98.6772
+      "lng": 98.6772,
+      "access": "boat"
     },
     {
       "id": "i_qskxq76",
@@ -417,7 +423,8 @@
       "kind": "island",
       "lat": 7.97437,
       "lng": 98.80796,
-      "gmapsUrl": "https://www.google.com/maps/place/Ko+Poda/data=!4m2!3m1!1s0x3051c1961d4371c3:0xe2ba16cdddb90b5a"
+      "gmapsUrl": "https://www.google.com/maps/place/Ko+Poda/data=!4m2!3m1!1s0x3051c1961d4371c3:0xe2ba16cdddb90b5a",
+      "access": "boat"
     },
     {
       "id": "i_3i7h2q2",
@@ -429,7 +436,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 7.99,
-      "lng": 98.81
+      "lng": 98.81,
+      "access": "boat"
     },
     {
       "id": "i_fx6ug4z",
@@ -441,7 +449,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 7.973,
-      "lng": 98.809
+      "lng": 98.809,
+      "access": "boat"
     },
     {
       "id": "i_97l8lm6",
@@ -453,7 +462,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 7.98,
-      "lng": 98.811
+      "lng": 98.811,
+      "access": "boat"
     },
     {
       "id": "i_tanm9nv",
@@ -550,7 +560,8 @@
       "category": "activities",
       "kind": "nature",
       "lat": 8.073,
-      "lng": 98.918
+      "lng": 98.918,
+      "access": "boat"
     },
     {
       "id": "i_whqf4ol",
@@ -614,7 +625,8 @@
       "category": "activities",
       "kind": "beach",
       "lat": 8.04,
-      "lng": 98.8045
+      "lng": 98.8045,
+      "access": "hike"
     },
     {
       "id": "i_9hucqxz",
@@ -626,7 +638,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 7.61,
-      "lng": 99.04
+      "lng": 99.04,
+      "access": "boat"
     },
     {
       "id": "i_2uizeqi",
@@ -651,7 +664,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 7.74,
-      "lng": 98.77
+      "lng": 98.77,
+      "access": "boat"
     },
     {
       "id": "i_4b8ywji",
@@ -663,7 +677,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 7.68,
-      "lng": 98.765
+      "lng": 98.765,
+      "access": "boat"
     },
     {
       "id": "i_ere4puw",
@@ -675,7 +690,8 @@
       "category": "activities",
       "kind": "beach",
       "lat": 7.678,
-      "lng": 98.766
+      "lng": 98.766,
+      "access": "boat"
     },
     {
       "id": "i_49fvk43",
@@ -687,7 +703,8 @@
       "category": "activities",
       "kind": "nature",
       "lat": 7.69,
-      "lng": 98.77
+      "lng": 98.77,
+      "access": "boat"
     },
     {
       "id": "i_w2frwn6",
@@ -723,7 +740,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 8.57713,
-      "lng": 97.64635
+      "lng": 97.64635,
+      "access": "boat"
     },
     {
       "id": "i_3qbnyeh",
@@ -735,7 +753,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 9.40016,
-      "lng": 97.86577
+      "lng": 97.86577,
+      "access": "boat"
     },
     {
       "id": "i_gyvk02b",
@@ -820,7 +839,8 @@
       "category": "activities",
       "kind": "nature",
       "lat": 8.27,
-      "lng": 98.53
+      "lng": 98.53,
+      "access": "boat"
     },
     {
       "id": "i_bsq90lf",
@@ -832,7 +852,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 8.2747,
-      "lng": 98.5011
+      "lng": 98.5011,
+      "access": "boat"
     },
     {
       "id": "i_oyv080h",
@@ -844,7 +865,8 @@
       "category": "activities",
       "kind": "village",
       "lat": 8.335,
-      "lng": 98.505
+      "lng": 98.505,
+      "access": "boat"
     },
     {
       "id": "i_96i09m9",
@@ -869,7 +891,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 7.603,
-      "lng": 98.364
+      "lng": 98.364,
+      "access": "boat"
     },
     {
       "id": "i_0drzm9e",
@@ -881,7 +904,8 @@
       "category": "activities",
       "kind": "island",
       "lat": 7.50489,
-      "lng": 98.32493
+      "lng": 98.32493,
+      "access": "boat"
     },
     {
       "id": "i_kpp0zgp",
@@ -1020,7 +1044,8 @@
       "notes": "Accessible by longtail boat or steep jungle trail. Arrive early. (Approximate location)",
       "duration": 180,
       "category": "activities",
-      "kind": "beach"
+      "kind": "beach",
+      "access": "boat"
     },
     {
       "id": "i_2f5kp9r",
@@ -1549,7 +1574,8 @@
       "url": "https://yonabeach.com/",
       "duration": 360,
       "category": "food",
-      "kind": "bar"
+      "kind": "bar",
+      "access": "boat"
     },
     {
       "id": "i_l7ccr19",
@@ -1599,7 +1625,8 @@
       "notes": "Prioritize a sea-canoeing excursion through limestone caves and hidden lagoons. (Approximate location)",
       "duration": 480,
       "category": "activities",
-      "kind": "nature"
+      "kind": "nature",
+      "access": "boat"
     },
     {
       "id": "i_o0fgdey",
@@ -1624,7 +1651,8 @@
       "notes": "Sea caves, mangroves and hidden lagoons accessible by canoe. (Approximate location)",
       "duration": 90,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_84x9710",
@@ -1636,7 +1664,8 @@
       "notes": "Sea-canoeing destination distinct from Hong Island near Krabi. (Approximate location)",
       "duration": 90,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_o199ah9",
@@ -1648,7 +1677,8 @@
       "notes": "Iconic limestone rock formations. Combine with Phang Nga Bay. (Approximate location)",
       "duration": 60,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_f0vf6gl",
@@ -1660,7 +1690,8 @@
       "notes": "Traditional fishing village built on stilts above the water. (Approximate location)",
       "duration": 90,
       "category": "activities",
-      "kind": "village"
+      "kind": "village",
+      "access": "boat"
     },
     {
       "id": "i_86wlv3e",
@@ -1672,7 +1703,8 @@
       "notes": "Highly recommended overnight getaway with rice fields, fishing villages and cycling.",
       "duration": 1440,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_ntr1xv4",
@@ -1684,7 +1716,8 @@
       "notes": "Quiet island with traditional villages and scenic beaches. Combine with Koh Yao Noi. (Approximate location)",
       "duration": 720,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_9mgck55",
@@ -1697,7 +1730,8 @@
       "duration": 150,
       "category": "activities",
       "kind": "beach",
-      "gmapsUrl": "https://www.google.com/maps/place/Laem+Haad+Beach/data=!4m2!3m1!1s0x3051b7f55b7d1a11:0x7b43f3eb408e3f62"
+      "gmapsUrl": "https://www.google.com/maps/place/Laem+Haad+Beach/data=!4m2!3m1!1s0x3051b7f55b7d1a11:0x7b43f3eb408e3f62",
+      "access": "boat"
     },
     {
       "id": "i_xo8zl1z",
@@ -1709,7 +1743,8 @@
       "notes": "Clear turquoise water, sandy beaches, snorkeling and scuba diving. (Approximate location)",
       "duration": 360,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_3u1btau",
@@ -1721,7 +1756,8 @@
       "notes": "Optional snorkeling and diving destination. Combine with Racha Yai. (Approximate location)",
       "duration": 180,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_3kb8j77",
@@ -1733,7 +1769,8 @@
       "notes": "Convenient excursion from southern Phuket with swimming and beach activities. (Approximate location)",
       "duration": 300,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_8lplxgm",
@@ -1746,7 +1783,8 @@
       "url": "https://www.bananabeachkohhey.com/",
       "duration": 180,
       "category": "activities",
-      "kind": "beach"
+      "kind": "beach",
+      "access": "boat"
     },
     {
       "id": "i_ryb3w3y",
@@ -1758,7 +1796,8 @@
       "notes": "Small sandy island with shallow turquoise water. Optional commercialized excursion.",
       "duration": 90,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_hnz4xau",
@@ -1770,7 +1809,8 @@
       "notes": "Small tropical island generally visited as part of a Khai Islands tour. (Approximate location)",
       "duration": 90,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "i_xvioe2o",
@@ -1782,7 +1822,8 @@
       "notes": "Small rocky island visited primarily for offshore snorkeling. (Approximate location)",
       "duration": 45,
       "category": "activities",
-      "kind": "island"
+      "kind": "island",
+      "access": "boat"
     },
     {
       "id": "g_wgchca3",
@@ -1927,7 +1968,8 @@
       "kind": "island",
       "lat": 9.50112,
       "lng": 100.00149,
-      "address": "Surat Thani Province, Thailand"
+      "address": "Surat Thani Province, Thailand",
+      "access": "boat"
     },
     {
       "id": "g_nqgw7nz",
@@ -1945,7 +1987,8 @@
       "gmapsUrl": "https://www.google.com/maps/place/Ko+Lao+Rakhing/data=!4m2!3m1!1s0x3051b9bf64caebc3:0xa960c9e92c7d7632",
       "kind": "island",
       "lat": 8.10333,
-      "lng": 98.6825
+      "lng": 98.6825,
+      "access": "boat"
     },
     {
       "id": "g_b490jfu",
@@ -2028,7 +2071,8 @@
       "kind": "island",
       "lat": 6.48724,
       "lng": 99.29746,
-      "address": "Ban Ko Li Pe, Mueang Satun District, Satun Province"
+      "address": "Ban Ko Li Pe, Mueang Satun District, Satun Province",
+      "access": "boat"
     },
     {
       "id": "g_dv1s2un",
@@ -2262,7 +2306,8 @@
       "kind": "beach",
       "lat": 9.78878,
       "lng": 100.04035,
-      "address": "Bottle Beach Trail (Jaune /Bleu), Haad Khuat, ตำบลเกาะพะงัน"
+      "address": "Bottle Beach Trail (Jaune /Bleu), Haad Khuat, ตำบลเกาะพะงัน",
+      "access": "hike"
     },
     {
       "id": "g_p2nzmrr",

@@ -63,6 +63,8 @@ Item (`days[].items[]` and `places[]`):
 // "kind": what the place is, shown as an emoji and used by the filter bar in "To visit".
 // One of: temple historic museum art market restaurant streetfood cafe dessert bar mall nature viewpoint
 // beach island village spa activity hotel airport transport other (see KINDS in js/store.js). Always set it.
+// "access": only for places you can't reach on a scooter or by car: "boat" | "4x4" | "hike" (on foot only).
+// Shown as a small badge next to the name. Leave it out for places reachable by road.
 { "id": "n_x", "type": "note", "text": "free text between places" }
 ```
 

@@ -35,6 +35,7 @@ function checkItem(it, where, ids) {
   if (it.duration != null && !(typeof it.duration === 'number' && it.duration >= 0)) e('duration = minutes (number)');
   if (it.cost != null && typeof it.cost !== 'number') e('cost must be a number');
   if (it.travelMode && !MODES.includes(it.travelMode)) e(`travelMode invalid "${it.travelMode}"`);
+  if (it.access && !['boat', '4x4', 'hike'].includes(it.access)) e(`access invalid "${it.access}"`);
   if (it.category && !CATS.includes(it.category)) e(`category invalid "${it.category}"`);
   if (it.kind && !KINDS.includes(it.kind)) e(`kind invalid "${it.kind}"`);
   for (const k of ['checkIn', 'checkOut']) if (it[k] && !DATE.test(it[k])) e(`${k} must be YYYY-MM-DD`);

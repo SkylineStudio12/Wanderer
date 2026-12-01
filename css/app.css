@@ -1286,3 +1286,6 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; ma
 /* Range control (Areas, Compare stays) */
 .range-ctl { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
 .range-ctl select { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px; padding: 5px 8px; font-size: 13.5px; }
+
+/* Places a scooter can't reach (boat, 4x4, on foot) */
+.access-badge { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; padding: 0 5px; height: 20px; border-radius: 6px; font-size: 12.5px; line-height: 1; background: var(--sheet-hi, rgba(47,102,242,.1)); border: 1px solid var(--border); vertical-align: 2px; cursor: help; }
