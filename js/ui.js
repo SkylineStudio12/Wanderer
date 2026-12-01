@@ -1,6 +1,7 @@
 // Popover menus, modal dialogs and the place search box.
 import { h, icon, debounce } from './utils.js';
 import { coordsFromPlaceKey, placeKey } from './gmaps.js';
+import { enhanceDateInput } from './datepicker.js';
 
 // ---------- Menu ----------
 let openMenuEl = null, menuBackdrop = null;
@@ -122,6 +123,8 @@ export function decorateFields(root) {
     const ic = { date: 'calendar', 'datetime-local': 'calendar', time: 'clock', url: 'link' }[type] || FIELD_ICONS.find(([re]) => re.test(label))?.[1];
     if (ic) { f.classList.add('has-ic'); f.prepend(h('span', { class: 'field-ic', 'aria-hidden': 'true' }, icon(ic, 20))); }
   }
+  // Our calendar instead of the browser's date picker
+  for (const inp of root.querySelectorAll('input[type="date"]:not([data-dp])')) enhanceDateInput(inp);
 }
 
 export function openDialog({ title, body, actions = [{ label: 'Close' }], wide = false }) {
