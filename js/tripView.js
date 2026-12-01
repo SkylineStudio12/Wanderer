@@ -2200,12 +2200,12 @@ export class TripView {
     const c = cachedTravel(a, b, mode);
     if (c) show(c);
     else { info.replaceChildren(orb('connecting', 20, { label: 'Working out the travel time…' })); travel(a, b, mode).then(show); }
-    // A shaded row on the timeline: mode ⌄ · time · distance. A tap opens the leg: change the
+    // A shaded row on the timeline: mode icon ⌄ · time · distance (no mode name; the aria-label has it). A tap opens the leg: change the
     // transport or get directions.
     return h('button', { type: 'button', class: 'travel', 'aria-label': `${MODES[mode].label} from ${a.name || 'the previous stop'} to ${b.name || 'this stop'}`, onclick: () => this.legSheet(a, b, mode) },
       h('span', { class: 'travel-ic' }, icon(MODES[mode].icon, 18)),
       h('span', { class: 'travel-text' },
-        h('span', { class: 'travel-sel' }, MODES[mode].label, icon('down', 14)),
+        h('span', { class: 'travel-sel' }, icon('down', 14)),
         h('span', { class: 'travel-dot', 'aria-hidden': 'true' }, ' · '), info));
   }
 
