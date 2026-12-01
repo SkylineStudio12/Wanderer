@@ -523,7 +523,7 @@ export class TripView {
     switch (this.tab) {
       case 'res': return (anchor) => this.addReservationMenu(anchor);
       case 'places': return () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: 'places', withClaude: true });
-      case 'visited': return () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: 'visited', withClaude: true });
+      case 'visited': return () => this.placeDialog({ type: 'place', name: '', address: '', ...(this.visitedDay ? { date: this.visitedDay } : {}) }, { addTo: 'visited', withClaude: true });
       case 'itinerary': {
         const day = t.days.find((d) => d.date === this.currentDay());
         return day && !isPastDay(day.date) ? () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date, withClaude: true }) : null;
@@ -580,6 +580,7 @@ export class TripView {
     }
     const f = findItem(this.trip, id);
     if (f?.day && f.day.date !== this.day) { this.day = f.day.date; this.renderContent(); }
+    if (f?.visited && this.visitedDay != null && (f.item.date || '') !== this.visitedDay) { this.visitedDay = null; this.renderContent(); }
     const el = this.content.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
     if (!el) return;
     if (this.layout.classList.contains('show-map')) this.toggleMobileMap();
@@ -618,8 +619,8 @@ export class TripView {
       const areas = all.map((a, i) => ({ name: a.name, lat: a.lat, lng: a.lng, radiusKm: a.radiusKm, color: DAY_COLORS[i % DAY_COLORS.length], focus: a === open }));
       spec = { key: `places:${this.placeFilter}:${open?.name || ''}:${places.map((x) => x.id)}`, places, areas, focusId: open?.name };
     } else if (this.tab === 'visited') {
-      const places = (t.visited || []).filter(hasLL).map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, emoji: KINDS[kindOf(x)].emoji }));
-      spec = { key: `visited:${places.map((x) => x.id)}`, places };
+      const places = (t.visited || []).filter(hasLL).filter((x) => this.visitedDay == null || (x.date || '') === this.visitedDay).map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, emoji: KINDS[kindOf(x)].emoji }));
+      spec = { key: `visited:${this.visitedDay ?? ''}:${places.map((x) => x.id)}`, places };
     } else if (this.tab === 'compare') {
       const g = this.compare.group;
       this.locateCompared(g);
@@ -1137,21 +1138,81 @@ export class TripView {
   }
 
   // Places you've been to, newest first, grouped by the day of the visit.
+  // Visited, one day per page like the itinerary: the days with visits are tabs ("All" first,
+  // then the newest day), swipe or ‹ › to change; the map shows that day's places.
+  visitedDays() {
+    const all = (this.trip.visited || []).filter((x) => x.type !== 'note');
+    return [...new Set(all.map((x) => x.date || ''))].sort((a, b) => b.localeCompare(a));
+  }
+
+  selectVisitedDay(date, dir = 0) {
+    this.visitedDay = date ?? null;
+    this.slideDir = dir;
+    if (this.tab !== 'visited') this.tab = 'visited';
+    this.renderContent();
+    this.content.scrollTop = 0;
+    this.content.querySelector('.area-tab.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: dir ? 'smooth' : 'auto' });
+  }
+
+  stepVisitedDay(dir) {
+    const keys = [null, ...this.visitedDays()];
+    const i = keys.indexOf(this.visitedDay ?? null);
+    if (i + dir >= 0 && i + dir < keys.length) this.selectVisitedDay(keys[i + dir], dir);
+  }
+
+  // Swipe left / right on a page: step(1) / step(-1). Passive listeners, so scrolling stays smooth.
+  swipePages(el, step) {
+    let x0 = null, y0 = 0;
+    el.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || e.target.closest('.kind-tabs, .area-tabs, .day-strip, input, textarea, select')) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (x0 == null || this.dragFrom) { x0 = null; return; }
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    return el;
+  }
+
   renderVisited() {
     const all = (this.trip.visited || []).filter((x) => x.type !== 'note');
     if (!all.length) return h('div', { class: 'visited-empty' },
       h('p', { class: 'hint' }, 'Nothing here yet. Add the places you’ve been to, with the date, notes and photos, or use “Mark as visited” on a place in To visit or the Itinerary.'),
       this.addVisitedBtn());
+    const days = this.visitedDays();
+    if (this.visitedDay != null && !days.includes(this.visitedDay)) this.visitedDay = null;
+    const day = this.visitedDay;
     const sorted = [...all].sort((a, b) => `${b.date || ''}${b.time || ''}`.localeCompare(`${a.date || ''}${a.time || ''}`));
-    const groups = [];
-    for (const x of sorted) { const g = groups.at(-1); if (g && g.date === (x.date || '')) g.items.push(x); else groups.push({ date: x.date || '', items: [x] }); }
-    const photos = all.reduce((n, x) => n + (x.photos?.length || 0), 0);
-    return h('div', { class: 'visited' },
-      h('p', { class: 'hint' }, [`${all.length} ${all.length === 1 ? 'place' : 'places'} visited`, photos && `${photos} ${photos === 1 ? 'photo' : 'photos'}`].filter(Boolean).join(' · ')),
-      groups.map((g) => h('div', { class: 'visited-day' },
-        h('h3', { class: 'visited-date' }, g.date ? fmtLong(g.date) : 'No date'),
-        h('div', { class: 'vlist' }, g.items.map((it) => this.visitedCard(it))))),
-      this.addVisitedBtn());
+    const list = day == null ? sorted : sorted.filter((x) => (x.date || '') === day).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    const photos = list.reduce((n, x) => n + (x.photos?.length || 0), 0);
+    const cost = list.reduce((n, x) => n + (x.cost || 0), 0);
+    const label = (d) => (d ? fmtLong(d) : 'No date');
+    const short = (d) => (d ? `${WEEKDAY.format(parseDate(d))} ${parseDate(d).getUTCDate()} ${MONTH.format(parseDate(d))}` : 'No date');
+    const keys = [null, ...days];
+    const ki = keys.indexOf(day ?? null);
+    const arrow = (dir, ic, lbl) => h('button', { type: 'button', class: 'icon-btn day-step', title: lbl, 'aria-label': lbl, disabled: !(ki + dir >= 0 && ki + dir < keys.length), onclick: () => this.stepVisitedDay(dir) }, icon(ic, 20));
+    const tabs = h('div', { class: 'area-tabs', role: 'tablist', 'aria-label': 'Days' },
+      h('button', { type: 'button', class: `area-tab${day == null ? ' on' : ''}`, role: 'tab', 'aria-selected': String(day == null), onclick: () => this.selectVisitedDay(null) }, 'All', h('small', null, all.length)),
+      days.map((d) => h('button', { type: 'button', class: `area-tab${d === day ? ' on' : ''}`, role: 'tab', 'aria-selected': String(d === day), onclick: () => this.selectVisitedDay(d) },
+        short(d), h('small', null, all.filter((x) => (x.date || '') === d).length))));
+    const stats = [`${list.length} ${list.length === 1 ? 'place' : 'places'}`, photos && `${photos} ${photos === 1 ? 'photo' : 'photos'}`, day == null && `${days.length} ${days.length === 1 ? 'day' : 'days'}`].filter(Boolean).join(' · ');
+    let body;
+    if (day == null) {
+      const groups = [];
+      for (const x of sorted) { const g = groups.at(-1); if (g && g.date === (x.date || '')) g.items.push(x); else groups.push({ date: x.date || '', items: [x] }); }
+      body = groups.map((g) => h('div', { class: 'visited-day' },
+        h('button', { type: 'button', class: 'visited-date link-like', onclick: () => this.selectVisitedDay(g.date) }, label(g.date)),
+        h('div', { class: 'vlist' }, g.items.map((it) => this.visitedCard(it)))));
+    } else body = h('div', { class: 'vlist' }, list.map((it) => this.visitedCard(it)));
+    const page = h('div', { class: `visited area-page${this.slideDir > 0 ? ' slide-next' : this.slideDir < 0 ? ' slide-prev' : ''}` },
+      h('div', { class: 'day-hd area-hd' },
+        h('div', { class: 'day-hd-top' }, h('h3', { class: 'day-hd-title' }, day == null ? 'All visits' : label(day)), days.length > 0 && arrow(-1, 'left', 'Previous'), days.length > 0 && arrow(1, 'right', 'Next')),
+        h('div', { class: 'day-hd-stats' }, h('span', null, stats), cost ? h('strong', null, fmtMoney(cost, this.cur)) : null)),
+      body, this.addVisitedBtn());
+    this.slideDir = 0;
+    return h('div', null, days.length > 1 && tabs, this.swipePages(page, (dir) => this.stepVisitedDay(dir)));
   }
 
   addVisitedBtn() {

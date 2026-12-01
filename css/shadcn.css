@@ -918,3 +918,8 @@ a.travel-dir:hover { color: var(--color-primary); text-decoration: underline; }
 .area-hd .day-hd-stats { align-items: center; flex-wrap: wrap; }
 .area-hd > .hint { margin: var(--space-2) 0 0; }
 .area-actions { margin-top: var(--space-3); }
+.visited-date.link-like { display: block; border: 0; background: none; padding: 0; font: inherit; text-align: left; cursor: pointer; }
+.visited-date.link-like:hover { color: var(--color-primary); }
+.visited.area-page .visited-day:first-of-type { margin-top: var(--space-2); }
+/* Pages you swipe between fill the screen, so a swipe below short content still counts */
+.area-page, .itinerary.one-day { min-height: calc(100dvh - 320px); }
