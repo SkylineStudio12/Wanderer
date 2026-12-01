@@ -799,3 +799,7 @@ html { background: var(--color-background); }
   :root[data-theme="dark"] :is(.rail, .mobile-toggle) { background: color-mix(in srgb, var(--color-card) 40%, transparent); border-color: rgb(255 255 255 / .14); }
 }
 @media (prefers-reduced-motion: reduce) { .rail::after, .mobile-toggle::after, .fab-add::after { display: none; } }
+/* Each item: its label plus the pill's radius on both sides, so the rounding starts where the label ends */
+@media (max-width: 900px) {
+  .rail-btn, .rail-btn.on { --h: 50px; height: var(--h); min-width: 0; padding: 0 calc(var(--h) / 2); border-radius: calc(var(--h) / 2); }
+}
