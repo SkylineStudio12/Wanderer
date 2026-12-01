@@ -956,3 +956,38 @@ a.travel-dir:hover { color: var(--color-primary); text-decoration: underline; }
 .day-title-input:focus::placeholder { color: var(--color-subtle); }
 .day-more { flex: none; }
 @media (max-width: 640px) { .day-title-input { font-size: 24px; } }
+
+/* =====================================================================================
+   Itinerary, one continuous timeline (all sizes): numbered stops on a line, stops without a card
+   box, each travel leg a shaded row (tap: transport and directions). Map beside the title.
+   ===================================================================================== */
+.day .items .prow.has-pin > .num, .day .items .prow.has-pin > .num:is(*) { display: grid; width: 30px; height: 30px; font-size: 14px; }
+.day .items .item::before, .day .items .item:is(*)::before { display: block; left: 14px; width: 2px; background: color-mix(in srgb, var(--c) 28%, var(--color-background)); }
+.day .items .item:only-child::before, .day .items .item.is-note::before { display: none; }
+.vtile-num, .vtile-num:is(*) { display: none; }
+.day .items .prow { gap: 12px; padding: 4px 0; }
+.day .items .prow > .vcard { border: 0; background: none; padding: 8px 0; margin: 0; grid-template-columns: 56px minmax(0, 1fr) auto auto; }
+.day .items .prow > .vcard:hover { background: none; }
+.day .items .prow > .vcard .vtile { width: 56px; height: 56px; border-radius: 16px; }
+button.travel, .items button.travel:is(*) {
+  position: relative; display: flex; align-items: center; gap: 12px; width: calc(100% - 42px); margin: 2px 0 2px 42px; padding: 10px 16px;
+  border: 0; border-radius: var(--radius-pill); background: var(--color-muted); color: var(--color-muted-foreground);
+  font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+}
+button.travel:hover { background: color-mix(in srgb, var(--color-foreground) 8%, var(--color-muted)); }
+button.travel::before, .items button.travel:is(*)::before {
+  content: ""; display: block; position: absolute; left: -32px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; border: 0;
+  background: color-mix(in srgb, var(--c) 45%, var(--color-background));
+}
+.travel .travel-sel { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: var(--color-foreground); }
+.day-map { flex: none; height: 38px; border-color: var(--color-primary); color: var(--color-primary); }
+.day-map .ic { color: var(--color-primary); }
+.leg-route { margin: 0 0 var(--space-4); }
+.leg-tiles { width: 100%; }
+@media (max-width: 900px) {
+  .on-itinerary .mobile-toggle { display: none; }
+  .topbar .history .hist-btn { display: none; }
+  .day .items .prow > .vcard .vtile { width: 52px; height: 52px; }
+}
+.travel .travel-sel .ic, .travel .travel-sel .ic:is(*) { position: static; margin-left: 2px; }
+.travel .travel-text { display: flex; align-items: center; flex-wrap: wrap; column-gap: 4px; }

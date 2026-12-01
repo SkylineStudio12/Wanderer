@@ -1039,6 +1039,7 @@ export class TripView {
     }, icon('menu', 22), h('span', { class: 'rail-label' }, 'More'));
     this.rail.replaceChildren(...btns, more);
     this.layout?.classList.toggle('no-add', !this.fabAction());
+    this.layout?.classList.toggle('on-itinerary', this.tab === 'itinerary');
     this.fitRail();
     requestAnimationFrame(() => this.fitRail()); // once the bar is laid out
     document.fonts?.ready.then(() => this.fitRail()); // labels change width once Figtree loads
@@ -2067,6 +2068,7 @@ export class TripView {
             oninput: (e) => this.store.mutate((t) => { const x = t.days.find((y) => y.date === day.date); if (x) x.subtitle = e.target.value; }, { soft: true, coalesce: `${day.date}:subtitle` }),
             onkeydown: (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); },
           }),
+          h('button', { type: 'button', class: 'btn small day-map', title: 'Show this day on the map', onclick: () => { this.setMapFocus(day.date); if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); else this.map.shown?.(); } }, icon('map', 16), 'Map'),
           h('button', { type: 'button', class: 'icon-btn day-more', title: 'Day options', 'aria-label': 'Day options', onclick: () => this.daySheet(day.date) }, icon('more', 20)),
           arrow(-1, 'left', 'Previous day'), arrow(1, 'right', 'Next day')),
         (places.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, places.length > 0 && stats, places.length > 0 && cost ? ' · ' : '', cost ? fmtMoney(cost, this.cur) : ''))),
@@ -2087,7 +2089,7 @@ export class TripView {
     el.replaceChildren(orb('solving', 20, { label: 'Working out the travel times…' }));
     const rs = await Promise.all(segs);
     const dur = rs.reduce((s, r) => s + r.duration, 0), dist = rs.reduce((s, r) => s + r.distance, 0);
-    el.textContent = `${pts.length} places · ${fmtDuration(dur)} travel · ${fmtDistance(dist)}`;
+    el.textContent = `${pts.length} places · ${fmtDuration(dur)} · ${fmtDistance(dist)}`;
   }
 
   optimizeDay(date) {
@@ -2247,17 +2249,30 @@ export class TripView {
     const c = cachedTravel(a, b, mode);
     if (c) show(c);
     else { info.replaceChildren(orb('connecting', 20, { label: 'Working out the travel time…' })); travel(a, b, mode).then(show); }
-    // How you get here: a tile sheet with the travel modes (the current one filled).
-    const choose = () => pickTile({ title: 'How do you get there?', value: mode,
-      options: Object.entries(MODES).map(([k, m]) => ({ key: k, label: m.label, icon: m.icon })),
-      onPick: (k) => this.edit(b.id, { travelMode: k }, 'mode', false) });
-    // Mode first (its chevron opens the picker), then duration and distance; Directions on the right.
-    return h('div', { class: 'travel' },
+    // A shaded row on the timeline: mode ⌄ · time · distance. A tap opens the leg: change the
+    // transport or get directions.
+    return h('button', { type: 'button', class: 'travel', 'aria-label': `${MODES[mode].label} from ${a.name || 'the previous stop'} to ${b.name || 'this stop'}`, onclick: () => this.legSheet(a, b, mode) },
       h('span', { class: 'travel-ic' }, icon(MODES[mode].icon, 18)),
       h('span', { class: 'travel-text' },
-        h('button', { type: 'button', class: 'travel-sel', 'aria-label': `Travel mode: ${MODES[mode].label}. Change`, onclick: choose }, MODES[mode].label, icon('down', 14)),
+        h('span', { class: 'travel-sel' }, MODES[mode].label, icon('down', 14)),
         h('span', { class: 'travel-dot', 'aria-hidden': 'true' }, ' · '), info));
   }
+
+  // One leg of the day: the transport as tiles (the current one filled) and Directions.
+  legSheet(a, b, mode) {
+    let dlg = null;
+    const close = () => dlg?.querySelector('.dialog-x')?.click();
+    const grid = h('div', { class: 'tile-grid' }, Object.entries(MODES).map(([k, m]) => h('button', {
+      type: 'button', class: `tile-opt${k === mode ? ' on' : ''}`, onclick: () => { close(); this.edit(b.id, { travelMode: k }, 'mode', false); },
+    }, h('span', { class: 'tile-ic' }, icon(m.icon, 26)), h('span', { class: 'tile-label' }, m.label))));
+    const body = h('div', { class: 'vsheet' },
+      h('p', { class: 'vsheet-sub leg-route' }, h('strong', null, a.name || 'Previous stop'), ' → ', h('strong', null, b.name || 'This stop')),
+      h('div', { class: 'leg-tiles' }, grid),
+      h('a', { class: 'btn primary vsheet-cta', href: directionsUrl(a, b, mode), target: '_blank', rel: 'noopener' }, icon('directions', 18), 'Directions'));
+    dlg = openDialog({ title: 'Getting there', body, actions: [] });
+    dlg.classList.add('vsheet-dialog');
+  }
+
 
   // Expanded place card: what the card face doesn't show, as a list, and an Edit button (modal).
   placeDetails(it, key) {
@@ -2854,7 +2869,13 @@ ${JSON.stringify(rows, null, 1)}`;
 
   tripMenu(anchor) {
     // On phones the four `tile` actions show as tiles at the top of the sheet.
+    const phone = this.layout.offsetWidth < 900;
+    const st = this.store;
     openMenu(anchor, [
+      ...(phone ? [
+        { label: 'Undo', icon: 'undo', disabled: !(st.canUndo?.() ?? st.past?.length), onClick: () => st.undo() },
+        { label: 'Redo', icon: 'redo', disabled: !(st.canRedo?.() ?? st.future?.length), onClick: () => st.redo() },
+        null] : []),
       { label: 'Trip dates', short: 'Dates', icon: 'calendar', emoji: '🗓️', tile: true, onClick: () => this.editDates() },
       { label: this.trip.notes ? 'Edit the trip note' : 'Add a note', short: 'Note', icon: 'note', emoji: '📝', tile: true, onClick: () => this.editNotes() },
       { label: 'Reload from GitHub', short: 'Reload', icon: 'refresh', emoji: '🔄', tile: true, onClick: () => this.ctrl.reloadRemote() },
