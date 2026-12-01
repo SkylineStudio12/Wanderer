@@ -294,16 +294,19 @@ async function showHome() {
 
   grid.replaceChildren(...(list.length ? list.map((t) => {
     const status = t.endDate && t.endDate < today ? 'Finished' : t.startDate && t.startDate <= today ? 'In progress' : 'Upcoming';
+    const days = t.startDate && t.endDate ? Math.round((Date.parse(t.endDate) - Date.parse(t.startDate)) / 864e5) + 1 : 0;
+    // Photo first: the cover is the card; status and length sit on it, title and dates below.
     return h('a', { class: 'trip-card', href: `#/trip/${t.id}` },
       h('div', { class: 'trip-card-art', style: { '--h': String([...t.id].reduce((s, c) => s + c.charCodeAt(0), 0) % 360) } },
-        t.cover ? h('img', { src: t.cover, alt: '', loading: 'lazy', onerror: (e) => e.target.replaceWith(icon('map', 28)) }) : icon('map', 28)),
-      h('div', { class: 'trip-card-body' },
-        h('div', { class: 'trip-card-title' }, t.title),
-        h('div', { class: 'trip-card-meta' }, t.startDate ? `${fmtDayMonthYear(t.startDate)} – ${fmtDayMonthYear(t.endDate)}` : 'No dates'),
-        h('div', { class: 'tags' },
+        t.cover ? h('img', { src: t.cover, alt: '', loading: 'lazy', onerror: (e) => e.target.replaceWith(icon('map', 28)) }) : icon('map', 28),
+        h('div', { class: 'tags trip-card-tags' },
           h('span', { class: 'tag' }, status),
           t.localOnly && h('span', { class: 'tag warn' }, 'Local only'),
-          dirtyIds.has(t.id) && !t.localOnly && h('span', { class: 'tag warn' }, 'Unsaved'))));
+          dirtyIds.has(t.id) && !t.localOnly && h('span', { class: 'tag warn' }, 'Unsaved')),
+        days > 0 && h('span', { class: 'trip-card-pill' }, `${days} days`)),
+      h('div', { class: 'trip-card-body' },
+        h('div', { class: 'overline' }, t.startDate ? `${fmtDayMonthYear(t.startDate)} – ${fmtDayMonthYear(t.endDate)}` : 'No dates'),
+        h('div', { class: 'trip-card-title' }, t.title)));
   }) : [h('div', { class: 'empty-state' }, h('p', null, 'No trips yet.'), h('button', { class: 'btn primary', onclick: newTripDialog }, 'Create your first trip'))]));
 }
 

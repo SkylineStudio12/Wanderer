@@ -1058,7 +1058,7 @@ export class TripView {
   // Each section lives in its own tab, so the tab is its title; only the actions remain.
   section(id, title, body, { actions = null } = {}) {
     return h('section', { class: 'sec', id, 'aria-label': title },
-      actions && h('div', { class: 'sec-head' }, actions),
+      h('div', { class: 'sec-head' }, h('h2', null, title), actions),
       body);
   }
 
@@ -1992,7 +1992,7 @@ export class TripView {
     h('div', { class: 'card-body' },
       h('div', { class: 'card-head', onclick: toggle }, titleEl,
         meta.length > 0 && h('div', { class: 'card-meta' }, meta.join(' · '))),
-      it.photos?.length > 0 && h('div', { class: 'photo-strip' }, it.photos.slice(0, 8).map((src, i) => h('button', { type: 'button', class: 'photo-thumb', title: 'View photos', onclick: (e) => { e.stopPropagation(); this.viewPhotos(it, i); } },
+      it.photos?.length > 0 && h('div', { class: `photo-strip${key === 'visited' ? ' hero' : ''}` }, it.photos.slice(0, 8).map((src, i) => h('button', { type: 'button', class: 'photo-thumb', title: 'View photos', onclick: (e) => { e.stopPropagation(); this.viewPhotos(it, i); } },
         h('img', { src: imgSrc(src), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }), i === 7 && it.photos.length > 8 && h('span', { class: 'photo-more' }, `+${it.photos.length - 8}`)))),
       isOpen && this.placeDetails(it, key)),
     h('div', { class: 'card-side' }, chevBtn(isOpen, toggle))));
