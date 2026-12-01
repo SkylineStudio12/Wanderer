@@ -34,14 +34,14 @@
   --color-secondary: #f0f4f8;
   --color-secondary-foreground: #243b53;
   --color-muted: #f0f4f8;
-  --color-muted-foreground: #627d98;                /* blue-grey */
+  --color-muted-foreground: #52708f;                /* blue-grey, 5.2:1 on white */
   --color-accent: #f0f4f8;                          /* shadcn "accent" = hover surface */
   --color-accent-foreground: #102a43;
-  --color-destructive: #d64545;
+  --color-destructive: #cc3b3b;
   --color-border: #e1e7ef;
   --color-input: #d9e2ec;
   --color-ring: #2f66f2;
-  --color-subtle: #9fb3c8;
+  --color-subtle: #7b93ab;
   --color-strong-muted: #d9e2ec;
   --shadow-xs: none;                                /* resting surfaces: hairline only */
   --shadow-float: 0 8px 28px rgb(16 42 67 / .14), 0 2px 6px rgb(16 42 67 / .06);
@@ -593,3 +593,24 @@ html { background: var(--color-background); }
 @media (max-width: 900px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rail { background: color-mix(in srgb, var(--color-card) 80%, transparent); } }
 @media (max-width: 900px) { :root[data-theme="dark"] .rail { background: color-mix(in srgb, var(--color-card) 80%, transparent); } }
 @media (hover: none) { .rail-btn:hover:not(.on) { background: none; color: var(--color-muted-foreground); } }
+
+/* =====================================================================================
+   Step 9: final pass (contrast and touch targets)
+   ===================================================================================== */
+/* Filled blue surfaces with white text: in dark mode the lighter link blue is too pale behind
+   white (3.8:1), so filled things keep the deeper brand blue (4.9:1). */
+:root { --color-primary-fill: var(--color-primary); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --color-primary-fill: #2f66f2; } }
+:root[data-theme="dark"] { --color-primary-fill: #2f66f2; }
+.btn.primary, .btn.primary:hover, .fab-add, .new-trip-btn, .tile-opt.on { background: var(--color-primary-fill); border-color: var(--color-primary-fill); }
+.btn.primary:hover { background: color-mix(in srgb, var(--color-primary-fill) 90%, #000); }
+
+/* Phones: small text buttons keep their look but get a 44px tall touch area */
+@media (max-width: 900px) {
+  .hist-btn, .res-chev, button.travel-sel, .travel a, .link-btn, .chip, .more-btn { position: relative; }
+  .hist-btn::after, .res-chev::after, button.travel-sel::after, .travel a::after, .link-btn::after, .chip::after, .more-btn::after {
+    content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%);
+  }
+}
+/* Phones: a tab title gets its own line; its actions (Compare stays: Import, ⋯) go below it */
+@media (max-width: 640px) { .sec-head { flex-wrap: wrap; row-gap: var(--space-3); } .sec-head h2 { flex: 1 0 100%; } }
