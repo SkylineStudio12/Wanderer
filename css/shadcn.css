@@ -680,3 +680,19 @@ html { background: var(--color-background); }
 .items .travel::before { left: 15px; }
 .item.chosen .vcard, .item.ghost .vcard { border-color: var(--color-primary); }
 .item.ghost { opacity: .5; }
+
+/* Bookings: the same compact cards; aircraft and train pictures sit whole on a tint */
+.res-list { gap: var(--space-3); }
+.vtile.photo.contain { background: color-mix(in srgb, var(--k) 12%, var(--color-background)); }
+.vtile.photo.contain img { object-fit: contain; padding: 4px; }
+.rsheet-hero { width: 100%; aspect-ratio: 16 / 10; border-radius: var(--radius-card); overflow: hidden; margin-bottom: var(--space-4); background: var(--color-muted); }
+.rsheet-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rsheet-hero.contain { aspect-ratio: 2 / 1; background: color-mix(in srgb, var(--k) 10%, var(--color-background)); }
+.rsheet-hero.contain img { object-fit: contain; padding: 8% 10%; }
+.rsheet-flight { width: 100%; text-align: left; margin-top: var(--space-5); }
+.rsheet-flight .res-details { margin: 0; padding: 0; border: 0; }
+.vsheet-row .rd-copy { vertical-align: middle; margin-left: 4px; }
+.res-list .res, .res-list .res:hover { background: none; padding: 0; border: 0; box-shadow: none; margin: 0; }
+.vcard-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.vcard-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rsheet-hero.contain:has(img[src*="vehicles"]) { background: #fff; aspect-ratio: 4 / 3; }
