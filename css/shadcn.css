@@ -948,3 +948,11 @@ a.travel-dir:hover { color: var(--color-primary); text-decoration: underline; }
   .day-step { display: none; }
 }
 .day-hd-stats > span { color: var(--color-muted-foreground); }
+/* The day's title, typed in place: looks like the heading until you tap it */
+.day-title-input { flex: 1; min-width: 0; width: 100%; border: 0; border-radius: 10px; background: none; padding: 2px 6px; margin-left: -6px; outline: none; cursor: text; }
+.day-title-input::placeholder { color: var(--color-foreground); opacity: 1; }
+.day-title-input:hover { background: var(--color-accent); }
+.day-title-input:focus { background: var(--color-accent); box-shadow: 0 0 0 2px var(--color-ring); }
+.day-title-input:focus::placeholder { color: var(--color-subtle); }
+.day-more { flex: none; }
+@media (max-width: 640px) { .day-title-input { font-size: 24px; } }

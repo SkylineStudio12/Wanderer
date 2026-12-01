@@ -264,6 +264,9 @@ const KIND_TINT = {
 const BUDGET_EMOJI = { food: '🍜', transport: '🚆', lodging: '🏨', activities: '🎟️', shopping: '🛍️', other: '📦' };
 const BUDGET_TINT = { food: '#ef8a2b', transport: '#3d6fe0', lodging: '#7d5fc4', activities: '#e04848', shopping: '#1f9d84', other: '#627d98' };
 
+// "Tue, 1 Dec"
+const shortDate = (d) => { const x = parseDate(d); return `${WEEKDAY.format(x)}, ${x.getUTCDate()} ${MONTH.format(x)}`; };
+
 const listName = (to) => (to === 'places' ? '“To visit”' : to === 'visited' ? '“Visited”' : fmtLong(to));
 
 const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -2057,9 +2060,15 @@ export class TripView {
     return h('section', { class: 'day', id, style: `--c:${color}` },
       h('div', { class: 'day-hd' },
         h('div', { class: 'day-hd-top' },
-          h('button', { type: 'button', class: 'day-hd-title', onclick: () => this.daySheet(day.date), title: 'Day details' }, fmtLong(day.date)),
+          // The day's own title (its "subtitle" field), typed in place; empty shows the short date.
+          h('input', {
+            class: 'day-hd-title day-title-input', value: day.subtitle || '', placeholder: shortDate(day.date), 'aria-label': `Title of ${fmtLong(day.date)}`,
+            enterkeyhint: 'done', maxlength: 80,
+            oninput: (e) => this.store.mutate((t) => { const x = t.days.find((y) => y.date === day.date); if (x) x.subtitle = e.target.value; }, { soft: true, coalesce: `${day.date}:subtitle` }),
+            onkeydown: (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); },
+          }),
+          h('button', { type: 'button', class: 'icon-btn day-more', title: 'Day options', 'aria-label': 'Day options', onclick: () => this.daySheet(day.date) }, icon('more', 20)),
           arrow(-1, 'left', 'Previous day'), arrow(1, 'right', 'Next day')),
-        day.subtitle && h('div', { class: 'day-hd-sub', onclick: () => this.daySheet(day.date) }, day.subtitle),
         (places.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, places.length > 0 && stats, places.length > 0 && cost ? ' · ' : '', cost ? fmtMoney(cost, this.cur) : ''))),
       empty
         ? h('div', { class: 'day-empty' },
