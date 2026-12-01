@@ -3257,7 +3257,8 @@
           "checkIn": "2026-11-28",
           "checkOut": "2026-12-05",
           "platform": "Booking.com",
-          "kind": "hotel"
+          "kind": "hotel",
+          "visited": true
         },
         {
           "id": "p_daen_niyom",
@@ -3268,7 +3269,8 @@
           "address": "San Sai, San Sai",
           "notes": "Family-run Isaan restaurant; approximate position (San Sai)",
           "category": "food",
-          "kind": "restaurant"
+          "kind": "restaurant",
+          "visited": true
         }
       ]
     },
@@ -3277,16 +3279,15 @@
       "subtitle": "Mae Kampong by scooter",
       "items": [
         {
-          "id": "p_central_festival_chiang_mai",
+          "id": "i_4v4zyz0",
           "type": "place",
-          "name": "Central Festival Chiang Mai",
-          "lat": 18.8074,
-          "lng": 99.01822,
-          "address": "Chiang Mai, Thailand",
-          "notes": "AIS SIM card and LAN cable",
-          "category": "shopping",
-          "kind": "mall",
-          "time": "18:04"
+          "name": "BudgetCatcher Rent A Car & Motorbike Rental Head Office Prim Park Chiang Mai",
+          "kind": "other",
+          "time": "12:03",
+          "cost": 2100,
+          "address": "Thippanet, Tambon Hai Ya, Mueang Chiang Mai District, Chiang Mai 50000",
+          "lat": 18.77151,
+          "lng": 98.99004
         },
         {
           "id": "p_mae_kampong",
@@ -3313,15 +3314,16 @@
           "travelMode": "motorbike"
         },
         {
-          "id": "i_4v4zyz0",
+          "id": "p_central_festival_chiang_mai",
           "type": "place",
-          "name": "BudgetCatcher Rent A Car & Motorbike Rental Head Office Prim Park Chiang Mai",
-          "kind": "other",
-          "time": "12:03",
-          "cost": 2100,
-          "address": "Thippanet, Tambon Hai Ya, Mueang Chiang Mai District, Chiang Mai 50000",
-          "lat": 18.77151,
-          "lng": 98.99004
+          "name": "Central Festival Chiang Mai",
+          "lat": 18.8074,
+          "lng": 99.01822,
+          "address": "Chiang Mai, Thailand",
+          "notes": "AIS SIM card and LAN cable",
+          "category": "shopping",
+          "kind": "mall",
+          "time": "18:04"
         }
       ]
     },
