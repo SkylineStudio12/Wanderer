@@ -5,6 +5,7 @@ import {
 } from './utils.js';
 import { DAY_COLORS, IDEA_COLOR, VISITED_COLOR, CATEGORIES, KINDS, ACCESS, kindOf, guessKind, RES_TYPES, VEHICLE_TYPES, vehicleOf, rentalDays, importedType, findItem, listById, normalizeTrip } from './store.js';
 import { TripMap } from './map.js';
+import { orb } from './orb.js';
 import { findAreas, rangeOf, areaRadius, RANGE_CHOICES, rideTime } from './areas.js';
 import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gmaps.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
@@ -402,7 +403,7 @@ export class TripView {
   updateStatus(s) {
     const st = STATUS[s] || STATUS.saved;
     this.statusEl.className = `status ${st.cls}`;
-    this.statusEl.textContent = st.label;
+    this.statusEl.replaceChildren(...(s === 'saving' ? [orb('working', 20, { label: 'Saving…' })] : []), st.label);
     this.saveBtn.hidden = !(s === 'dirty' || s === 'error' || s === 'local');
     if (s === 'conflict') {
       this.banner.hidden = false;
@@ -2071,7 +2072,7 @@ export class TripView {
     const pts = day.items.filter(hasLL);
     const segs = [];
     for (let i = 1; i < pts.length; i++) segs.push(travel(pts[i - 1], pts[i], pts[i].travelMode || defaultMode(pts[i - 1], pts[i])));
-    el.textContent = '…';
+    el.replaceChildren(orb('solving', 20, { label: 'Working out the travel times…' }));
     const rs = await Promise.all(segs);
     const dur = rs.reduce((s, r) => s + r.duration, 0), dist = rs.reduce((s, r) => s + r.distance, 0);
     el.textContent = `${pts.length} places · ${fmtDuration(dur)} travel · ${fmtDistance(dist)}`;
@@ -2105,7 +2106,7 @@ export class TripView {
     } }, icon('more', 20));
     const subtitle = h('input', { value: day.subtitle || '', placeholder: 'e.g. Arrival in Bangkok, Ari',
       oninput: (e) => this.store.mutate((t) => { const x = t.days.find((y) => y.date === date); if (x) x.subtitle = e.target.value; }, { soft: true, coalesce: `${date}:subtitle` }) });
-    const stats = h('span', null, pts.length > 1 ? '…' : `${places.length} ${places.length === 1 ? 'place' : 'places'}`);
+    const stats = h('span', null, pts.length > 1 ? '' : `${places.length} ${places.length === 1 ? 'place' : 'places'}`);
     if (pts.length > 1) this.fillDayStats(day, stats);
     const action = (ic, label, fn, disabled) => h('button', { type: 'button', class: 'tile-opt day-act', disabled: !!disabled, onclick: () => { close(); fn(); } }, h('span', { class: 'tile-ic' }, icon(ic, 24)), h('span', { class: 'tile-label' }, label));
     const body = h('div', { class: 'vsheet' },
@@ -2167,7 +2168,7 @@ export class TripView {
   // Move a place's pin to the address typed for it.
   async placeFromAddress(id, address) {
     if (!address?.trim()) return;
-    toast('Looking up the address…', 8000);
+    toast(h('span', { class: 'toast-orb' }, orb('searching', 20), 'Looking up the address…'), 8000);
     const r = await locateAddress(address, this.map.boundsBox());
     if (!r) { toast('Address not found on the map. Try a simpler form (area, city) or paste coordinates in the search.', 6000); return; }
     this.store.mutate((t) => { const f = findItem(t, id); if (f) { f.item.lat = +r.lat.toFixed(5); f.item.lng = +r.lng.toFixed(5); } });
@@ -2233,7 +2234,7 @@ export class TripView {
     const show = (r) => { info.textContent = `${r.estimated ? '~' : ''}${fmtDuration(r.duration)} · ${fmtDistance(r.distance)}`; };
     const c = cachedTravel(a, b, mode);
     if (c) show(c);
-    else { info.textContent = '…'; travel(a, b, mode).then(show); }
+    else { info.replaceChildren(orb('connecting', 20, { label: 'Working out the travel time…' })); travel(a, b, mode).then(show); }
     // How you get here: a tile sheet with the travel modes (the current one filled).
     const choose = () => pickTile({ title: 'How do you get there?', value: mode,
       options: Object.entries(MODES).map(([k, m]) => ({ key: k, label: m.label, icon: m.icon })),

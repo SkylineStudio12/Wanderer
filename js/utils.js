@@ -163,7 +163,7 @@ let toastTimer;
 export function toast(msg, ms = 2800, action = null) {
   let el = document.getElementById('toast');
   if (!el) { el = h('div', { id: 'toast', role: 'status' }); document.body.append(el); }
-  el.textContent = msg;
+  el.replaceChildren(msg); // text or a node (e.g. with a loading orb)
   if (action) {
     el.append(h('button', { class: 'toast-action', type: 'button', onclick: () => { el.classList.remove('show'); action.onClick(); } }, action.label));
   }

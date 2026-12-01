@@ -923,3 +923,10 @@ a.travel-dir:hover { color: var(--color-primary); text-decoration: underline; }
 .visited.area-page .visited-day:first-of-type { margin-top: var(--space-2); }
 /* Pages you swipe between fill the screen, so a swipe below short content still counts */
 .area-page, .itinerary.one-day { min-height: calc(100dvh - 320px); }
+
+/* Loading orbs (js/orb.js, thinking-orbs) */
+.orb { display: inline-block; vertical-align: middle; flex: none; }
+.orb-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); padding: var(--space-10) var(--space-4); min-height: 40vh; color: var(--color-muted-foreground); }
+.orb-loading p { margin: 0; font-size: 15px; }
+.toast-orb, .status { display: inline-flex; align-items: center; gap: 8px; }
+.travel-info .orb, .day-stats-text .orb { margin: -4px 0; }

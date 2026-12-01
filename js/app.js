@@ -4,6 +4,7 @@ import { aircraftUrl } from './flights.js';
 import * as sync from './sync.js';
 import { TripView, isBookingType } from './tripView.js';
 import { openDialog } from './ui.js';
+import { orbLoading } from './orb.js';
 import { parsePayload, parseBookingsPayload, parsePlacesPayload } from './compare.js';
 
 const app = document.getElementById('app');
@@ -159,7 +160,7 @@ async function openTrip(id) {
   ctrl.id = id;
   ctrl.indexKey = null;
   ctrl.view = null;
-  app.replaceChildren(h('div', { class: 'loading' }, 'Loading…'));
+  app.replaceChildren(orbLoading('Opening the trip…', 'working'));
   let remote = null, err = null;
   try { remote = await sync.read(tripPath(id)); } catch (e) { err = e; }
   if (ctrl.id !== id) return;
@@ -271,7 +272,7 @@ async function showHome() {
   ctrl.id = null;
   ctrl.view = null;
   document.title = 'Wanderer · Trips';
-  const grid = h('div', { class: 'trip-grid' }, h('div', { class: 'loading' }, 'Loading…'));
+  const grid = h('div', { class: 'trip-grid' }, orbLoading('Loading your trips…', 'breathing'));
   const rails = h('div', { class: 'home-rails' });
   app.replaceChildren(h('div', { class: 'home' },
     h('header', { class: 'home-top' },
