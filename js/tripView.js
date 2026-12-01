@@ -260,6 +260,9 @@ const KIND_TINT = {
   market: '#1f9d84', mall: '#4f74c4', village: '#6f9a2a', spa: '#9a6ad0', activity: '#e04848', hotel: '#3d6fe0', airport: '#3d6fe0', transport: '#3d6fe0',
 };
 
+const BUDGET_EMOJI = { food: '🍜', transport: '🚆', lodging: '🏨', activities: '🎟️', shopping: '🛍️', other: '📦' };
+const BUDGET_TINT = { food: '#ef8a2b', transport: '#3d6fe0', lodging: '#7d5fc4', activities: '#e04848', shopping: '#1f9d84', other: '#627d98' };
+
 const listName = (to) => (to === 'places' ? '“To visit”' : to === 'visited' ? '“Visited”' : fmtLong(to));
 
 const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -2508,54 +2511,101 @@ ${JSON.stringify(rows, null, 1)}`;
   }
 
   // ---------------- Budget ----------------
+  // Every cost of the trip as one entry: bookings and places (itinerary, To visit, Visited).
+  budgetEntries() {
+    const t = this.trip;
+    const out = [];
+    for (const r of t.reservations) {
+      if (!r.cost) continue;
+      const T = RES_TYPES[r.type] || RES_TYPES.other;
+      const info = this.resInfo(r);
+      out.push({ kind: 'res', id: r.id, cat: T.cat, name: info.title, emoji: T.emoji, cost: r.cost, cur: r.currency || t.currency, date: (r.start || '').slice(0, 10) });
+    }
+    const place = (it, date) => { if (it.type !== 'note' && it.cost) out.push({ kind: 'place', id: it.id, cat: CATEGORIES[it.category] ? it.category : 'activities', name: it.name || 'Place', emoji: KINDS[kindOf(it)].emoji, cost: it.cost, cur: t.currency, date }); };
+    t.days.forEach((d) => d.items.forEach((it) => place(it, d.date)));
+    t.places.forEach((it) => place(it, ''));
+    (t.visited || []).forEach((it) => place(it, it.date || ''));
+    return out;
+  }
+
+  // Budget: a summary card (total, limit and progress), then the categories, other currencies and
+  // the days as compact cards; each opens a sheet with what makes it up, and an entry opens its own sheet.
   renderBudget() {
     const t = this.trip;
-    const byCat = Object.fromEntries(Object.keys(CATEGORIES).map((k) => [k, 0]));
-    const add = (cat, v) => { if (v) byCat[cat in byCat ? cat : 'other'] += v; };
-    // Costs in another currency are not converted: they are listed separately.
-    const foreign = t.reservations.filter((r) => r.cost && r.currency && r.currency !== t.currency);
-    t.reservations.filter((r) => !foreign.includes(r)).forEach((r) => add((RES_TYPES[r.type] || RES_TYPES.other).cat, r.cost));
-    const foreignTotals = {};
-    foreign.forEach((r) => { foreignTotals[r.currency] = (foreignTotals[r.currency] || 0) + r.cost; });
-    const perDay = t.days.map((d) => ({ d, sum: d.items.reduce((s, it) => s + (it.cost || 0), 0) }));
-    t.days.forEach((d) => d.items.forEach((it) => add(it.category || 'activities', it.cost)));
-    t.places.forEach((it) => add(it.category || 'activities', it.cost));
-    const total = Object.values(byCat).reduce((a, b) => a + b, 0);
-    const max = Math.max(1, ...Object.values(byCat));
-    const curInput = h('input', {
-      class: 'cur-input', value: t.currency, maxlength: 3, 'aria-label': 'Currency',
-      onchange: (e) => {
-        const v = e.target.value.trim().toUpperCase();
-        try { new Intl.NumberFormat('en-GB', { style: 'currency', currency: v }); this.setTrip({ currency: v }, 'currency', false); }
-        catch { toast('Invalid currency code (e.g. EUR, USD, THB).'); e.target.value = t.currency; }
-      },
+    const all = this.budgetEntries();
+    const main = all.filter((e) => e.cur === t.currency);
+    const foreign = all.filter((e) => e.cur !== t.currency);
+    const total = main.reduce((a, e) => a + e.cost, 0);
+    const sum = (list) => list.reduce((a, e) => a + e.cost, 0);
+    const money = (v, c = t.currency) => fmtMoney(v, c);
+    const cats = Object.keys(CATEGORIES).map((k) => ({ k, list: main.filter((e) => e.cat === k) })).filter((c) => c.list.length).sort((a, b) => sum(b.list) - sum(a.list));
+    const pct = t.budget ? Math.round((total / t.budget) * 100) : null;
+
+    const openEntry = (e) => (e.kind === 'res' ? this.resSheet(this.trip.reservations.find((r) => r.id === e.id)) : this.placeSheet(e.id, findItem(this.trip, e.id)?.visited ? 'visited' : findItem(this.trip, e.id)?.day?.date || 'places'));
+    const entriesSheet = (title, list, cur = t.currency) => {
+      let dlg = null;
+      const sorted = [...list].sort((a, b) => b.cost - a.cost);
+      const body = h('div', { class: 'vsheet' },
+        h('span', { class: 'vtile big', style: `--k:${BUDGET_TINT[list[0]?.cat] || '#3d6fe0'}`, 'aria-hidden': 'true' }, BUDGET_EMOJI[list[0]?.cat] || '💰'),
+        h('h2', { class: 'vsheet-title' }, title),
+        h('p', { class: 'vsheet-sub' }, `${money(sum(list), cur)} · ${list.length} ${list.length === 1 ? 'item' : 'items'}`),
+        h('div', { class: 'vsheet-rows budget-entries' }, sorted.map((e) => h('button', { type: 'button', class: 'bentry', onclick: () => { dlg?.querySelector('.dialog-x')?.click(); setTimeout(() => openEntry(e), 50); } },
+          h('span', { class: 'bentry-emoji', 'aria-hidden': 'true' }, e.emoji),
+          h('span', { class: 'bentry-main' }, h('span', { class: 'bentry-name' }, e.name), e.date && h('span', { class: 'bentry-sub' }, fmtDM(e.date))),
+          h('span', { class: 'bentry-cost' }, money(e.cost, e.cur)), h('span', { class: 'vcard-chev' }, icon('right', 16))))));
+      dlg = openDialog({ title: '', body, actions: [] });
+      dlg.classList.add('vsheet-dialog');
+    };
+    const card = ({ emoji, tint, title, sub, value, share, onOpen }) => h('button', { type: 'button', class: 'vcard', onclick: onOpen },
+      h('span', { class: 'vtile', style: `--k:${tint}`, 'aria-hidden': 'true' }, emoji),
+      h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, title), sub && h('span', { class: 'vcard-sub' }, sub),
+        share != null && h('span', { class: 'bshare' }, h('span', { style: { width: `${Math.max(2, share)}%`, background: tint } }))),
+      h('span', { class: 'vcard-cost' }, value),
+      h('span', { class: 'vcard-chev', 'aria-hidden': 'true' }, icon('right', 18)));
+
+    const summary = h('div', { class: 'budget-hero' },
+      h('div', { class: 'overline' }, t.budget ? 'Planned of your budget' : 'Planned spending'),
+      h('div', { class: 'budget-total' }, money(total)),
+      t.budget ? [h('div', { class: 'bar big' }, h('div', { class: `fill${total > t.budget ? ' over' : ''}`, style: { width: `${Math.min(100, pct)}%` } })),
+        h('div', { class: 'budget-hero-sub' }, `${pct}% of ${money(t.budget)} · ${total > t.budget ? `${money(total - t.budget)} over` : `${money(t.budget - total)} left`}`)]
+        : h('div', { class: 'budget-hero-sub' }, 'No limit set'),
+      foreign.length > 0 && h('div', { class: 'budget-hero-sub' }, `+ ${[...new Set(foreign.map((e) => e.cur))].map((c) => money(sum(foreign.filter((e) => e.cur === c)), c)).join(' + ')} in other currencies`),
+      h('button', { type: 'button', class: 'btn small budget-edit', onclick: () => this.budgetSettings() }, icon('edit', 14), 'Currency and limit'));
+
+    const days = t.days.map((d) => ({ d, list: main.filter((e) => e.date === d.date && e.kind === 'place') })).filter((x) => x.list.length);
+    const body = h('div', { class: 'budget-v2' }, summary,
+      !all.length && h('p', { class: 'hint' }, 'Add costs to places (in each place’s editor) or to bookings.'),
+      cats.length > 0 && h('div', { class: 'budget-group' }, h('h3', { class: 'visited-date' }, 'By category'),
+        h('div', { class: 'vlist' }, cats.map(({ k, list }) => card({ emoji: BUDGET_EMOJI[k], tint: BUDGET_TINT[k], title: CATEGORIES[k],
+          sub: `${list.length} ${list.length === 1 ? 'item' : 'items'} · ${total ? Math.round((sum(list) / total) * 100) : 0}%`, value: money(sum(list)), share: total ? (sum(list) / total) * 100 : 0,
+          onOpen: () => entriesSheet(CATEGORIES[k], list) })))),
+      foreign.length > 0 && h('div', { class: 'budget-group' }, h('h3', { class: 'visited-date' }, 'Other currencies'),
+        h('p', { class: 'hint' }, `Not converted to ${t.currency}.`),
+        h('div', { class: 'vlist' }, [...new Set(foreign.map((e) => e.cur))].map((c) => { const list = foreign.filter((e) => e.cur === c); return card({ emoji: '💱', tint: '#7d5fc4', title: c,
+          sub: list.map((e) => e.name).slice(0, 2).join(', ') + (list.length > 2 ? '…' : ''), value: money(sum(list), c), onOpen: () => entriesSheet(`In ${c}`, list, c) }); }))),
+      days.length > 0 && h('div', { class: 'budget-group' }, h('h3', { class: 'visited-date' }, 'By day'),
+        h('div', { class: 'vlist' }, days.map(({ d, list }) => card({ emoji: '📅', tint: '#3d6fe0', title: fmtLong(d.date), sub: [d.subtitle, `${list.length} ${list.length === 1 ? 'item' : 'items'}`].filter(Boolean).join(' · '),
+          value: money(sum(list)), onOpen: () => entriesSheet(fmtLong(d.date), list) })))));
+    return this.section('sec-budget', 'Budget', body);
+  }
+
+  // Currency and spending limit, in a sheet.
+  budgetSettings() {
+    const t = this.trip;
+    const cur = h('input', { value: t.currency, maxlength: 3, style: { textTransform: 'uppercase' } });
+    const limit = h('input', { type: 'number', min: 0, step: 'any', value: t.budget ?? '', placeholder: 'No limit' });
+    const err = h('p', { class: 'hint err-text' });
+    openDialog({
+      title: 'Budget',
+      body: h('div', { class: 'form' }, h('div', { class: 'row2 keep' }, h('label', { class: 'field' }, h('span', null, 'Currency'), cur), h('label', { class: 'field' }, h('span', null, `Limit (${t.currency})`), limit)),
+        h('small', { class: 'hint' }, 'Costs in other currencies are listed apart, not converted.'), err),
+      actions: [{ label: 'Cancel' }, { label: 'Save', primary: true, onClick: () => {
+        const c = cur.value.trim().toUpperCase();
+        if (!validCurrency(c)) { err.textContent = 'Invalid currency code (e.g. EUR, USD, THB).'; return false; }
+        this.setTrip({ currency: c, budget: limit.value === '' ? null : +limit.value }, 'budget', false);
+        return true;
+      } }],
     });
-    const limit = h('input', {
-      type: 'number', min: 0, step: 'any', class: 'budget-limit', value: t.budget ?? '', placeholder: 'No limit',
-      onchange: (e) => this.setTrip({ budget: e.target.value === '' ? null : +e.target.value }, 'budget', false),
-    });
-    return this.section('sec-budget', 'Budget', h('div', { class: 'budget' },
-      h('div', { class: 'budget-top' },
-        h('div', null, h('div', { class: 'budget-total' }, fmtMoney(total, t.currency)),
-          h('div', { class: 'hint' }, t.budget ? `of ${fmtMoney(t.budget, t.currency)} (${Math.round((total / t.budget) * 100)}%)` : 'planned spending')),
-        h('div', { class: 'budget-settings' },
-          h('label', { class: 'field' }, h('span', null, 'Currency'), curInput),
-          h('label', { class: 'field' }, h('span', null, 'Budget limit'), limit))),
-      t.budget ? h('div', { class: 'bar big' }, h('div', { class: `fill${total > t.budget ? ' over' : ''}`, style: { width: `${Math.min(100, (total / t.budget) * 100)}%` } })) : null,
-      h('div', { class: 'budget-cats' }, Object.entries(byCat).filter(([, v]) => v).map(([k, v]) => h('div', { class: 'cat-row' },
-        h('span', { class: 'cat-name' }, CATEGORIES[k]),
-        h('div', { class: 'bar' }, h('div', { class: 'fill', style: { width: `${(v / max) * 100}%` } })),
-        h('span', { class: 'cat-val' }, fmtMoney(v, t.currency))))),
-      total === 0 && !foreign.length ? h('p', { class: 'hint' }, 'Add costs to places (in each place’s editor) or to bookings.') : null,
-      foreign.length ? h('div', { class: 'budget-foreign' },
-        h('div', { class: 'budget-foreign-head' }, h('strong', null, 'In other currencies'),
-          h('span', { class: 'hint' }, `${Object.entries(foreignTotals).map(([c, v]) => fmtMoney(v, c)).join(' + ')}, not converted to ${t.currency}`)),
-        foreign.map((r) => h('div', { class: 'cat-row' },
-          h('span', { class: 'cat-name' }, (RES_TYPES[r.type] || RES_TYPES.other).label),
-          h('span', { class: 'foreign-title' }, r.flightNumber || r.title),
-          h('span', { class: 'cat-val' }, fmtMoney(r.cost, r.currency))))) : null,
-      perDay.some((x) => x.sum) ? h('details', { class: 'per-day' }, h('summary', null, 'By day'),
-        perDay.filter((x) => x.sum).map(({ d, sum }) => h('div', { class: 'cat-row' }, h('span', { class: 'cat-name' }, fmtShort(d.date)), h('span'), h('span', { class: 'cat-val' }, fmtMoney(sum, t.currency))))) : null));
   }
 
   // ---------------- Menus ----------------
