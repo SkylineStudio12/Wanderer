@@ -534,3 +534,19 @@ button.travel-sel .ic { position: static; }
 .home-rail.in-tab .rail-card-title { font-size: 16px; }
 .res-slot > .flash { animation: flash 1.4s ease; border-radius: var(--radius-card); }
 .dialog-head.sheet-head { touch-action: none; }
+
+/* =====================================================================================
+   Top bar under the iPhone status bar. Safari 26 draws a blurred gradient over whatever
+   scrolls under the status bar, unless a fixed header with a solid background sits at
+   the top: then it continues that header's colour up to the screen edge. So the top bars
+   are fixed, reach up under the status bar (viewport-fit=cover, safe-area padding) and are
+   opaque; the page below starts after them.
+   ===================================================================================== */
+:root { --top-inset: env(safe-area-inset-top, 0px); --top-h: calc(64px + var(--top-inset)); }
+html { background: var(--color-background); }
+.topbar, .home-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1100;
+  height: var(--top-h); padding-top: var(--top-inset); background: var(--color-background);
+}
+.trip-layout { padding-top: var(--top-h); }
+.home { padding-top: var(--top-h); }
