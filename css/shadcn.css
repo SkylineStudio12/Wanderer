@@ -302,3 +302,44 @@ button, input, select, textarea { font-family: var(--font-sans); }
 /* Only floating things get a shadow */
 .new-trip-btn, .fab-add, .mobile-toggle { box-shadow: var(--shadow-float); }
 @media (max-width: 900px) { .rail { box-shadow: var(--shadow-float); } }
+
+/* =====================================================================================
+   Step 2: boxed fields. The whole field is the box: icon on the left, a small label inside,
+   the value below it, larger. decorateFields() in js/ui.js adds .box / .has-ic / .field-ic.
+   ===================================================================================== */
+.field.box {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: 1px;
+  min-height: 60px; padding: 9px 14px 10px; cursor: text;
+  border: var(--border-w) solid var(--color-input); border-radius: var(--radius); background: var(--input-bg);
+  transition: border-color .15s, box-shadow .15s;
+}
+.field.box.has-ic { grid-template-columns: 22px minmax(0, 1fr); column-gap: 12px; padding-left: 14px; }
+.field.box > .field-ic { grid-row: 1 / span 8; align-self: center; display: grid; place-items: center; color: var(--color-muted-foreground); }
+.field.box > span:not(.field-ic) { font-size: 12.5px; font-weight: 500; line-height: 1.25; color: var(--color-muted-foreground); }
+.field.box.box.box > :is(input, select, textarea), .field.box.box.box .dt-pair input {
+  min-height: 24px; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  font-size: 16px; font-weight: 400; line-height: 1.4; color: var(--color-foreground); width: 100%;
+}
+.field.box.box.box > select { margin-left: -2px; cursor: pointer; }
+.field.box.box.box > textarea { min-height: 48px; resize: vertical; }
+.field.box > :is(small, .hint) { margin-top: 4px; font-size: 12px; }
+.field.box .dt-pair { gap: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 110px); }
+.field.box.box.box .dt-pair input + input { border-left: var(--border-w) solid var(--color-border); padding-left: 12px; margin-left: 12px; width: calc(100% - 12px); }
+.field.box:hover { border-color: var(--color-subtle); }
+.field.box:focus-within { border-color: var(--color-ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ring) 28%, transparent); }
+.field.box :focus-visible { box-shadow: none; outline: none; }
+.field.box :is(input, textarea)::placeholder { color: var(--color-subtle); }
+/* Boxes in a row: same height */
+.row2 > .field.box, .row3 > .field.box { align-self: stretch; }
+@media (max-width: 640px) { .field.box { min-height: 62px; } }
+.field.box > small:empty, .field.box > .hint:empty { display: none; }
+/* Our icon already says date/time: the browser's picker button covers the value instead (tap anywhere) */
+.field.box :is(input[type="date"], input[type="time"], input[type="datetime-local"]) { position: relative; }
+.field.box :is(input[type="date"], input[type="time"], input[type="datetime-local"])::-webkit-calendar-picker-indicator {
+  position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer;
+}
+/* Phones: three boxes in a row become a pair plus one full width (Date | Time, then Cost) */
+@media (max-width: 640px) {
+  .form .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .form .row3 > :nth-child(3):last-child { grid-column: 1 / -1; }
+}

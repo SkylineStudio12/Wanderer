@@ -97,6 +97,33 @@ export function openMenu(anchor, items, { grid = false } = {}) {
 
 // ---------- Dialog ----------
 // actions: [{label, primary, danger, onClick}] ; onClick returning false keeps it open.
+// Form fields as boxes (design step 2): the label sits inside the box, small, above the value,
+// with an icon on the left when the field's type or label says what it is. Runs on every dialog,
+// again whenever its content changes (forms that switch type re-render).
+const FIELD_ICONS = [
+  [/^(name|title|trip name|where are you going)/i, 'tag'],
+  [/address|location|^where|^city|^area/i, 'pin'],
+  [/^notes?$|description|what did you/i, 'note'],
+  [/cost|price|budget|deposit|total|currency/i, 'wallet'],
+  [/link|url|website/i, 'link'],
+  [/duration/i, 'clock'],
+  [/confirmation|booking code|^code/i, 'ticket'],
+  [/flight|airline|aircraft/i, 'plane'],
+  [/vehicle/i, 'car'],
+  [/^room/i, 'bed'],
+];
+export function decorateFields(root) {
+  for (const f of root.querySelectorAll('label.field:not(.box)')) {
+    const ctl = [...f.children].find((c) => (c.matches('input, select, textarea') && !['checkbox', 'radio', 'hidden', 'file'].includes(c.type)) || c.classList.contains('dt-pair'));
+    if (!ctl) continue;
+    f.classList.add('box');
+    const type = ctl.classList.contains('dt-pair') ? 'datetime-local' : ctl.type;
+    const label = f.querySelector(':scope > span')?.textContent.trim() || '';
+    const ic = { date: 'calendar', 'datetime-local': 'calendar', time: 'clock', url: 'link' }[type] || FIELD_ICONS.find(([re]) => re.test(label))?.[1];
+    if (ic) { f.classList.add('has-ic'); f.prepend(h('span', { class: 'field-ic', 'aria-hidden': 'true' }, icon(ic, 20))); }
+  }
+}
+
 export function openDialog({ title, body, actions = [{ label: 'Close' }], wide = false }) {
   const dlg = h('dialog', { class: `dialog${wide ? ' wide' : ''}` });
   const close = () => { dlg.close(); dlg.remove(); };
@@ -125,6 +152,8 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
       onclick: run(a),
     }, a.label))),
   );
+  decorateFields(bodyEl);
+  new MutationObserver(() => decorateFields(bodyEl)).observe(bodyEl, { childList: true, subtree: true });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   // Bottom sheet on phones: swipe down to close.
   sheetSwipe(dlg, dlg.querySelector('.dialog-body'), close);
