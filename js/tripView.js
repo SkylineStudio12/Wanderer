@@ -9,7 +9,7 @@ import { findAreas, rangeOf, areaRadius, RANGE_CHOICES, rideTime } from './areas
 import { parseGoogleList, placeKey, sameEnough, coordsFromPlaceKey } from './gmaps.js';
 import { hasRemote, writeRemoteFile } from './sync.js';
 import { MODES, travel, cachedTravel, defaultMode, directionsUrl, routeUrl, placeUrl, optimizeOrder } from './routing.js';
-import { openMenu, openDialog, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
+import { openMenu, openDialog, pickTile, placeSearch, reverseGeocode, geocode, locateAddress, extractJson, modeTabs } from './ui.js';
 import { CompareView, parsePayload, parseBookingsPayload, parsePlacesPayload, appBaseUrl } from './compare.js';
 import { loadAirports, airportsReady, airport, airportsList, route as flightRoute, airlineCode, logoUrl, aircraftUrl, durationMin } from './flights.js';
 
@@ -2006,14 +2006,14 @@ export class TripView {
     const c = cachedTravel(a, b, mode);
     if (c) show(c);
     else { info.textContent = '…'; travel(a, b, mode).then(show); }
-    const sel = h('select', {
-      class: 'travel-mode', 'aria-label': 'Travel mode',
-      onchange: (e) => this.edit(b.id, { travelMode: e.target.value }, 'mode', false),
-    }, Object.entries(MODES).map(([k, m]) => h('option', { value: k, selected: k === mode }, m.label)));
+    // How you get here: a tile sheet with the travel modes (the current one filled).
+    const choose = () => pickTile({ title: 'How do you get there?', value: mode,
+      options: Object.entries(MODES).map(([k, m]) => ({ key: k, label: m.label, icon: m.icon })),
+      onPick: (k) => this.edit(b.id, { travelMode: k }, 'mode', false) });
     return h('div', { class: 'travel' },
       h('span', { class: 'travel-ic' }, icon(MODES[mode].icon, 16)),
       info,
-      h('label', { class: 'travel-sel' }, sel, icon('down', 14)),
+      h('button', { type: 'button', class: 'travel-sel', 'aria-label': `Travel mode: ${MODES[mode].label}. Change`, onclick: choose }, MODES[mode].label, icon('down', 14)),
       h('a', { href: directionsUrl(a, b, mode), target: '_blank', rel: 'noopener' }, 'Directions'));
   }
 

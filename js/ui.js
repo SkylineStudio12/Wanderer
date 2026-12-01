@@ -125,6 +125,47 @@ export function decorateFields(root) {
   }
   // Our calendar instead of the browser's date picker
   for (const inp of root.querySelectorAll('input[type="date"]:not([data-dp])')) enhanceDateInput(inp);
+  // Lists of emoji choices (place type, vehicle) open as a grid of tiles
+  for (const sel of root.querySelectorAll('select:not([data-tiles-done])')) {
+    const opts = [...sel.options].filter((o) => o.value);
+    if (opts.length >= 3 && opts.every((o) => EMOJI_START.test(o.textContent))) enhanceSelectTiles(sel);
+  }
+}
+
+const EMOJI_START = /^\p{Extended_Pictographic}/u;
+const splitEmoji = (t) => { const m = String(t).match(/^((?:\p{Extended_Pictographic}|\uFE0F|\u200D)+)\s*(.*)$/u); return m ? { emoji: m[1], label: m[2] } : { emoji: '', label: t }; };
+
+// Choose one option from a grid of square tiles (icon or emoji above a label); the current one is
+// filled. options: [{ key, label, icon?, emoji? }]. Picking closes the sheet and calls onPick(key).
+export function pickTile({ title, options, value, onPick }) {
+  let dlg = null;
+  const grid = h('div', { class: 'tile-grid', role: 'listbox', 'aria-label': title }, options.map((o) => h('button', {
+    type: 'button', class: `tile-opt${o.key === value ? ' on' : ''}`, role: 'option', 'aria-selected': String(o.key === value),
+    onclick: () => { onPick(o.key); dlg?.querySelector('.dialog-x')?.click(); },
+  }, o.icon ? h('span', { class: 'tile-ic' }, icon(o.icon, 26)) : h('span', { class: 'tile-emoji' }, o.emoji || '•'), h('span', { class: 'tile-label' }, o.label))));
+  dlg = openDialog({ title, body: grid, actions: [{ label: 'Cancel' }] });
+  dlg.classList.add('tile-dialog');
+  return dlg;
+}
+
+// A <select> whose options start with an emoji becomes a button that opens pickTile(). The select
+// stays (hidden) and keeps the value; setting .value from code updates the button.
+export function enhanceSelectTiles(sel) {
+  sel.dataset.tilesDone = '1';
+  const btn = h('button', { type: 'button', class: 'dp-value tile-value' });
+  const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  const show = () => { const o = sel.selectedOptions[0]; btn.textContent = o ? o.textContent : 'Choose'; btn.classList.toggle('empty', !o?.value); };
+  Object.defineProperty(sel, 'value', { configurable: true, get() { return desc.get.call(this); }, set(v) { desc.set.call(this, v); show(); } });
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const title = sel.closest('.field')?.querySelector(':scope > span:not(.field-ic)')?.textContent.trim() || 'Choose';
+    pickTile({ title, value: sel.value, options: [...sel.options].filter((o) => o.value).map((o) => ({ key: o.value, ...splitEmoji(o.textContent) })),
+      onPick: (k) => { sel.value = k; sel.dispatchEvent(new Event('change', { bubbles: true })); sel.dispatchEvent(new Event('input', { bubbles: true })); } });
+  });
+  sel.addEventListener('change', show);
+  sel.before(btn);
+  sel.classList.add('dp-native');
+  show();
 }
 
 export function openDialog({ title, body, actions = [{ label: 'Close' }], wide = false }) {
