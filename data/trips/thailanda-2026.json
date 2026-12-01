@@ -3314,7 +3314,21 @@
     {
       "date": "2026-11-30",
       "subtitle": "Just relax and work",
-      "items": []
+      "items": [
+        {
+          "id": "i_efbd8he",
+          "type": "place",
+          "lat": 18.89255,
+          "lng": 98.99731,
+          "name": "a Place on earth",
+          "kind": "restaurant",
+          "category": "food",
+          "time": "11:20",
+          "cost": 500,
+          "notes": "Azi lucram si mancam de aici. Azi luam biletele pentru Krabi",
+          "address": "25, เทศบาลเมืองแม่โจ้ San Sai District, Chiang Mai 50290"
+        }
+      ]
     },
     {
       "date": "2026-12-01",
