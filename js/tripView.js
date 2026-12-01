@@ -530,7 +530,7 @@ export class TripView {
       case 'visited': return () => this.placeDialog({ type: 'place', name: '', address: '', ...(this.visitedDay ? { date: this.visitedDay } : {}) }, { addTo: 'visited', withClaude: true });
       case 'itinerary': {
         const day = t.days.find((d) => d.date === this.currentDay());
-        return day && !isPastDay(day.date) ? () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date, withClaude: true }) : null;
+        return day ? () => this.placeDialog({ type: 'place', name: '', address: '' }, { addTo: day.date, withClaude: true }) : null;
       }
       case 'compare': return () => this.compare.editDialog(null);
       default: return null;
@@ -2076,8 +2076,8 @@ export class TripView {
         ? h('div', { class: 'day-empty' },
           h('span', { class: 'vtile big date-tile', style: `--k:${color}`, 'aria-hidden': 'true' }, h('small', null, WEEKDAY.format(parseDate(day.date))), h('strong', null, parseDate(day.date).getUTCDate())),
           h('h3', null, 'Nothing planned yet'),
-          h('p', { class: 'hint' }, isPastDay(day.date) ? 'This day has passed.' : 'Add a place, or drag one from To visit onto this day in the strip above.'),
-          !isPastDay(day.date) && h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 18), 'Add something'),
+          h('p', { class: 'hint' }, isPastDay(day.date) ? 'This day has passed. You can still add what you did.' : 'Add a place, or drag one from To visit onto this day in the strip above.'),
+          h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 18), 'Add something'),
           h('div', { class: 'items empty-drop', 'data-list': day.date }))
         : this.renderList(day.date, day.items, color, true));
   }
