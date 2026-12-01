@@ -610,13 +610,13 @@ export class TripView {
       const hotels = (f === 'all' || f === 'hotel') ? this.bookedStays() : [];
       spec = { key: `res:${f}:${flights.map((x) => x.id)}:${hotels.map((x) => x.id)}`, flights, hotels, focusId: this.focusFlight };
     } else if (this.tab === 'places') {
-      const all = this.placesView === 'areas' ? this.placeAreas() : [];
-      const open = all.find((a) => this.open.has(`area:${a.name}`));
-      // Areas view: only the open area's pins; the other areas show as circles to click.
-      const shown = this.placesView === 'areas' ? (open ? open.places : []) : t.places.filter(hasLL).filter((x) => this.placeFilter === 'all' || kindOf(x) === this.placeFilter);
+      const all = this.allAreas();
+      const open = all.find((a) => a.name === this.placeArea);
+      // An area's page: its pins, its circle solid; "All": every pin, the areas as circles to click.
+      const shown = (open ? open.places : t.places.filter(hasLL)).filter((x) => this.placeFilter === 'all' || kindOf(x) === this.placeFilter);
       const places = shown.map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, emoji: KINDS[kindOf(x)].emoji }));
       const areas = all.map((a, i) => ({ name: a.name, lat: a.lat, lng: a.lng, radiusKm: a.radiusKm, color: DAY_COLORS[i % DAY_COLORS.length], focus: a === open }));
-      spec = { key: `places:${this.placeFilter}:${this.placesView}:${open?.name || ''}:${places.map((x) => x.id)}`, places, areas, focusId: open?.name };
+      spec = { key: `places:${this.placeFilter}:${open?.name || ''}:${places.map((x) => x.id)}`, places, areas, focusId: open?.name };
     } else if (this.tab === 'visited') {
       const places = (t.visited || []).filter(hasLL).map((x) => ({ id: x.id, name: x.name, lat: x.lat, lng: x.lng, emoji: KINDS[kindOf(x)].emoji }));
       spec = { key: `visited:${places.map((x) => x.id)}`, places };
@@ -1234,35 +1234,90 @@ export class TripView {
     setTimeout(() => imgs[i]?.scrollIntoView({ block: 'start' }), 80);
   }
 
+  // To visit, one area per page like the itinerary's days: the areas are tabs ("All" first), swipe
+  // left / right or ‹ › for the next / previous one; the map shows the area. Areas come from all
+  // the places (the type filter only narrows the list on the page).
+  allAreas() { return findAreas(this.trip.places.filter((x) => x.type !== 'note' && hasLL(x)), areaRadius(rangeOf(this.trip))); }
+
+  selectArea(name, dir = 0) {
+    this.placeArea = name || null;
+    this.slideDir = dir;
+    this.placeFilter = 'all';
+    if (this.tab !== 'places') this.tab = 'places';
+    this.renderContent();
+    this.content.scrollTop = 0;
+    this.content.querySelector('.area-tab.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: dir ? 'smooth' : 'auto' });
+  }
+
+  stepArea(dir) {
+    const names = [null, ...this.allAreas().map((a) => a.name)];
+    const i = names.indexOf(this.placeArea ?? null);
+    if (i + dir >= 0 && i + dir < names.length) this.selectArea(names[i + dir], dir);
+  }
+
   renderPlaces() {
     const t = this.trip;
-    const items = t.places;
-    const places = items.filter((x) => x.type !== 'note');
-    const present = Object.keys(KINDS).filter((k) => places.some((x) => kindOf(x) === k));
+    const areas = this.allAreas();
+    if (this.placeArea && !areas.some((a) => a.name === this.placeArea)) this.placeArea = null;
+    const ai = areas.findIndex((a) => a.name === this.placeArea);
+    const area = ai >= 0 ? areas[ai] : null;
+    const color = area ? DAY_COLORS[ai % DAY_COLORS.length] : IDEA_COLOR;
+    const pagePlaces = area ? area.places : t.places.filter((x) => x.type !== 'note');
+    const present = Object.keys(KINDS).filter((k) => pagePlaces.some((x) => kindOf(x) === k));
     if (this.placeFilter !== 'all' && !present.includes(this.placeFilter)) this.placeFilter = 'all';
-    const shown = this.placeFilter === 'all' ? items : places.filter((x) => kindOf(x) === this.placeFilter);
-    const tab = (k, emoji, label, n) => h('button', {
-      class: `kind-tab${this.placeFilter === k ? ' on' : ''}`, title: `${label} (${n})`,
-      'aria-pressed': String(this.placeFilter === k),
+    const ids = new Set(pagePlaces.map((x) => x.id));
+    const shown = t.places.filter((x) => (area ? ids.has(x.id) : true) && (this.placeFilter === 'all' || (x.type !== 'note' && kindOf(x) === this.placeFilter)));
+    const kindTab = (k, emoji, label, n) => h('button', {
+      class: `kind-tab${this.placeFilter === k ? ' on' : ''}`, title: `${label} (${n})`, 'aria-pressed': String(this.placeFilter === k),
       onclick: () => { this.placeFilter = k; this.renderContent(); },
     }, h('span', { class: 'kind-emoji', 'aria-hidden': 'true' }, emoji), h('span', { class: 'kind-label' }, label));
-    const seg = (k, label) => h('button', { type: 'button', class: `seg-btn${this.placesView === k ? ' on' : ''}`, 'aria-pressed': String(this.placesView === k),
-      onclick: () => { this.placesView = k; try { localStorage.setItem('wanderer:placesView', k); } catch { /* private mode */ } this.renderContent(); } }, label);
-    const areasMode = this.placesView === 'areas';
-    const noPin = places.filter((x) => !hasLL(x));
+    const all = t.places.filter((x) => x.type !== 'note');
+    const noPin = all.filter((x) => !hasLL(x));
+    const hours = (n) => (n >= 1 ? `${Math.round(n * 2) / 2} h` : `${Math.round(n * 60)} min`);
+    const names = [null, ...areas.map((a) => a.name)];
+    const pi = names.indexOf(this.placeArea ?? null);
+    const arrow = (dir, ic, label) => h('button', { type: 'button', class: 'icon-btn day-step', title: label, 'aria-label': label, disabled: !(pi + dir >= 0 && pi + dir < names.length), onclick: () => this.stepArea(dir) }, icon(ic, 20));
+
+    const tabs = areas.length > 1 && h('div', { class: 'area-tabs', role: 'tablist', 'aria-label': 'Areas' },
+      h('button', { type: 'button', class: `area-tab${area ? '' : ' on'}`, role: 'tab', 'aria-selected': String(!area), onclick: () => this.selectArea(null) }, 'All', h('small', null, all.length)),
+      areas.map((a, i) => h('button', { type: 'button', class: `area-tab${a === area ? ' on' : ''}`, role: 'tab', 'aria-selected': String(a === area), style: `--c:${DAY_COLORS[i % DAY_COLORS.length]}`, onclick: () => this.selectArea(a.name) },
+        h('span', { class: 'area-dot', 'aria-hidden': 'true' }), a.name, h('small', null, a.places.length))));
+
+    const head = area
+      ? h('div', { class: 'day-hd area-hd' },
+        h('div', { class: 'day-hd-top' }, h('h3', { class: 'day-hd-title' }, area.name), arrow(-1, 'left', 'Previous area'), arrow(1, 'right', 'Next area')),
+        h('div', { class: 'day-hd-stats' }, h('span', null, [`${area.places.length} ${area.places.length === 1 ? 'place' : 'places'}`, area.hours > 0 && `⏱ ${hours(area.hours)} of visits`, area.places.length > 1 && `within ${Math.ceil(area.radiusKm)} km`].filter(Boolean).join(' · '))),
+        h('div', { class: 'gap area-actions' },
+          h('button', { type: 'button', class: 'btn small primary', onclick: () => { this.compare.near = { name: area.name, lat: area.lat, lng: area.lng, radiusKm: area.radiusKm, places: area.places.map((p) => ({ lat: p.lat, lng: p.lng })) }; this.setTab('compare'); } }, icon('bed', 15), 'Find stays here'),
+          h('button', { type: 'button', class: 'icon-btn', title: 'Area options', 'aria-label': 'Area options', onclick: (e) => this.areaMenu(e.currentTarget, area) }, icon('more'))))
+      : h('div', { class: 'day-hd area-hd' },
+        h('div', { class: 'day-hd-top' }, h('h3', { class: 'day-hd-title' }, 'All places'), areas.length > 1 && arrow(-1, 'left', 'Previous area'), areas.length > 1 && arrow(1, 'right', 'Next area')),
+        h('div', { class: 'day-hd-stats' }, h('span', null, [`${all.length} ${all.length === 1 ? 'idea' : 'ideas'}`, areas.length > 1 && `${areas.length} areas`].filter(Boolean).join(' · ')), this.rangeControl()),
+        h('p', { class: 'hint' }, 'Ideas not scheduled yet. Drag them onto a day in the strip above.'));
+
+    const page = h('div', { class: `area-page${this.slideDir > 0 ? ' slide-next' : this.slideDir < 0 ? ' slide-prev' : ''}`, style: `--c:${color}` },
+      head,
+      present.length > 1 && h('div', { class: 'kind-tabs', role: 'toolbar', 'aria-label': 'Filter by type of place' },
+        kindTab('all', '🗺️', 'All', pagePlaces.length),
+        present.map((k) => kindTab(k, KINDS[k].emoji, KINDS[k].label, pagePlaces.filter((x) => kindOf(x) === k).length))),
+      this.renderList('places', shown, IDEA_COLOR, false),
+      !area && this.addRow('places'));
+    this.slideDir = 0;
+    let x0 = null, y0 = 0;
+    page.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || e.target.closest('.kind-tabs, .area-tabs, input, textarea, select')) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    page.addEventListener('touchend', (e) => {
+      if (x0 == null || this.dragFrom) { x0 = null; return; }
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) this.stepArea(dx < 0 ? 1 : -1);
+    }, { passive: true });
     return h('div', null,
       noPin.length > 0 && h('p', { class: 'hint fix-hint' }, `${noPin.length} ${noPin.length === 1 ? 'place has' : 'places have'} no location on the map. `,
         h('button', { type: 'button', class: 'link-btn', onclick: () => this.copyPlacesFixPrompt(noPin) }, icon('crosshair', 14), 'Copy prompt to fix locations')),
-      h('div', { class: 'places-head' },
-        h('p', { class: 'hint' }, areasMode ? 'Places grouped by where they are. Use the areas to choose where to stay.' : 'Ideas not scheduled yet. Drag them onto a day of the itinerary.'),
-        h('div', { class: 'gap' }, areasMode && this.rangeControl(),
-          places.length > 1 && h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, seg('list', 'List'), seg('areas', 'Areas')))),
-      places.length > 1 && h('div', { class: 'kind-tabs', role: 'toolbar', 'aria-label': 'Filter by type of place' },
-        tab('all', '🗺️', 'All', places.length),
-        present.map((k) => tab(k, KINDS[k].emoji, KINDS[k].label, places.filter((x) => kindOf(x) === k).length))),
-      !areasMode && this.placeFilter === 'all' && this.areaRail(),
-      areasMode ? this.renderAreas() : this.renderList('places', shown, IDEA_COLOR, false),
-      this.addRow('places'));
+      tabs, page);
   }
 
   // List view of To visit: the areas as a scrolling row of cards; one opens that area in Areas.
@@ -1298,15 +1353,10 @@ export class TripView {
   }
 
   // One area open at a time: the map zooms to it and shows only its places.
-  openArea(name) {
-    this.closeAreas(false);
-    this.open.add(`area:${name}`);
-    this.renderContent();
-    requestAnimationFrame(() => this.content.querySelector(`.area-card[data-area="${CSS.escape(name)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
-  }
+  openArea(name) { this.selectArea(name); }
 
   closeAreas(render = true) {
-    for (const k of [...this.open]) if (k.startsWith('area:')) this.open.delete(k);
+    this.placeArea = null;
     if (render) this.renderContent();
   }
 
