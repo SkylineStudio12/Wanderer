@@ -152,7 +152,7 @@ export function normalizeTrip(t) {
     if (it.lat != null) it.lat = Number(it.lat);
     if (it.lng != null) it.lng = Number(it.lng);
     // Travel modes that were dropped: their nearest kept one.
-    const OLD_MODES = { scooter: 'motorbike', tuktuk: 'taxi', longtail: 'boat', kayak: 'boat' };
+    const OLD_MODES = { scooter: 'motorbike', longtail: 'boat', kayak: 'boat' };
     if (OLD_MODES[it.travelMode]) it.travelMode = OLD_MODES[it.travelMode];
   };
   (t.visited ||= []).forEach(fix);

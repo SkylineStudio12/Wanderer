@@ -10,6 +10,7 @@ export const MODES = {
   motorbike: { label: 'Scooter / motorbike', icon: 'scooter', profile: 'routed-car', factor: 1.1, gmaps: 'driving', kmh: 40, detour: 1.35 },
   drive: { label: 'Car', icon: 'car', profile: 'routed-car', gmaps: 'driving', kmh: 45, detour: 1.35 },
   taxi: { label: 'Taxi / Grab', icon: 'taxi', profile: 'routed-car', gmaps: 'driving', kmh: 40, detour: 1.35 },
+  tuktuk: { label: 'Tuk-tuk', icon: 'tuktuk', profile: 'routed-car', factor: 1.3, gmaps: 'driving', kmh: 30, detour: 1.35 },
   transit: { label: 'Bus', icon: 'bus', profile: 'routed-car', factor: 1.5, gmaps: 'transit', kmh: 25, detour: 1.4 },
   train: { label: 'Train', icon: 'train2', gmaps: 'transit', kmh: 55, detour: 1.2, extraMin: 15 },
   flight: { label: 'Plane', icon: 'plane', kmh: 700, detour: 1, extraMin: 30 },
