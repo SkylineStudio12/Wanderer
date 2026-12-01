@@ -671,3 +671,12 @@ html { background: var(--color-background); }
 .vsheet-cta { width: 100%; height: 52px; margin-top: var(--space-5); justify-content: center; font-size: 17px; text-decoration: none; }
 .vsheet-cta:hover { text-decoration: none; }
 @media (max-width: 640px) { .vsheet-dialog, .vsheet-dialog.wide { width: 100%; } }
+
+/* To visit and the itinerary use the same compact cards as Visited; a day adds its numbered pin */
+.items .prow { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.items .prow > .vcard { flex: 1; min-width: 0; }
+.prow.has-pin > .num { flex: none; margin: 0 0 0 2px; }
+.items .travel { padding-left: 44px; }
+.items .travel::before { left: 15px; }
+.item.chosen .vcard, .item.ghost .vcard { border-color: var(--color-primary); }
+.item.ghost { opacity: .5; }

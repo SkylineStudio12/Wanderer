@@ -1127,24 +1127,30 @@ export class TripView {
     return h('button', { type: 'button', class: 'add-pill', onclick: () => this.fabAdd() }, icon('pin', 20), 'Add a place you’ve been to');
   }
 
-  // A visited place in the list: kind tile (or its first photo), name, kind and time, cost.
-  // A tap opens visitedSheet() with the rest.
-  visitedCard(it) {
+  // A place in a list (To visit, a day, Visited): kind tile (or its first photo), name, a short
+  // line (kind, time, length of the visit or of the stay…), cost. A tap opens placeSheet().
+  placeCard(it, key) {
     const k = kindOf(it);
-    const sub = [kindName(it), it.time, it.rating && '★'.repeat(it.rating)].filter(Boolean).join(' · ');
-    return h('div', { class: 'item', 'data-id': it.id },
-      h('button', { type: 'button', class: 'vcard', onclick: () => this.visitedSheet(it.id),
-        onmouseenter: () => this.map.highlight(it.id, true), onmouseleave: () => this.map.highlight(it.id, false) },
-      it.photos?.length ? h('span', { class: 'vtile photo' }, h('img', { src: imgSrc(it.photos[0]), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }))
-        : h('span', { class: 'vtile', style: `--k:${KIND_TINT[k] || 'var(--color-primary)'}`, 'aria-hidden': 'true' }, KINDS[k].emoji),
-      h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, it.name || 'No name', accessBadge(it)), sub && h('span', { class: 'vcard-sub' }, sub)),
-      it.cost ? h('span', { class: 'vcard-cost' }, fmtMoney(it.cost, this.cur)) : null,
-      h('span', { class: 'vcard-chev', 'aria-hidden': 'true' }, icon('right', 18))));
+    let sub;
+    if (it.category === 'lodging') {
+      const n = nightsOf(it);
+      sub = ['Stay', (it.checkIn || it.checkOut) && [it.checkIn && fmtDM(it.checkIn), it.checkOut && fmtDM(it.checkOut)].filter(Boolean).join(' – '), n && `${n} ${n === 1 ? 'night' : 'nights'}`].filter(Boolean).join(' · ');
+    } else if (key === 'visited') sub = [kindName(it), it.time, it.rating && '★'.repeat(it.rating)].filter(Boolean).join(' · ');
+    else sub = [kindName(it), it.time, it.duration && `⏱ ${fmtDuration(it.duration * 60)}`].filter(Boolean).join(' · ');
+    return h('button', { type: 'button', class: 'vcard', onclick: () => this.placeSheet(it.id, key),
+      onmouseenter: () => this.map.highlight(it.id, true), onmouseleave: () => this.map.highlight(it.id, false) },
+    it.photos?.length ? h('span', { class: 'vtile photo' }, h('img', { src: imgSrc(it.photos[0]), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }))
+      : h('span', { class: 'vtile', style: `--k:${KIND_TINT[k] || 'var(--color-primary)'}`, 'aria-hidden': 'true' }, KINDS[k].emoji),
+    h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, it.name || 'No name', accessBadge(it)), sub && h('span', { class: 'vcard-sub' }, sub)),
+    it.cost ? h('span', { class: 'vcard-cost' }, fmtMoney(it.cost, this.cur)) : null,
+    h('span', { class: 'vcard-chev', 'aria-hidden': 'true' }, icon('right', 18)));
   }
 
-  // Details of a visited place in a sheet: photos (or the kind tile), name, a summary line, the
-  // fields that are filled in, and Open in Google Maps. ⋯ has Edit, Move, Delete…
-  visitedSheet(id) {
+  visitedCard(it) { return h('div', { class: 'item', 'data-id': it.id }, this.placeCard(it, 'visited')); }
+
+  // Details of a place in a sheet: photos (or the kind tile), name, a summary line, the fields that
+  // are filled in, and Open in Google Maps. ⋯ has Edit, Move, Delete…
+  placeSheet(id, key = 'visited') {
     const it = findItem(this.trip, id)?.item;
     if (!it) return;
     const k = kindOf(it);
@@ -1152,7 +1158,7 @@ export class TripView {
     const close = () => dlg?.querySelector('.dialog-x')?.click();
     const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: () => {
       const anchor = this.content.querySelector(`.item[data-id="${CSS.escape(id)}"]`) || this.content;
-      close(); this.itemMenu(anchor, it, 'visited');
+      close(); this.itemMenu(anchor, it, key);
     } }, icon('more', 20));
     const money = it.cost ? [fmtMoney(it.cost, this.cur), CATEGORIES[it.category]].filter(Boolean).join(' · ') : null;
     const row = (ic, label, ...value) => value[0] ? h('div', { class: 'vsheet-row' }, h('span', { class: 'vsheet-ic' }, typeof ic === 'string' ? icon(ic, 20) : ic), h('div', null, h('strong', null, label), h('div', null, ...value))) : null;
@@ -1169,12 +1175,16 @@ export class TripView {
         ? h('div', { class: 'vsheet-photos' }, it.photos.map((src, i) => h('button', { type: 'button', onclick: () => this.viewPhotos(it, i), 'aria-label': 'View photo' }, h('img', { src: imgSrc(src), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }))))
         : h('span', { class: 'vtile big', style: `--k:${KIND_TINT[k] || 'var(--color-primary)'}`, 'aria-hidden': 'true' }, KINDS[k].emoji),
       h('h2', { class: 'vsheet-title' }, it.name || 'No name'),
-      h('p', { class: 'vsheet-sub' }, [kindName(it), it.time, money].filter(Boolean).join(' · ')),
+      h('p', { class: 'vsheet-sub' }, (it.category === 'lodging'
+        ? ['Stay', (it.checkIn || it.checkOut) && [it.checkIn && fmtDM(it.checkIn), it.checkOut && fmtDM(it.checkOut)].filter(Boolean).join(' – '), nightsOf(it) && `${nightsOf(it)} nights`, it.platform, money]
+        : [kindName(it), it.time, key !== 'visited' && it.duration && `⏱ ${fmtDuration(it.duration * 60)} visit`, money]).filter(Boolean).join(' · ')),
       it.rating ? h('p', { class: 'vsheet-stars', 'aria-label': `${it.rating} of 5` }, '★'.repeat(it.rating), h('span', null, '★'.repeat(5 - it.rating))) : null,
       rows.length ? h('div', { class: 'vsheet-rows' }, rows) : null,
       h('a', { class: 'btn primary vsheet-cta', href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 18), 'Open in Google Maps'));
     dlg = openDialog({ title: '', body, actions: [], headExtra: more });
     dlg.classList.add('vsheet-dialog');
+    this.map.highlight(it.id, true);
+    dlg.addEventListener('close', () => this.map.highlight(it.id, false));
   }
 
   // Photos of a visited place, large, in a sheet; opens at photo `i`.
@@ -2062,42 +2072,13 @@ export class TripView {
       return wrap;
     }
 
-    const isOpen = this.open.has(it.id);
-    const meta = [];
-    if (it.category === 'lodging') {
-      if (it.checkIn || it.checkOut) meta.push([it.checkIn && fmtDM(it.checkIn), it.checkOut && fmtDM(it.checkOut)].filter(Boolean).join(' – '));
-      const n = nightsOf(it);
-      if (n) meta.push(`${n} ${n === 1 ? 'night' : 'nights'}`);
-      if (it.platform) meta.push(it.platform);
-    } else if (key === 'visited') {
-      if (it.time) meta.push(it.time);
-      if (it.rating) meta.push('★'.repeat(it.rating));
-    } else {
-      if (it.time) meta.push(it.time);
-      if (it.duration) meta.push(`⏱ ${fmtDuration(it.duration * 60)} visit`);
-    }
-    if (it.cost) meta.push(fmtMoney(it.cost, this.cur));
-    // The kind emoji before the name; in "To visit" the pin already shows it.
-    const titleEl = h('div', { class: 'card-title' },
-      key !== 'places' && key !== 'visited' && h('span', { class: 'card-kind', 'aria-hidden': 'true' }, KINDS[kindOf(it)].emoji), it.name || 'No name', accessBadge(it));
-    const toggle = () => { isOpen ? this.open.delete(it.id) : this.open.add(it.id); this.renderContent(); };
-
-    wrap.append(h('div', {
-      class: `card${isOpen ? ' open' : ''}`,
-      onmouseenter: () => this.map.highlight(it.id, true),
-      onmouseleave: () => this.map.highlight(it.id, false),
-    },
-    h('button', {
-      class: `num${hasLL(it) ? '' : ' nopin'}${key === 'places' || key === 'visited' ? ' emoji-pin' : ''}`, style: `--c:${color}`, title: hasLL(it) ? 'Show on map' : 'No location',
+    // Itinerary: the numbered pin (same number as on the map) beside the card; To visit and
+    // Visited: the kind tile on the card is enough.
+    const pin = /^\d{4}-/.test(key) && h('button', {
+      class: `num${hasLL(it) ? '' : ' nopin'}`, style: `--c:${color}`, title: hasLL(it) ? 'Show on map' : 'No location',
       onclick: (e) => { e.stopPropagation(); this.map.reveal(it.id); if (this.layout.offsetWidth < 900 && hasLL(it)) this.toggleMobileMap(); },
-    }, h('span', null, num ?? (key === 'places' || key === 'visited' ? KINDS[kindOf(it)].emoji : hasLL(it) ? '' : '?'))),
-    h('div', { class: 'card-body' },
-      h('div', { class: 'card-head', onclick: toggle }, titleEl,
-        meta.length > 0 && h('div', { class: 'card-meta' }, meta.join(' · '))),
-      it.photos?.length > 0 && h('div', { class: `photo-strip${key === 'visited' ? ' hero' : ''}` }, it.photos.slice(0, 8).map((src, i) => h('button', { type: 'button', class: 'photo-thumb', title: 'View photos', onclick: (e) => { e.stopPropagation(); this.viewPhotos(it, i); } },
-        h('img', { src: imgSrc(src), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }), i === 7 && it.photos.length > 8 && h('span', { class: 'photo-more' }, `+${it.photos.length - 8}`)))),
-      isOpen && this.placeDetails(it, key)),
-    h('div', { class: 'card-side' }, chevBtn(isOpen, toggle))));
+    }, h('span', null, num ?? (hasLL(it) ? '' : '?')));
+    wrap.append(h('div', { class: `prow${pin ? ' has-pin' : ''}` }, pin, this.placeCard(it, key)));
     return wrap;
   }
 
