@@ -990,7 +990,7 @@ export class TripView {
       class: 'rail-btn rail-more', 'aria-label': 'More sections', hidden: true,
       onclick: (e) => openMenu(e.currentTarget, tabs.filter((tb) => btns.find((b) => b.dataset.key === tb.key).hidden)
         .map((tb) => ({ label: tb.label, short: tb.short, icon: tb.icon, emoji: tb.emoji, onClick: () => this.setTab(tb.key) })), { grid: true }),
-    }, icon('menu', 22));
+    }, icon('menu', 22), h('span', { class: 'rail-label' }, 'More'));
     this.rail.replaceChildren(...btns, more);
     this.layout?.classList.toggle('no-add', !this.fabAction());
     this.fitRail();

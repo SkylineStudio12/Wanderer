@@ -550,3 +550,46 @@ html { background: var(--color-background); }
 }
 .trip-layout { padding-top: var(--top-h); }
 .home { padding-top: var(--top-h); }
+
+/* =====================================================================================
+   Step 8: navigation. Desktop rail: the current section is a tinted square. Phones: a glass
+   bar at the bottom where every section shows its icon above its label and the current one
+   sits in a soft pill; the "+" of the section is a separate round button beside the bar,
+   the map button floats above it. Sections that don't fit go into "More".
+   ===================================================================================== */
+.rail-btn { color: var(--color-muted-foreground); }
+.rail-btn:hover { background: var(--color-accent); color: var(--color-foreground); }
+.rail-btn.on { background: color-mix(in srgb, var(--color-primary) 12%, transparent); color: var(--color-primary); }
+@media (max-width: 900px) {
+  .rail, :root .rail {
+    left: 16px; right: calc(16px + 64px + 10px); bottom: calc(12px + env(safe-area-inset-bottom)); height: 64px;
+    justify-content: space-between; align-items: center; gap: 0; padding: 4px; border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-background) 78%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 8%, transparent); box-shadow: var(--shadow-float);
+  }
+  .no-add .rail, .show-map .rail { right: 16px; }
+  .rail-btn, .rail-btn.on {
+    flex: 1 0 52px; width: auto; height: 56px; padding: 0 2px; border-radius: var(--radius-pill);
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--color-muted-foreground);
+  }
+  .rail-btn .ic svg { width: 22px; height: 22px; }
+  .rail-btn .rail-label, .rail-btn.on .rail-label {
+    display: block; font-size: 11px; font-weight: 600; line-height: 1.1; white-space: nowrap; letter-spacing: 0;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rail-btn.on { background: color-mix(in srgb, var(--color-foreground) 8%, transparent); color: var(--color-foreground); }
+  .rail-btn.on .ic { color: var(--color-primary); }
+  .rail-more { margin-left: 0; }
+  .rail-more:not([hidden]) { display: inline-flex; }
+  /* "+" beside the bar, the map above it */
+  .fab-add { width: 64px; height: 64px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); box-shadow: var(--shadow-float); }
+  .mobile-toggle, .no-add .mobile-toggle, .show-map .mobile-toggle {
+    width: 52px; height: 52px; right: 22px; bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+    background: var(--color-background); color: var(--color-foreground); border: 1px solid color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  }
+}
+@media (max-width: 900px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rail { background: color-mix(in srgb, var(--color-card) 80%, transparent); } }
+@media (max-width: 900px) { :root[data-theme="dark"] .rail { background: color-mix(in srgb, var(--color-card) 80%, transparent); } }
+@media (hover: none) { .rail-btn:hover:not(.on) { background: none; color: var(--color-muted-foreground); } }
