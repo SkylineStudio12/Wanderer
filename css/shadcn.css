@@ -1094,3 +1094,18 @@ button.travel::before, .items button.travel:is(*)::before { left: calc(var(--tl-
 /* Dark mode: picture tiles shown whole (aircraft, logos, vehicles) get a lighter tint, so they don't read as black squares */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.vtile.photo.contain, .rsheet-hero.contain) { background: color-mix(in srgb, var(--k) 32%, var(--color-card)); } }
 :root[data-theme="dark"] :is(.vtile.photo.contain, .rsheet-hero.contain) { background: color-mix(in srgb, var(--k) 32%, var(--color-card)); }
+
+/* Dark mode: the app's older variables follow the tokens too (app.css's dark block set them to
+   its old grey-black palette, so the page was near black under a navy top bar). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--color-background); --text: var(--color-foreground); --panel: var(--color-muted); --panel-2: var(--color-strong-muted);
+    --card: var(--color-muted); --card-hover: var(--color-strong-muted); --muted: var(--color-muted-foreground); --faint: var(--color-subtle);
+    --border: var(--color-border); --dark: var(--color-foreground); --dark-ink: var(--color-background); --link: var(--color-primary);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: var(--color-background); --text: var(--color-foreground); --panel: var(--color-muted); --panel-2: var(--color-strong-muted);
+  --card: var(--color-muted); --card-hover: var(--color-strong-muted); --muted: var(--color-muted-foreground); --faint: var(--color-subtle);
+  --border: var(--color-border); --dark: var(--color-foreground); --dark-ink: var(--color-background); --link: var(--color-primary);
+}
