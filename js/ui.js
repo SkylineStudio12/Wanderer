@@ -172,7 +172,7 @@ export function enhanceSelectTiles(sel) {
   show();
 }
 
-export function openDialog({ title, body, actions = [{ label: 'Close' }], wide = false }) {
+export function openDialog({ title, body, actions = [{ label: 'Close' }], wide = false, headExtra = null }) {
   const dlg = h('dialog', { class: `dialog${wide ? ' wide' : ''}` });
   const close = () => { dlg.close(); dlg.remove(); };
   const run = (a) => async (e) => {
@@ -202,8 +202,8 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
   dlg.classList.toggle('has-head-action', !!primary);
   dlg.append(
     phone
-      ? h('div', { class: 'dialog-head sheet-head' }, x, h('h2', null, title), primary ? btn(primary) : h('span', { class: 'head-spacer' }))
-      : h('div', { class: 'dialog-head' }, h('h2', null, title), x),
+      ? h('div', { class: 'dialog-head sheet-head' }, x, h('h2', null, title), primary ? btn(primary) : headExtra || h('span', { class: 'head-spacer' }))
+      : h('div', { class: 'dialog-head' }, h('h2', null, title), headExtra && h('div', { class: 'head-extra' }, headExtra), x),
     bodyEl,
     ...(shown.length ? [h('div', { class: 'dialog-actions' }, shown.map(btn))] : []),
   );

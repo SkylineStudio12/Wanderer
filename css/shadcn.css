@@ -614,3 +614,60 @@ html { background: var(--color-background); }
 }
 /* Phones: a tab title gets its own line; its actions (Compare stays: Import, ⋯) go below it */
 @media (max-width: 640px) { .sec-head { flex-wrap: wrap; row-gap: var(--space-3); } .sec-head h2 { flex: 1 0 100%; } }
+
+/* =====================================================================================
+   Visited: compact cards (kind tile, name, kind · time, cost) and a details sheet on tap
+   ===================================================================================== */
+.vlist { display: flex; flex-direction: column; gap: var(--space-3); }
+.vcard {
+  width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; align-items: center; gap: 14px;
+  padding: 12px 12px 12px 12px; border: var(--border-w) solid var(--color-border); border-radius: var(--radius-card);
+  background: var(--color-card); color: var(--color-foreground); text-align: left; font: inherit; cursor: pointer; transition: border-color .15s;
+}
+.vcard:hover { border-color: var(--color-subtle); }
+.item.flash .vcard { animation: flash 1.4s ease; }
+.vtile {
+  width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; overflow: hidden;
+  background: color-mix(in srgb, var(--k) 16%, var(--color-background));
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 28px; line-height: 1;
+}
+.vtile.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vcard-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vcard-title { font-size: var(--text-card); font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+.vcard-sub { font-size: 14px; color: var(--color-muted-foreground); }
+.vcard-cost { font-size: 15px; font-weight: 500; white-space: nowrap; }
+.vcard-chev { color: var(--color-foreground); display: grid; }
+.add-pill {
+  width: 100%; height: 56px; margin-top: var(--space-6); display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-primary) 12%, var(--color-background));
+  color: var(--color-primary); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.add-pill:hover { background: color-mix(in srgb, var(--color-primary) 18%, var(--color-background)); }
+
+.vsheet-dialog { width: min(460px, calc(100vw - 32px)); }
+.vsheet-dialog .dialog-head h2:empty { visibility: hidden; }
+.sheet-more { justify-self: end; }
+.head-extra { margin-left: auto; margin-right: 8px; }
+.vsheet { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-1); padding-bottom: var(--space-2); }
+.vtile.big { width: 76px; height: 76px; border-radius: 20px; font-size: 42px; margin-bottom: var(--space-3); }
+.vsheet-photos { width: 100%; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-bottom: var(--space-4); }
+.vsheet-photos::-webkit-scrollbar { display: none; }
+.vsheet-photos button { flex: 0 0 auto; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 0; border-radius: var(--radius-card); overflow: hidden; scroll-snap-align: start; cursor: zoom-in; background: var(--color-muted); }
+.vsheet-photos button:not(:only-child) { width: 86%; }
+.vsheet-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vsheet-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.015em; }
+.vsheet-sub { margin: 0; font-size: 16px; color: var(--color-muted-foreground); }
+.vsheet-stars { margin: 2px 0 0; color: #f5a524; font-size: 18px; letter-spacing: 2px; }
+.vsheet-stars span { color: var(--color-input); }
+.vsheet-rows {
+  width: 100%; margin-top: var(--space-5); text-align: left; border: var(--border-w) solid var(--color-border); border-radius: var(--radius-card);
+  padding: 4px 16px;
+}
+.vsheet-row { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; padding: 14px 0; }
+.vsheet-row + .vsheet-row { border-top: var(--border-w) solid var(--color-border); }
+.vsheet-row strong { display: block; font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+.vsheet-row > div > div { font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
+.vsheet-ic { color: var(--color-foreground); padding-top: 2px; }
+.vsheet-cta { width: 100%; height: 52px; margin-top: var(--space-5); justify-content: center; font-size: 17px; text-decoration: none; }
+.vsheet-cta:hover { text-decoration: none; }
+@media (max-width: 640px) { .vsheet-dialog, .vsheet-dialog.wide { width: 100%; } }

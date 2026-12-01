@@ -248,6 +248,18 @@ Rules: apart from the date and coordinates, leave out fields you don't know and 
 If you can run code, also add a link under the block: ${appBaseUrl()}#/import/ followed by encodeURIComponent(the JSON above). Opening it adds the places to the app.`;
 }
 
+// "Restaurant", "Beach"… (KINDS labels are plural)
+function kindName(it) {
+  const k = kindOf(it);
+  return { activity: 'Activity', beach: 'Beach', cafe: 'Café', hotel: 'Stay', other: 'Place' }[k] || KINDS[k].label.replace(/s$/, '');
+}
+// A colour per kind for the soft tile behind its emoji
+const KIND_TINT = {
+  nature: '#4c9a2a', viewpoint: '#e0782f', beach: '#1d8fd1', island: '#1d8fd1', restaurant: '#ef8a2b', streetfood: '#ef8a2b',
+  cafe: '#a0703f', dessert: '#e0558a', bar: '#d9a400', temple: '#d99a00', historic: '#7d5fc4', museum: '#7d5fc4', art: '#c050b0',
+  market: '#1f9d84', mall: '#4f74c4', village: '#6f9a2a', spa: '#9a6ad0', activity: '#e04848', hotel: '#3d6fe0', airport: '#3d6fe0', transport: '#3d6fe0',
+};
+
 const listName = (to) => (to === 'places' ? '“To visit”' : to === 'visited' ? '“Visited”' : fmtLong(to));
 
 const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -1098,7 +1110,7 @@ export class TripView {
     const all = (this.trip.visited || []).filter((x) => x.type !== 'note');
     if (!all.length) return h('div', { class: 'visited-empty' },
       h('p', { class: 'hint' }, 'Nothing here yet. Add the places you’ve been to, with the date, notes and photos, or use “Mark as visited” on a place in To visit or the Itinerary.'),
-      this.addRow('visited'));
+      this.addVisitedBtn());
     const sorted = [...all].sort((a, b) => `${b.date || ''}${b.time || ''}`.localeCompare(`${a.date || ''}${a.time || ''}`));
     const groups = [];
     for (const x of sorted) { const g = groups.at(-1); if (g && g.date === (x.date || '')) g.items.push(x); else groups.push({ date: x.date || '', items: [x] }); }
@@ -1107,8 +1119,62 @@ export class TripView {
       h('p', { class: 'hint' }, [`${all.length} ${all.length === 1 ? 'place' : 'places'} visited`, photos && `${photos} ${photos === 1 ? 'photo' : 'photos'}`].filter(Boolean).join(' · ')),
       groups.map((g) => h('div', { class: 'visited-day' },
         h('h3', { class: 'visited-date' }, g.date ? fmtLong(g.date) : 'No date'),
-        h('div', { class: 'items' }, g.items.map((it) => this.renderItem(it, { key: 'visited', color: VISITED_COLOR, num: null, prev: null }))))),
-      this.addRow('visited'));
+        h('div', { class: 'vlist' }, g.items.map((it) => this.visitedCard(it))))),
+      this.addVisitedBtn());
+  }
+
+  addVisitedBtn() {
+    return h('button', { type: 'button', class: 'add-pill', onclick: () => this.fabAdd() }, icon('pin', 20), 'Add a place you’ve been to');
+  }
+
+  // A visited place in the list: kind tile (or its first photo), name, kind and time, cost.
+  // A tap opens visitedSheet() with the rest.
+  visitedCard(it) {
+    const k = kindOf(it);
+    const sub = [kindName(it), it.time, it.rating && '★'.repeat(it.rating)].filter(Boolean).join(' · ');
+    return h('div', { class: 'item', 'data-id': it.id },
+      h('button', { type: 'button', class: 'vcard', onclick: () => this.visitedSheet(it.id),
+        onmouseenter: () => this.map.highlight(it.id, true), onmouseleave: () => this.map.highlight(it.id, false) },
+      it.photos?.length ? h('span', { class: 'vtile photo' }, h('img', { src: imgSrc(it.photos[0]), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }))
+        : h('span', { class: 'vtile', style: `--k:${KIND_TINT[k] || 'var(--color-primary)'}`, 'aria-hidden': 'true' }, KINDS[k].emoji),
+      h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, it.name || 'No name', accessBadge(it)), sub && h('span', { class: 'vcard-sub' }, sub)),
+      it.cost ? h('span', { class: 'vcard-cost' }, fmtMoney(it.cost, this.cur)) : null,
+      h('span', { class: 'vcard-chev', 'aria-hidden': 'true' }, icon('right', 18))));
+  }
+
+  // Details of a visited place in a sheet: photos (or the kind tile), name, a summary line, the
+  // fields that are filled in, and Open in Google Maps. ⋯ has Edit, Move, Delete…
+  visitedSheet(id) {
+    const it = findItem(this.trip, id)?.item;
+    if (!it) return;
+    const k = kindOf(it);
+    let dlg = null;
+    const close = () => dlg?.querySelector('.dialog-x')?.click();
+    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: () => {
+      const anchor = this.content.querySelector(`.item[data-id="${CSS.escape(id)}"]`) || this.content;
+      close(); this.itemMenu(anchor, it, 'visited');
+    } }, icon('more', 20));
+    const money = it.cost ? [fmtMoney(it.cost, this.cur), CATEGORIES[it.category]].filter(Boolean).join(' · ') : null;
+    const row = (ic, label, ...value) => value[0] ? h('div', { class: 'vsheet-row' }, h('span', { class: 'vsheet-ic' }, typeof ic === 'string' ? icon(ic, 20) : ic), h('div', null, h('strong', null, label), h('div', null, ...value))) : null;
+    let host = '';
+    if (it.url) { host = it.url; try { host = new URL(it.url).hostname.replace(/^www\./, ''); } catch { /* keep */ } }
+    const rows = [
+      row('pin', 'Address', it.address),
+      row('note', 'Notes', it.notes),
+      ACCESS[it.access] && row(h('span', { class: 'pd-emoji' }, ACCESS[it.access].emoji), 'Getting there', ACCESS[it.access].hint),
+      host && row('link', 'Link', h('a', { href: it.url, target: '_blank', rel: 'noopener' }, host)),
+    ].filter(Boolean);
+    const body = h('div', { class: 'vsheet' },
+      it.photos?.length
+        ? h('div', { class: 'vsheet-photos' }, it.photos.map((src, i) => h('button', { type: 'button', onclick: () => this.viewPhotos(it, i), 'aria-label': 'View photo' }, h('img', { src: imgSrc(src), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }))))
+        : h('span', { class: 'vtile big', style: `--k:${KIND_TINT[k] || 'var(--color-primary)'}`, 'aria-hidden': 'true' }, KINDS[k].emoji),
+      h('h2', { class: 'vsheet-title' }, it.name || 'No name'),
+      h('p', { class: 'vsheet-sub' }, [kindName(it), it.time, money].filter(Boolean).join(' · ')),
+      it.rating ? h('p', { class: 'vsheet-stars', 'aria-label': `${it.rating} of 5` }, '★'.repeat(it.rating), h('span', null, '★'.repeat(5 - it.rating))) : null,
+      rows.length ? h('div', { class: 'vsheet-rows' }, rows) : null,
+      h('a', { class: 'btn primary vsheet-cta', href: placeUrl(it), target: '_blank', rel: 'noopener' }, icon('external', 18), 'Open in Google Maps'));
+    dlg = openDialog({ title: '', body, actions: [], headExtra: more });
+    dlg.classList.add('vsheet-dialog');
   }
 
   // Photos of a visited place, large, in a sheet; opens at photo `i`.
