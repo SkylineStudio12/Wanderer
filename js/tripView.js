@@ -1222,7 +1222,7 @@ export class TripView {
 
   // A place in a list (To visit, a day, Visited): kind tile (or its first photo), name, a short
   // line (kind, time, length of the visit or of the stay…), cost. A tap opens placeSheet().
-  placeCard(it, key) {
+  placeCard(it, key, num = null) {
     const k = kindOf(it);
     let sub;
     if (it.category === 'lodging') {
@@ -1234,8 +1234,11 @@ export class TripView {
       onmouseenter: () => this.map.highlight(it.id, true), onmouseleave: () => this.map.highlight(it.id, false) },
     it.photos?.length ? h('span', { class: 'vtile photo' }, h('img', { src: imgSrc(it.photos[0]), alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }))
       : h('span', { class: 'vtile', style: `--k:${KIND_TINT[k] || 'var(--color-primary)'}`, 'aria-hidden': 'true' }, KINDS[k].emoji),
+    // The stop's number (same as on the map), small on the tile; phones show it here instead of the pin.
+    num != null && num !== '' && h('span', { class: 'vtile-num', 'aria-label': `Stop ${num}` }, num),
     h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, it.name || 'No name', accessBadge(it)), sub && h('span', { class: 'vcard-sub' }, sub)),
-    it.cost ? h('span', { class: 'vcard-cost' }, fmtMoney(it.cost, this.cur)) : null,
+    // A day's stops leave the price to the sheet and the day total.
+    it.cost && num == null ? h('span', { class: 'vcard-cost' }, fmtMoney(it.cost, this.cur)) : null,
     h('span', { class: 'vcard-chev', 'aria-hidden': 'true' }, icon('right', 18)));
   }
 
@@ -2057,7 +2060,7 @@ export class TripView {
           h('button', { type: 'button', class: 'day-hd-title', onclick: () => this.daySheet(day.date), title: 'Day details' }, fmtLong(day.date)),
           arrow(-1, 'left', 'Previous day'), arrow(1, 'right', 'Next day')),
         day.subtitle && h('div', { class: 'day-hd-sub', onclick: () => this.daySheet(day.date) }, day.subtitle),
-        (places.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, places.length > 0 && stats), cost ? h('strong', null, fmtMoney(cost, this.cur)) : null)),
+        (places.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, places.length > 0 && stats, places.length > 0 && cost ? ' · ' : '', cost ? fmtMoney(cost, this.cur) : ''))),
       empty
         ? h('div', { class: 'day-empty' },
           h('span', { class: 'vtile big date-tile', style: `--k:${color}`, 'aria-hidden': 'true' }, h('small', null, WEEKDAY.format(parseDate(day.date))), h('strong', null, parseDate(day.date).getUTCDate())),
@@ -2065,7 +2068,7 @@ export class TripView {
           h('p', { class: 'hint' }, isPastDay(day.date) ? 'This day has passed.' : 'Add a place, or drag one from To visit onto this day in the strip above.'),
           !isPastDay(day.date) && h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 18), 'Add something'),
           h('div', { class: 'items empty-drop', 'data-list': day.date }))
-        : [this.renderList(day.date, day.items, color, true), this.addRow(day.date)]);
+        : this.renderList(day.date, day.items, color, true));
   }
 
   async fillDayStats(day, el) {
@@ -2224,7 +2227,7 @@ export class TripView {
       class: `num${hasLL(it) ? '' : ' nopin'}`, style: `--c:${color}`, title: hasLL(it) ? 'Show on map' : 'No location',
       onclick: (e) => { e.stopPropagation(); this.map.reveal(it.id); if (this.layout.offsetWidth < 900 && hasLL(it)) this.toggleMobileMap(); },
     }, h('span', null, num ?? (hasLL(it) ? '' : '?')));
-    wrap.append(h('div', { class: `prow${pin ? ' has-pin' : ''}` }, pin, this.placeCard(it, key)));
+    wrap.append(h('div', { class: `prow${pin ? ' has-pin' : ''}` }, pin, this.placeCard(it, key, pin ? (num ?? (hasLL(it) ? '' : '?')) : null)));
     return wrap;
   }
 

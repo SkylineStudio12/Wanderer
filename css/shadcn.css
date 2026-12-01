@@ -930,3 +930,21 @@ a.travel-dir:hover { color: var(--color-primary); text-decoration: underline; }
 .orb-loading p { margin: 0; font-size: 15px; }
 .toast-orb, .status { display: inline-flex; align-items: center; gap: 8px; }
 .travel-info .orb, .day-stats-text .orb { margin: -4px 0; }
+
+/* Itinerary on phones: no pin column and no timeline line; the stop number sits small on the tile.
+   No ‹ › buttons on phones (swipe or the strip); desktop keeps both. */
+.vcard { position: relative; }
+.vtile-num {
+  position: absolute; left: 6px; top: 6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: none;
+  place-items: center; background: var(--c, var(--color-primary)); color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center;
+  box-shadow: 0 0 0 2px var(--color-card);
+}
+@media (max-width: 900px) {
+  .day .items .prow.has-pin > .num { display: none; }
+  .day .items .item::before { display: none; }
+  .day .items .prow > .vcard { margin-left: 0; }
+  .items .travel, .items .travel:is(*) { padding-left: 24px; }
+  .vtile-num { display: block; }
+  .day-step { display: none; }
+}
+.day-hd-stats > span { color: var(--color-muted-foreground); }
