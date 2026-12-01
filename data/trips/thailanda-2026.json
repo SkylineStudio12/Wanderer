@@ -3239,7 +3239,18 @@
     {
       "date": "2026-11-27",
       "subtitle": "",
-      "items": []
+      "items": [
+        {
+          "id": "i_v1p8y3c",
+          "type": "place",
+          "name": "ABONZO Yama Mitsu อะบอนโซ่ ยามะมิซึ",
+          "kind": "cafe",
+          "time": "12:36",
+          "cost": 500,
+          "visited": true,
+          "rating": 5
+        }
+      ]
     },
     {
       "date": "2026-11-28",
