@@ -2258,20 +2258,38 @@ export class TripView {
         h('span', { class: 'travel-dot', 'aria-hidden': 'true' }, ' · '), info));
   }
 
-  // One leg of the day: the transport as tiles (the current one filled) and Directions.
+  // One leg of the day ("Change transport"): from → to, every way of travelling as an icon tile in
+  // two scrolling rows (the picked one filled, its name, time and distance below), Directions,
+  // and ✓ to keep the choice.
   legSheet(a, b, mode) {
-    let dlg = null;
+    let dlg = null, pick = mode;
     const close = () => dlg?.querySelector('.dialog-x')?.click();
-    const grid = h('div', { class: 'tile-grid' }, Object.entries(MODES).map(([k, m]) => h('button', {
-      type: 'button', class: `tile-opt${k === mode ? ' on' : ''}`, onclick: () => { close(); this.edit(b.id, { travelMode: k }, 'mode', false); },
-    }, h('span', { class: 'tile-ic' }, icon(m.icon, 26)), h('span', { class: 'tile-label' }, m.label))));
-    const body = h('div', { class: 'vsheet' },
-      h('p', { class: 'vsheet-sub leg-route' }, h('strong', null, a.name || 'Previous stop'), ' → ', h('strong', null, b.name || 'This stop')),
-      h('div', { class: 'leg-tiles' }, grid),
-      h('a', { class: 'btn primary vsheet-cta', href: directionsUrl(a, b, mode), target: '_blank', rel: 'noopener' }, icon('directions', 18), 'Directions'));
-    dlg = openDialog({ title: 'Getting there', body, actions: [] });
+    const info = h('p', { class: 'leg-pick' });
+    const dirs = h('a', { class: 'btn primary vsheet-cta', target: '_blank', rel: 'noopener' }, icon('directions', 18), 'Directions');
+    const paint = () => {
+      tiles.forEach((t) => t.classList.toggle('on', t.dataset.mode === pick));
+      const m = MODES[pick];
+      const line = (r) => [m.label, r && `${r.estimated ? '~' : ''}${fmtDuration(r.duration)}`, r && fmtDistance(r.distance)].filter(Boolean).join(' · ');
+      const c = cachedTravel(a, b, pick);
+      info.replaceChildren(c ? line(c) : m.label);
+      if (!c) travel(a, b, pick).then((r) => { if (pick === m.key || MODES[pick] === m) info.textContent = line(r); });
+      dirs.href = directionsUrl(a, b, pick);
+    };
+    const tiles = Object.entries(MODES).map(([k, m]) => h('button', {
+      type: 'button', class: 'leg-tile', 'data-mode': k, title: m.label, 'aria-label': m.label, onclick: () => { pick = k; paint(); },
+    }, icon(m.icon, 26)));
+    const end = (letter, p) => h('div', { class: 'leg-end' }, h('span', { class: 'leg-letter' }, letter), h('span', { class: 'leg-name' }, p.name || 'Stop'));
+    const save = h('button', { type: 'button', class: 'icon-btn leg-save', title: 'Save', 'aria-label': 'Save', onclick: () => { close(); if (pick !== mode) this.edit(b.id, { travelMode: pick }, 'mode', false); } }, icon('check', 22));
+    const body = h('div', { class: 'leg-sheet' },
+      h('div', { class: 'leg-ends' }, end('A', a), end('B', b)),
+      h('div', { class: 'leg-grid', role: 'listbox', 'aria-label': 'How do you get there?' }, tiles),
+      info, dirs);
+    dlg = openDialog({ title: 'Change transport', body, actions: [], headExtra: save });
     dlg.classList.add('vsheet-dialog');
+    paint();
+    requestAnimationFrame(() => tiles.find((t) => t.dataset.mode === pick)?.scrollIntoView({ inline: 'center', block: 'nearest' }));
   }
+
 
 
   // Expanded place card: what the card face doesn't show, as a list, and an Edit button (modal).

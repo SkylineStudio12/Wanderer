@@ -2,13 +2,22 @@
 // (OpenStreetMap data), caches results, and falls back to estimates.
 import { haversine } from './utils.js';
 
+// How you get from one stop to the next. Keys are stored in items' travelMode, so never rename
+// one ("transit" is the bus, kept for older trips). Order = order of the picker.
 export const MODES = {
   walk: { label: 'Walk', icon: 'walk', profile: 'routed-foot', gmaps: 'walking', kmh: 4.5, detour: 1.3 },
+  bike: { label: 'Bicycle', icon: 'bike', profile: 'routed-bike', gmaps: 'bicycling', kmh: 15, detour: 1.3 },
+  scooter: { label: 'Scooter', icon: 'scooter', profile: 'routed-car', factor: 1.15, gmaps: 'driving', kmh: 35, detour: 1.35 },
+  motorbike: { label: 'Motorbike', icon: 'motorbike', profile: 'routed-car', gmaps: 'driving', kmh: 45, detour: 1.35 },
   drive: { label: 'Car', icon: 'car', profile: 'routed-car', gmaps: 'driving', kmh: 45, detour: 1.35 },
-  bike: { label: 'Bike', icon: 'bike', profile: 'routed-bike', gmaps: 'bicycling', kmh: 15, detour: 1.3 },
-  transit: { label: 'Public transport', icon: 'bus', profile: 'routed-car', factor: 1.5, gmaps: 'transit', kmh: 25, detour: 1.4 },
+  taxi: { label: 'Taxi / Grab', icon: 'taxi', profile: 'routed-car', gmaps: 'driving', kmh: 40, detour: 1.35 },
+  tuktuk: { label: 'Tuk-tuk / songthaew', icon: 'tuktuk', profile: 'routed-car', factor: 1.3, gmaps: 'driving', kmh: 30, detour: 1.35 },
+  transit: { label: 'Bus', icon: 'bus', profile: 'routed-car', factor: 1.5, gmaps: 'transit', kmh: 25, detour: 1.4 },
+  train: { label: 'Train', icon: 'train2', gmaps: 'transit', kmh: 55, detour: 1.2, extraMin: 15 },
   flight: { label: 'Plane', icon: 'plane', kmh: 700, detour: 1, extraMin: 30 },
-  boat: { label: 'Boat / ferry', icon: 'boat', kmh: 30, detour: 1.15 },
+  boat: { label: 'Ferry', icon: 'boat', kmh: 30, detour: 1.15, extraMin: 15 },
+  longtail: { label: 'Longtail boat', icon: 'sailboat', kmh: 25, detour: 1.15 },
+  kayak: { label: 'Kayak', icon: 'kayak', kmh: 5, detour: 1.1 },
 };
 
 export function defaultMode(a, b) {
