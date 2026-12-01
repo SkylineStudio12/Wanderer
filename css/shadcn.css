@@ -543,7 +543,12 @@ button.travel-sel .ic { position: static; }
    opaque; the page below starts after them.
    ===================================================================================== */
 :root { --top-inset: env(safe-area-inset-top, 0px); --top-h: calc(64px + var(--top-inset)); }
-html { background: var(--color-background); }
+/* The canvas has the page's own colour (body's --bg, grey in dark mode): wherever the page
+   doesn't reach, e.g. the strip iOS 26 leaves under a home-screen app, it doesn't show as a dark band. */
+html { background: var(--bg); }
+/* Home-screen app on iOS 26: 100dvh stops short of the bottom of the screen (WebKit bug); vh
+   includes the safe area there. */
+@media (display-mode: standalone) { .trip-layout { height: 100vh; } }
 .topbar, .home-top {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1100;
   height: var(--top-h); padding-top: var(--top-inset); background: var(--color-background);
