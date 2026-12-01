@@ -815,3 +815,9 @@ html { background: var(--color-background); }
   .mobile-toggle { right: 21px; bottom: calc(156px + env(safe-area-inset-bottom)) !important; }
   .no-add .mobile-toggle, .show-map .mobile-toggle { bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
 }
+@media (max-width: 900px) {
+  .mobile-toggle, .no-add .mobile-toggle, .show-map .mobile-toggle { width: 58px; height: 58px; right: 18px; }
+  .mobile-toggle { bottom: calc(158px + env(safe-area-inset-bottom)) !important; }
+  .no-add .mobile-toggle, .show-map .mobile-toggle { bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+  .mobile-toggle .ic svg { width: 24px; height: 24px; }
+}
