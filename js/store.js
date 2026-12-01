@@ -5,7 +5,7 @@ export const IDEA_COLOR = '#7c8490';
 export const VISITED_COLOR = '#16a34a';
 
 export const CATEGORIES = {
-  food: 'Food', transport: 'Transport', lodging: 'Accommodation',
+  food: 'Food', transport: 'Transport', lodging: 'Stays',
   activities: 'Activities', shopping: 'Shopping', other: 'Other',
 };
 
@@ -78,7 +78,7 @@ export const CATEGORY_ICONS = {
 
 export const RES_TYPES = {
   flight: { label: 'Flight', plural: 'Flights', emoji: '✈️', icon: 'plane', cat: 'transport' },
-  hotel: { label: 'Accommodation', plural: 'Stays', emoji: '🏨', icon: 'bed', cat: 'lodging' },
+  hotel: { label: 'Stay', plural: 'Stays', emoji: '🏨', icon: 'bed', cat: 'lodging' },
   rental: { label: 'Rental', plural: 'Rentals', emoji: '🛵', icon: 'car', cat: 'transport' },
   train: { label: 'Train', plural: 'Trains', emoji: '🚆', icon: 'train', cat: 'transport' },
   bus: { label: 'Bus', plural: 'Buses', emoji: '🚌', icon: 'bus', cat: 'transport' },
