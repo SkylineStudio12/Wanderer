@@ -1860,22 +1860,19 @@ export class TripView {
     else stats.textContent = places.length ? '1 place' : '';
 
     const toggle = () => { collapsed ? this.collapsed.delete(id) : this.collapsed.add(id); this.renderContent(); };
-    // Header card: date and subtitle, the day's route stats, collapse chevron and options.
+    const d = parseDate(day.date);
+    const cost = day.items.reduce((a, it) => a + (it.cost || 0), 0);
+    const sub = [day.subtitle, !day.subtitle && !places.length && 'Nothing planned', places.length > 0 && stats].filter(Boolean);
+    // Header: a compact card like the places (date tile in the day's colour, date, subtitle and
+    // stats, cost); a tap opens daySheet(); the chevron folds the day.
     return h('section', { class: `day${collapsed ? ' collapsed' : ''}`, id, style: `--c:${color}` },
-      h('div', { class: 'day-card' },
-        h('div', { class: 'day-head' },
-          h('h3', { onclick: () => this.setMapFocus(day.date), title: 'Show this day on the map' }, h('span', { class: 'dot', style: { background: color } }), fmtLong(day.date)),
-          h('button', { class: 'icon-btn day-more', title: 'Day options', onclick: (e) => this.dayMenu(e.currentTarget, day) }, icon('more')),
-          chevBtn(!collapsed, toggle)),
-        h('div', { class: 'day-sub' },
-          h('input', {
-            class: 'subtitle', placeholder: 'Add a subtitle', value: day.subtitle,
-            oninput: (e) => this.store.mutate((t) => { const d = t.days.find((x) => x.date === day.date); if (d) d.subtitle = e.target.value; }, { soft: true, coalesce: `${day.date}:subtitle` }),
-          })),
-        !collapsed && places.length > 1 && h('div', { class: 'day-stats' },
-          places.length > 2 && h('button', { class: 'link-btn', onclick: () => this.optimizeDay(day.date) }, icon('route', 16), 'Optimize'),
-          stats,
-          h('a', { class: 'link-btn', href: routeUrl(places.slice(0, 10)), target: '_blank', rel: 'noopener', title: 'Open the day’s route in Google Maps' }, icon('external', 14), 'Route'))),
+      h('div', { class: 'day-row' },
+        h('button', { type: 'button', class: 'vcard day-vcard', onclick: () => this.daySheet(day.date) },
+          h('span', { class: 'vtile date-tile', style: `--k:${color}`, 'aria-hidden': 'true' }, h('small', null, WEEKDAY.format(d)), h('strong', null, d.getUTCDate())),
+          h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, fmtLong(day.date)),
+            h('span', { class: 'vcard-sub' }, ...sub.flatMap((x, i) => (i ? [' · ', x] : [x])))),
+          cost ? h('span', { class: 'vcard-cost' }, fmtMoney(cost, this.cur)) : null),
+        h('button', { type: 'button', class: 'icon-btn day-fold', title: collapsed ? 'Show the day' : 'Fold the day', 'aria-label': collapsed ? 'Show the day' : 'Fold the day', 'aria-expanded': String(!collapsed), onclick: toggle }, icon(collapsed ? 'down' : 'up', 20))),
       !collapsed && [
         this.renderList(day.date, day.items, color, true),
         this.addRow(day.date),
@@ -1901,6 +1898,43 @@ export class TripView {
       order.forEach((o, k) => { items[slots[k]] = pts[o]; });
     });
     toast('Places reordered by distance. Press Ctrl+Z to undo.');
+  }
+
+  // A day in a sheet: date, subtitle (editable), what the day holds, and its actions.
+  daySheet(date) {
+    const day = this.trip.days.find((x) => x.date === date);
+    if (!day) return;
+    const idx = this.trip.days.indexOf(day);
+    const color = DAY_COLORS[idx % DAY_COLORS.length];
+    const d = parseDate(date);
+    const pts = day.items.filter(hasLL);
+    const places = day.items.filter((x) => x.type !== 'note');
+    const cost = day.items.reduce((a, it) => a + (it.cost || 0), 0);
+    let dlg = null;
+    const close = () => dlg?.querySelector('.dialog-x')?.click();
+    const more = h('button', { type: 'button', class: 'icon-btn dialog-x sheet-more', title: 'Options', 'aria-label': 'Options', onclick: () => {
+      close(); this.dayMenu(this.content.querySelector(`#day-${CSS.escape(date)}`) || this.content, day);
+    } }, icon('more', 20));
+    const subtitle = h('input', { value: day.subtitle || '', placeholder: 'e.g. Arrival in Bangkok, Ari',
+      oninput: (e) => this.store.mutate((t) => { const x = t.days.find((y) => y.date === date); if (x) x.subtitle = e.target.value; }, { soft: true, coalesce: `${date}:subtitle` }) });
+    const stats = h('span', null, pts.length > 1 ? '…' : `${places.length} ${places.length === 1 ? 'place' : 'places'}`);
+    if (pts.length > 1) this.fillDayStats(day, stats);
+    const action = (ic, label, fn, disabled) => h('button', { type: 'button', class: 'tile-opt day-act', disabled: !!disabled, onclick: () => { close(); fn(); } }, h('span', { class: 'tile-ic' }, icon(ic, 24)), h('span', { class: 'tile-label' }, label));
+    const body = h('div', { class: 'vsheet' },
+      h('span', { class: 'vtile big date-tile', style: `--k:${color}`, 'aria-hidden': 'true' }, h('small', null, WEEKDAY.format(d)), h('strong', null, d.getUTCDate())),
+      h('h2', { class: 'vsheet-title' }, fmtLong(date)),
+      h('p', { class: 'vsheet-sub' }, [`Day ${idx + 1} of ${this.trip.days.length}`, cost && fmtMoney(cost, this.cur)].filter(Boolean).join(' · ')),
+      h('div', { class: 'form day-form' }, h('label', { class: 'field' }, h('span', null, 'Subtitle'), subtitle)),
+      h('div', { class: 'vsheet-rows' }, h('div', { class: 'vsheet-row' }, h('span', { class: 'vsheet-ic' }, icon('route', 20)), h('div', null, h('strong', null, 'The day'), h('div', null, stats)))),
+      h('div', { class: 'tile-grid day-acts' },
+        action('map', 'Show on map', () => { this.setMapFocus(date); if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); }),
+        action('route', 'Optimize', () => this.optimizeDay(date), pts.length < 3),
+        action('external', 'Route', () => window.open(routeUrl(pts.slice(0, 10)), '_blank', 'noopener'), pts.length < 2),
+        action('note', 'Add a note', () => this.addNote(date))));
+    dlg = openDialog({ title: '', body, actions: [], headExtra: more });
+    dlg.classList.add('vsheet-dialog');
+    const before = day.subtitle || '';
+    dlg.addEventListener('close', () => { if (subtitle.value !== before) this.renderContent(); });
   }
 
   dayMenu(anchor, day) {
