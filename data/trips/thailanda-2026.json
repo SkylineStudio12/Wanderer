@@ -3248,7 +3248,11 @@
           "time": "12:36",
           "cost": 500,
           "visited": true,
-          "rating": 5
+          "rating": 5,
+          "address": "362, Mae Yao, Mueang Chiang Rai District, Chiang Rai 57100",
+          "photos": [
+            "assets/uploads/visited/i_v1p8y3c-mx4mi86t0.webp"
+          ]
         }
       ]
     },
