@@ -2068,7 +2068,7 @@ export class TripView {
             oninput: (e) => this.store.mutate((t) => { const x = t.days.find((y) => y.date === day.date); if (x) x.subtitle = e.target.value; }, { soft: true, coalesce: `${day.date}:subtitle` }),
             onkeydown: (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); },
           }),
-          h('button', { type: 'button', class: 'btn small day-map', title: 'Show this day on the map', onclick: () => { this.setMapFocus(day.date); if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); else this.map.shown?.(); } }, icon('map', 16), 'Map'),
+          h('button', { type: 'button', class: 'icon-btn day-map', title: 'Show this day on the map', 'aria-label': 'Show this day on the map', onclick: () => { this.setMapFocus(day.date); if (this.layout.offsetWidth < 900 && !this.layout.classList.contains('show-map')) this.toggleMobileMap(); else this.map.shown?.(); } }, icon('map', 20)),
           h('button', { type: 'button', class: 'icon-btn day-more', title: 'Day options', 'aria-label': 'Day options', onclick: () => this.daySheet(day.date) }, icon('more', 20)),
           arrow(-1, 'left', 'Previous day'), arrow(1, 'right', 'Next day')),
         (places.length > 0 || cost > 0) && h('div', { class: 'day-hd-stats' }, h('span', null, places.length > 0 && stats, places.length > 0 && cost ? ' · ' : '', cost ? fmtMoney(cost, this.cur) : ''))),
