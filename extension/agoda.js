@@ -1,13 +1,13 @@
 // Wanderer: Agoda search results (see common.js). Agoda shows the price per night by default;
 // when its "total stay" display is on, the price is taken as the total.
 (() => {
-  const { $, text, parsePrice, nightsBetween, sourceLabel, clean, isHostel } = window.wandererKit;
+  const { $, text, parsePrice, isoDate, nightsBetween, sourceLabel, clean, isHostel } = window.wandererKit;
   const CARD = '[data-selenium="hotel-item"], li[data-hotelid], [data-element-name="property-card"]';
 
   function search() {
     const q = new URLSearchParams(location.search);
-    const checkIn = q.get('checkIn') || q.get('checkin');
-    let checkOut = q.get('checkOut') || q.get('checkout');
+    const checkIn = isoDate(q.get('checkIn') || q.get('checkin'));
+    let checkOut = isoDate(q.get('checkOut') || q.get('checkout'));
     const los = Number(q.get('los'));
     if (checkIn && !checkOut && los > 0) {
       const d = new Date(`${checkIn}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + los);

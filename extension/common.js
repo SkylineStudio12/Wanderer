@@ -41,6 +41,11 @@ window.wandererKit = (() => {
     return Number.isFinite(amount) ? { amount, currency } : null;
   }
 
+  // "2026-12-5" or "2026-12-05" → "2026-12-05"; anything else → null (Agoda sometimes leaves out the zeros).
+  const isoDate = (v) => {
+    const m = String(v || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null;
+  };
   const nightsBetween = (a, b) => { const n = a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : null; return n > 0 ? n : null; };
   const sourceLabel = (site) => { const d = new Date(); return `${site}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
   // Hostels are never sent: by name ("… Hostel", "Backpackers"), by the property type the site
@@ -73,7 +78,7 @@ window.wandererKit = (() => {
     return null;
   }
   const clean = (h) => Object.fromEntries(Object.entries(h).filter(([, v]) => v !== undefined && v !== '' && v !== null && !Number.isNaN(v)));
-  return { DEFAULT_APP, store, $, text, MON, parsePrice, nightsBetween, sourceLabel, clean, isHostel, coordsFromPage };
+  return { DEFAULT_APP, store, $, text, MON, parsePrice, isoDate, nightsBetween, sourceLabel, clean, isHostel, coordsFromPage };
 })();
 
 // site = { name, search() → { checkIn, checkOut, nights, dest, adults }, readCards() → hotels[], count() → number }

@@ -1,10 +1,10 @@
 // Wanderer: Booking.com results page (see common.js).
 (() => {
-  const { $, text, parsePrice, nightsBetween, sourceLabel, clean, isHostel } = window.wandererKit;
+  const { $, text, parsePrice, isoDate, nightsBetween, sourceLabel, clean, isHostel } = window.wandererKit;
 
   function search() {
     const q = new URLSearchParams(location.search);
-    let checkIn = q.get('checkin'), checkOut = q.get('checkout');
+    let checkIn = isoDate(q.get('checkin')), checkOut = isoDate(q.get('checkout'));
     if (!checkIn && q.get('checkin_year')) {
       const d = (p) => `${q.get(`${p}_year`)}-${String(q.get(`${p}_month`)).padStart(2, '0')}-${String(q.get(`${p}_monthday`)).padStart(2, '0')}`;
       checkIn = d('checkin'); checkOut = d('checkout');
