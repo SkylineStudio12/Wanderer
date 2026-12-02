@@ -4196,25 +4196,6 @@
       "image": "https://pix8.agoda.net/hotelImages/32723442/-1/02a428a1a5bf9f5c82fb181d340b3c00.jpg?ce=0"
     },
     {
-      "pricePerNight": 27,
-      "totalPrice": 377,
-      "rating": 8.6,
-      "reviews": 111,
-      "name": "Farm Bungalow",
-      "group": "Ao Nang 5 Dec–19 Dec",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "description": "2.2 km from Ao Nang · Bungalow with Patio",
-      "source": "Booking.com, 30 Nov 2026",
-      "url": "https://www.booking.com/hotel/th/farm-bungalow.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
-      "image": "https://cf.bstatic.com/xdata/images/hotel/square600/631701903.webp?k=805188edb2608cd759a8da871c65d90ae6b9e29f1735b9d04729b32f4d28043b&o=",
-      "id": "h_tdhzbcr",
-      "lat": 8.033017250630678,
-      "lng": 98.85629482604858,
-      "address": "Ban Ao Nam Mao, Krabi"
-    },
-    {
       "pricePerNight": 35,
       "totalPrice": 485,
       "rating": 8.9,
@@ -4295,26 +4276,6 @@
       "id": "h_xmgdi4a",
       "lat": 8.0649,
       "lng": 98.9162
-    },
-    {
-      "pricePerNight": 18,
-      "totalPrice": 258,
-      "rating": 8.6,
-      "reviews": 530,
-      "name": "Krabi P.N. Boutique House",
-      "group": "Krabi 5 Dec–19 Dec",
-      "area": "Krabi Town, Krabi",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "description": "City center",
-      "source": "Agoda, 30 Nov 2026",
-      "url": "https://www.agoda.com/krabi-p-n-boutique-house/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
-      "image": "https://pix8.agoda.net/hotelImages/2094074/0/1b397f5f6f2d1df244ea7d41b5a42b1d.jpeg?ce=3",
-      "id": "h_6i9qm9q",
-      "lat": 8.06998,
-      "lng": 98.91378,
-      "address": "140/7 Soi Maharat 24-26, Pak Nam, Krabi Town"
     }
   ],
   "rangeKm": 25
