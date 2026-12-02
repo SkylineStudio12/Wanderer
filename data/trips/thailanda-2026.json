@@ -4326,7 +4326,8 @@
       "lat": 8.08411,
       "lng": 98.90329,
       "area": "Krabi Town, Krabi",
-      "cancellation": "Free cancellation"
+      "cancellation": "Free cancellation",
+      "favorite": true
     },
     {
       "pricePerNight": 21,
