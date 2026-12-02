@@ -3417,9 +3417,11 @@
           "time": "13:43",
           "notes": "Azi lucram si mancam de aici. Azi luam biletele pentru Krabi",
           "address": "25, เทศบาลเมืองแม่โจ้ San Sai District, Chiang Mai 50290",
-          "visited": true
+          "visited": true,
+          "travelMode": "motorbike"
         }
-      ]
+      ],
+      "returnMode": "motorbike"
     },
     {
       "date": "2026-12-03",
