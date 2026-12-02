@@ -4236,24 +4236,6 @@
       "favorite": true
     },
     {
-      "pricePerNight": 19,
-      "totalPrice": 266,
-      "rating": 8.1,
-      "reviews": 374,
-      "name": "My Pumpkin Bungalow Krabi",
-      "group": "Ao Nang 5 Dec–19 Dec",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "description": "8.5 km from Ao Nang · Deluxe Queen Room",
-      "source": "Booking.com, 30 Nov 2026",
-      "url": "https://www.booking.com/hotel/th/my-pumpkin-bungalow-krabi.en-gb.html?checkin=2026-12-05&checkout=2026-12-19&group_adults=2",
-      "image": "https://cf.bstatic.com/xdata/images/hotel/square600/737083732.webp?k=002fb7c141eb5ee8baf55463329a12200f54460dd8f19f8955ce4f9f17fee7e2&o=",
-      "id": "h_dmbtalt",
-      "lat": 8.066242023194482,
-      "lng": 98.91083575295994
-    },
-    {
       "pricePerNight": 33,
       "totalPrice": 462,
       "rating": 8.6,
@@ -4294,26 +4276,6 @@
       "lat": 8.06274,
       "lng": 98.91707,
       "address": "1-3 Soi Maharaj 2, Pak Nam, Krabi Town"
-    },
-    {
-      "pricePerNight": 37,
-      "totalPrice": 520,
-      "rating": 8.5,
-      "reviews": 1431,
-      "name": "The Nice Hotel",
-      "group": "Krabi 5 Dec–19 Dec",
-      "area": "Krabi Town, Krabi",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "cancellation": "Free cancellation",
-      "description": "30 m to center",
-      "source": "Agoda, 30 Nov 2026",
-      "url": "https://www.agoda.com/the-nice-hotel/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
-      "image": "https://pix8.agoda.net/hotelImages/1602831/0/1bdbfdc31ca07c925a669571790a84de.jpeg?ce=3",
-      "id": "h_r40tvpb",
-      "lat": 8.06568,
-      "lng": 98.91222
     },
     {
       "pricePerNight": 30,
