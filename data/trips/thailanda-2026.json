@@ -3394,7 +3394,11 @@
           "lat": 18.91384,
           "lng": 99.13122,
           "travelMode": "motorbike",
-          "visited": true
+          "visited": true,
+          "rating": 5,
+          "photos": [
+            "assets/uploads/visited/i_lyoqv14-mx5fspvx0.webp"
+          ]
         }
       ]
     },
