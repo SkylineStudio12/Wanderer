@@ -52,6 +52,7 @@ async function runCalendar({ app, trip, hotels }) {
   running = true; cancelled = false;
   const steps = hotels.flatMap((h) => datesOf(h).map((date) => ({ h, date })));
   const nightly = new Map(hotels.map((h) => [h.id, {}]));
+  const debugs = []; // the first nights without a price, for "Copy report"
   const results = [];
   await setProgress({ running: true, mode: 'calendar', done: 0, total: steps.length, current: '', results });
   const win = await chrome.windows.create({ url: 'about:blank', focused: false, width: 1100, height: 900, state: 'normal' });
@@ -65,6 +66,7 @@ async function runCalendar({ app, trip, hotels }) {
       const r = await priceOf(tabId, withDates(h.url, date, 1));
       const p = r?.price;
       nightly.get(h.id)[date] = p ? { price: p.amount, currency: p.currency || h.currency, room: p.room || undefined } : r?.soldOut ? { soldOut: true } : { unknown: true };
+      if (!p && debugs.length < 4) debugs.push({ hotel: h.name, date, soldOut: !!r?.soldOut, debug: r ? r.debug : { note: 'The page sent nothing within 50 s' } });
     }
   } finally {
     clearInterval(keepAlive);
@@ -76,7 +78,7 @@ async function runCalendar({ app, trip, hotels }) {
     const n = Object.values(nightly.get(h.id));
     results.push({ id: h.id, name: h.name, ok: n.some((x) => x.price != null), nights: n.length, priced: n.filter((x) => x.price != null).length, full: n.filter((x) => x.soldOut).length });
   }
-  await setProgress({ running: false, mode: 'calendar', done: steps.length, total: steps.length, results, cancelled, finishedAt: Date.now() });
+  await setProgress({ running: false, mode: 'calendar', done: steps.length, total: steps.length, results, debugs, cancelled, finishedAt: Date.now() });
   const now = new Date(), pad = (n) => String(n).padStart(2, '0');
   const at = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`; // local time
   const payload = hotels.filter((h) => Object.keys(nightly.get(h.id)).length).map((h) => ({ id: h.id, name: h.name, nightly: nightly.get(h.id), nightlyAt: at }));

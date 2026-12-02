@@ -17,7 +17,7 @@
     : '.hprt-table .bui-price-display__value, .hprt-table .prco-valign-middle-helper, [data-testid="price-and-discounted-price"], .hprt-price-block .prco-valign-middle-helper';
   // A hotel with nothing left for the dates (not one room type that's gone: those say "of this room").
   const SOLD_OUT = agoda
-    ? /sold out (?:for|on) your dates|this property is sold out|no rooms available (?:for|on) your dates/i
+    ? /(?:we(?:'|’)re|we are) sold out(?! of this)|this property is sold out|no rooms available (?:for|on) your dates/i
     : /no availability on our site|there are no available rooms|we have no availability/i;
   // The room type an offer belongs to: the nearest room name above it on the page.
   const roomOf = (el) => {
@@ -45,11 +45,19 @@
     const perNight = agoda ? !total : /per night|\/\s*night/i.test(around);
     return { ...p, perNight, room: roomOf(el) };
   }).filter(Boolean);
+  // Fallback when none of the known hooks is on the page: short price texts ("€ 35", "35 EUR")
+  // inside the room list (any element whose test id or name mentions a room).
+  const PRICE_ONLY = /^(?:(?:€|EUR|US\$|USD|THB|฿|RON|lei|£|GBP)\s?\d[\d.,]*|\d[\d.,]*\s?(?:€|EUR|USD|THB|฿|RON|lei|£|GBP))$/i;
+  const fallback = () => [...document.querySelectorAll('[data-testid*="room" i] *, [data-element-name*="room" i] *, [data-selenium*="room" i] *, .hprt-table *')]
+    .filter((el) => !el.children.length && PRICE_ONLY.test(text(el)))
+    .map((el) => { const p = parsePrice(text(el)); return p && p.amount >= 5 ? { ...p, perNight: agoda ? !/total|\d+ nights/i.test(text(el.parentElement?.parentElement)) : false, room: roomOf(el) } : null; })
+    .filter(Boolean);
   const deadline = Date.now() + 42000;
   let found = [], y = 0;
   while (Date.now() < deadline) {
     found = read();
-    if (found.length) { await sleep(1500); found = read(); break; } // let the rest of the rooms load
+    if (!found.length && Date.now() > deadline - 30000) found = fallback(); // give the known hooks 12 s first
+    if (found.length) { await sleep(1500); found = read(); if (!found.length) found = fallback(); break; } // let the rest of the rooms load
     y += 700; if (y > document.documentElement.scrollHeight) y = 0;
     window.scrollTo(0, y);
     await sleep(800);

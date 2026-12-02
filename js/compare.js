@@ -457,6 +457,9 @@ export class CompareView {
     const dates = [...new Set(hotels.flatMap((x) => Object.keys(x.nightly)))].sort();
     const moveCost = Number.isFinite(this.trip.moveCost) ? this.trip.moveCost : 15;
     const plan = planNights(hotels, dates, moveCost);
+    // Nights no hotel could be read for (the page didn't load or the price wasn't found) aren't "full".
+    const state = (d) => (hotels.some((x) => x.nightly[d]?.price != null) ? 'priced' : hotels.some((x) => x.nightly[d]?.soldOut) ? 'full' : 'unread');
+    const fullNights = plan.gaps.filter((d) => state(d) === 'full'), unread = plan.gaps.filter((d) => state(d) === 'unread');
     const money = (v) => fmtMoney(Math.round(v), cur);
     const dm = (d) => fmtDayMonthYear(d).replace(/\s\d{4}$/, '');
     // The best single hotel for every night (no moving), to show what the plan saves.
@@ -471,7 +474,7 @@ export class CompareView {
       h('div', { class: 'np-head' },
         h('h3', null, 'Night by night'),
         h('p', { class: 'hint' }, `Cheapest room each night${at ? `, checked ${at}` : ''}. A move costs `, costInput, ` ${cur}.`)),
-      h('div', { class: 'np-plan' },
+      !plan.blocks.length ? h('p', { class: 'np-gap' }, `No price could be read in the last check${fullNights.length ? ` (${fullNights.length} nights showed as full)` : ''}. Run “Night by night” in the extension again; if it happens again, press “Copy report” there and send it.`) : h('div', { class: 'np-plan' },
         plan.blocks.map((b, i) => h('div', { class: 'np-block' },
           h('span', { class: 'np-step', 'aria-hidden': 'true' }, i + 1),
           h('div', { class: 'np-main' },
@@ -479,7 +482,8 @@ export class CompareView {
             h('span', { class: 'hint' }, [`${dm(b.from)} – ${dm(addDays(b.from, b.nights))}`, `${b.nights} ${b.nights === 1 ? 'night' : 'nights'}`, b.rooms.join(' / ')].filter(Boolean).join(' · '))),
           h('div', { class: 'np-side' }, h('strong', null, money(b.cost)),
             b.hotel.url && h('a', { href: linkWithDates(b.hotel.url, b.from, b.nights), target: '_blank', rel: 'noopener', class: 'np-book' }, 'Check & book', icon('external', 13))))),
-        plan.gaps.length > 0 && h('p', { class: 'np-gap' }, `No hotel had a room free on ${plan.gaps.map(dm).join(', ')}.`),
+        fullNights.length > 0 && h('p', { class: 'np-gap' }, `No hotel had a room free on ${fullNights.map(dm).join(', ')}.`),
+        unread.length > 0 && h('p', { class: 'np-gap' }, `No price could be read for ${unread.map(dm).join(', ')}: check those nights again.`),
         h('div', { class: 'np-total' },
           h('span', null, `${plan.blocks.reduce((t, b) => t + b.nights, 0)} nights${plan.moves ? ` · ${plan.moves} ${plan.moves === 1 ? 'move' : 'moves'}` : ''}`),
           h('strong', null, money(plan.total - plan.moves * moveCost)),
@@ -526,7 +530,7 @@ export class CompareView {
       x.image ? h('span', { class: 'vtile photo' }, h('img', { src: x.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('span', null, '🏨')) }))
         : h('span', { class: 'vtile', style: '--k:#3d6fe0', 'aria-hidden': 'true' }, '🏨'),
       h('span', { class: 'vcard-main' }, h('span', { class: 'vcard-title' }, x.favorite && h('span', { class: 'fav-dot', 'aria-label': 'Favourite' }, '♥ '), x.name), sub && h('span', { class: 'vcard-sub' }, sub)),
-      x.pricePerNight != null ? h('span', { class: 'vcard-cost' }, money(x, x.pricePerNight), h('small', null, '/night')) : null,
+      x.pricePerNight != null ? h('span', { class: 'vcard-cost cmp-cost' }, money(x, x.pricePerNight), h('small', null, 'per night')) : null,
       h('span', { class: 'vcard-chev', 'aria-hidden': 'true' }, icon('right', 18))));
   }
 

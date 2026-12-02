@@ -83,6 +83,12 @@ function progress(st) {
   if (st && !busy && st.results?.length) {
     if (st.mode === 'calendar') {
       $('hint').textContent = st.results.map((r) => `${r.name}: ${r.priced} of ${r.nights} nights priced${r.full ? `, ${r.full} full` : ''}`).join(' · ') + (st.cancelled ? '. Stopped.' : '. Wanderer opened: press Apply, then see Night by night in Compare stays.');
+      if (st.debugs?.length) {
+        const a = document.createElement('a');
+        a.href = '#'; a.textContent = ' Copy report'; a.style.color = '#2f66f2';
+        a.onclick = async (e) => { e.preventDefault(); await navigator.clipboard.writeText(JSON.stringify({ version: chrome.runtime.getManifest().version, mode: 'calendar', failed: st.debugs }, null, 2)); a.textContent = ' Report copied'; };
+        $('hint').append(a);
+      }
       count(); return;
     }
     const ok = st.results.filter((r) => r.ok).length;

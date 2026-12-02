@@ -1207,3 +1207,7 @@ button.travel::before, .items button.travel:is(*)::before { left: calc(var(--tl-
 .np-grid td.np-on { background: var(--color-primary-fill, var(--color-primary)); color: #fff; }
 .np-grid td.np-full { color: var(--color-muted-foreground); background: none; border: var(--border-w) dashed var(--color-border); }
 .np-grid td.np-unknown { color: var(--color-muted-foreground); background: none; }
+
+/* Compare stays list card: "per night" under the price */
+.vcard-cost.cmp-cost { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.vcard-cost.cmp-cost small { margin: 2px 0 0; }
