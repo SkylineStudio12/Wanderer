@@ -1178,3 +1178,32 @@ button.travel::before, .items button.travel:is(*)::before { left: calc(var(--tl-
 .media-add-pill { gap: 8px; padding: 0 22px; height: 52px; border-radius: var(--radius-pill); font-weight: 600; font-size: var(--text-card);
   background: var(--color-foreground); color: var(--color-background); border: 0; box-shadow: var(--shadow-float); }
 .media-add-pill:hover { background: var(--color-foreground); opacity: .92; }
+
+/* Compare stays: Night by night (nightPlanner in js/compare.js) */
+.np { margin: var(--space-4) 0 var(--space-6); padding: var(--space-5); border: var(--border-w) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-card); }
+.np-head h3 { margin: 0 0 var(--space-1); font-size: var(--text-section); font-weight: 700; }
+.np-head .hint { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.np-cost { width: 64px; padding: 4px 8px; border: var(--border-w) solid var(--color-input); border-radius: 10px; font: inherit; background: var(--input-bg); color: var(--color-foreground); }
+.np-plan { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+.np-block { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: var(--space-3); border-radius: var(--radius); background: var(--color-muted); }
+.np-step { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; background: var(--color-primary-fill, var(--color-primary)); }
+.np-main { display: flex; flex-direction: column; min-width: 0; }
+.np-main strong { font-weight: 600; }
+.np-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.np-book { font-size: var(--text-small); color: var(--color-primary); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.np-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-1) 0; }
+.np-total strong { font-size: var(--text-card); font-weight: 700; margin-left: auto; }
+.np-save { flex-basis: 100%; text-align: right; color: #1f9d84; font-weight: 600; font-size: var(--text-small); }
+.np-gap { margin: 0; color: var(--color-destructive); font-size: var(--text-small); }
+.np-note { margin: var(--space-1) 0 0; }
+.np-scroll { overflow-x: auto; margin-top: var(--space-4); }
+.np-grid { border-collapse: separate; border-spacing: 3px; font-size: var(--text-small); }
+.np-grid th { font-weight: 600; text-align: center; color: var(--color-muted-foreground); }
+.np-grid thead th { min-width: 40px; line-height: 1.1; }
+.np-grid thead th small { display: block; font-size: 11px; font-weight: 600; }
+.np-grid tbody th { text-align: left; color: var(--color-foreground); padding-right: var(--space-2); white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; position: sticky; left: 0; background: var(--color-card); }
+.np-grid td { text-align: center; padding: 6px 4px; border-radius: 8px; background: var(--color-muted); font-variant-numeric: tabular-nums; }
+.np-grid td.np-min { font-weight: 700; }
+.np-grid td.np-on { background: var(--color-primary-fill, var(--color-primary)); color: #fff; }
+.np-grid td.np-full { color: var(--color-muted-foreground); background: none; border: var(--border-w) dashed var(--color-border); }
+.np-grid td.np-unknown { color: var(--color-muted-foreground); background: none; }

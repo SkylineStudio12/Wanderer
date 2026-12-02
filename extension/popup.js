@@ -41,7 +41,7 @@ async function loadStays() {
 }
 
 function paint(st) {
-  const res = new Map((st?.results || []).map((r) => [r.id, r]));
+  const res = new Map((st?.mode === 'calendar' ? [] : st?.results || []).map((r) => [r.id, r]));
   if (!stays.length) { $('list').innerHTML = '<div class="empty">No stays in Compare stays for this trip.</div>'; $('go').disabled = true; return; }
   const groups = [...new Set(stays.map((x) => x.group || ''))];
   $('list').innerHTML = groups.map((g) => `${g ? `<div class="group">${esc(g)}</div>` : ''}${stays.filter((x) => (x.group || '') === g).map((x) => {
@@ -64,6 +64,9 @@ function count() {
   const n = [...$('list').querySelectorAll('input:checked')].length;
   $('go').textContent = n ? `Update ${n}` : 'Update';
   $('go').disabled = !n || $('go').dataset.busy === '1';
+  const nights = stays.filter((x) => [...$('list').querySelectorAll('input:checked')].some((b) => b.dataset.id === x.id)).reduce((t, x) => t + (nightsOf(x) || 0), 0);
+  $('cal').textContent = nights ? `Night by night (${nights})` : 'Night by night';
+  $('cal').disabled = !nights || $('go').dataset.busy === '1';
 }
 
 function progress(st) {
@@ -72,10 +75,16 @@ function progress(st) {
   $('cancel').hidden = !busy;
   $('progress').hidden = !busy;
   if (busy) {
-    $('ptext').textContent = `${st.done + 1} of ${st.total}: ${st.current}. You can close this; a window opens each hotel in turn.`;
+    $('ptext').textContent = st.mode === 'calendar'
+      ? `${st.done + 1} of ${st.total}: ${st.current}. About ${Math.ceil(((st.total - st.done) * 20) / 60)} min left. You can close this.`
+      : `${st.done + 1} of ${st.total}: ${st.current}. You can close this; a window opens each hotel in turn.`;
     $('pbar').style.width = `${Math.round((st.done / st.total) * 100)}%`;
   }
   if (st && !busy && st.results?.length) {
+    if (st.mode === 'calendar') {
+      $('hint').textContent = st.results.map((r) => `${r.name}: ${r.priced} of ${r.nights} nights priced${r.full ? `, ${r.full} full` : ''}`).join(' · ') + (st.cancelled ? '. Stopped.' : '. Wanderer opened: press Apply, then see Night by night in Compare stays.');
+      count(); return;
+    }
     const ok = st.results.filter((r) => r.ok).length;
     $('hint').textContent = st.error ? `Stopped: ${st.error}` : `${ok} of ${st.results.length} updated${ok && !st.cancelled ? '. Wanderer opened: press Apply.' : '.'}`;
     const failed = st.results.filter((r) => !r.ok);
@@ -89,13 +98,15 @@ function progress(st) {
   count();
 }
 
-$('go').addEventListener('click', async () => {
+async function start(type) {
   const ids = new Set([...$('list').querySelectorAll('input:checked')].map((b) => b.dataset.id));
-  const hotels = stays.filter((x) => ids.has(x.id)).map((x) => ({ id: x.id, name: x.name, url: x.url, nights: nightsOf(x), pricePerNight: x.pricePerNight, currency: x.currency }));
+  const hotels = stays.filter((x) => ids.has(x.id)).map((x) => ({ id: x.id, name: x.name, url: x.url, nights: nightsOf(x), pricePerNight: x.pricePerNight, currency: x.currency, checkIn: x.checkIn, checkOut: x.checkOut }));
   await chrome.storage.sync.set({ app: base(), trip: $('trip').value });
-  const r = await chrome.runtime.sendMessage({ type: 'wanderer:refresh', app: base(), trip: $('trip').value, hotels });
+  const r = await chrome.runtime.sendMessage({ type, app: base(), trip: $('trip').value, hotels });
   if (!r?.ok) $('hint').textContent = r?.error || 'Could not start.';
-});
+}
+$('go').addEventListener('click', () => start('wanderer:refresh'));
+$('cal').addEventListener('click', () => start('wanderer:calendar'));
 $('cancel').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'wanderer:cancel' }));
 $('trip').addEventListener('change', loadStays);
 $('app').addEventListener('change', loadTrips);

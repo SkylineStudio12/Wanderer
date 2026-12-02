@@ -13,9 +13,9 @@ const setProgress = (p) => chrome.storage.local.set({ refresh: p });
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg?.type === 'wanderer:job?') { reply(!!sender.tab && jobTabs.has(sender.tab.id)); return; }
   if (msg?.type === 'wanderer:price') { waiting.get(sender.tab?.id)?.(msg); return; }
-  if (msg?.type === 'wanderer:refresh') {
+  if (msg?.type === 'wanderer:refresh' || msg?.type === 'wanderer:calendar') {
     if (running) { reply({ ok: false, error: 'Already updating.' }); return; }
-    run(msg).catch((e) => setProgress({ running: false, error: String(e?.message || e) }));
+    (msg.type === 'wanderer:calendar' ? runCalendar : run)(msg).catch((e) => setProgress({ running: false, error: String(e?.message || e) }));
     reply({ ok: true });
     return;
   }
@@ -30,6 +30,61 @@ function priceOf(tabId, url) {
     waiting.set(tabId, done);
     chrome.tabs.update(tabId, { url }).catch(() => done(null));
   });
+}
+
+// A hotel link with other dates: Agoda takes checkIn + los, Booking.com checkin + checkout.
+function withDates(url, checkIn, nights) {
+  const u = new URL(url);
+  const out = new Date(`${checkIn}T00:00:00Z`); out.setUTCDate(out.getUTCDate() + nights);
+  if (/agoda\./.test(u.hostname)) { u.searchParams.set('checkIn', checkIn); u.searchParams.set('los', String(nights)); u.searchParams.delete('checkOut'); }
+  else { u.searchParams.set('checkin', checkIn); u.searchParams.set('checkout', out.toISOString().slice(0, 10)); }
+  return u.toString();
+}
+const datesOf = (h) => {
+  const out = [];
+  if (!h.checkIn || !h.checkOut) return out;
+  for (let d = new Date(`${h.checkIn}T00:00:00Z`); d.toISOString().slice(0, 10) < h.checkOut; d.setUTCDate(d.getUTCDate() + 1)) out.push(d.toISOString().slice(0, 10));
+  return out;
+};
+
+// Night by night: every night of every hotel searched on its own (1 night), cheapest room or full.
+async function runCalendar({ app, trip, hotels }) {
+  running = true; cancelled = false;
+  const steps = hotels.flatMap((h) => datesOf(h).map((date) => ({ h, date })));
+  const nightly = new Map(hotels.map((h) => [h.id, {}]));
+  const results = [];
+  await setProgress({ running: true, mode: 'calendar', done: 0, total: steps.length, current: '', results });
+  const win = await chrome.windows.create({ url: 'about:blank', focused: false, width: 1100, height: 900, state: 'normal' });
+  const tabId = win.tabs[0].id;
+  jobTabs.add(tabId);
+  const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo(), 20000);
+  try {
+    for (const [i, { h, date }] of steps.entries()) {
+      if (cancelled) break;
+      await setProgress({ running: true, mode: 'calendar', done: i, total: steps.length, current: `${h.name}, night of ${date}`, results });
+      const r = await priceOf(tabId, withDates(h.url, date, 1));
+      const p = r?.price;
+      nightly.get(h.id)[date] = p ? { price: p.amount, currency: p.currency || h.currency, room: p.room || undefined } : r?.soldOut ? { soldOut: true } : { unknown: true };
+    }
+  } finally {
+    clearInterval(keepAlive);
+    jobTabs.delete(tabId);
+    chrome.windows.remove(win.id).catch(() => {});
+    running = false;
+  }
+  for (const h of hotels) {
+    const n = Object.values(nightly.get(h.id));
+    results.push({ id: h.id, name: h.name, ok: n.some((x) => x.price != null), nights: n.length, priced: n.filter((x) => x.price != null).length, full: n.filter((x) => x.soldOut).length });
+  }
+  await setProgress({ running: false, mode: 'calendar', done: steps.length, total: steps.length, results, cancelled, finishedAt: Date.now() });
+  const now = new Date(), pad = (n) => String(n).padStart(2, '0');
+  const at = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`; // local time
+  const payload = hotels.filter((h) => Object.keys(nightly.get(h.id)).length).map((h) => ({ id: h.id, name: h.name, nightly: nightly.get(h.id), nightlyAt: at }));
+  if (payload.length) {
+    let base = app || 'https://skylinestudio12.github.io/Wanderer/';
+    if (!base.endsWith('/')) base += '/';
+    chrome.tabs.create({ url: `${base}#/import/${encodeURIComponent(JSON.stringify({ trip, hotels: payload }))}` });
+  }
 }
 
 async function run({ app, trip, hotels }) {

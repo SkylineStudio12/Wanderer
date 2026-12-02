@@ -87,8 +87,12 @@ The optional top-level `compare` array feeds the "Compare stays" tab. Each entry
   "pricePerNight": 4200, "currency": "THB", "totalPrice": 29400, "checkIn": "2026-12-05", "checkOut": "2026-12-12",
   "rating": 9.2, "reviews": 2100, "sizeSqm": 36, "bedrooms": 1, "beds": 1, "bathrooms": 1, "maxGuests": 2,
   "breakfast": true, "cancellation": "", "amenities": [], "pros": [], "cons": [], "description": "", "notes": "",
-  "source": "Booking.com, 30 nov 2026", "favorite": true }
+  "source": "Booking.com, 30 nov 2026", "favorite": true,
+  "nightly": { "2026-12-05": { "price": 31, "currency": "EUR", "room": "Deluxe Double" }, "2026-12-06": { "soldOut": true } },
+  "nightlyAt": "2026-12-02 15:30" }   // from the extension's "Night by night"; a new check merges into it
 ```
+
+The top-level `moveCost` (number, default 15, in the hotels' currency) is what a move between hotels costs in the "Night by night" plan (`nightPlanner` and `planNights` in `js/compare.js`: dynamic programming over nights and hotels, a night with nothing free is a gap).
 
 Claudes without repo access don't edit this file. They reply with a JSON payload `{ "trip", "group", "hotels": [...], "remove": [names or ids] }`, and the user pastes it into the app ("Import from Claude") or opens `<app>/#/import/<encodeURIComponent(JSON)>`. Hotels are matched by `id`, by booking link, or by name (ignoring case, accents and spaces; a name may also be another plus a suffix such as "Krabi"), and only the fields sent are updated; the same hotel twice in one payload is imported once. The app shows a preview and then saves to GitHub itself. "Copy instructions for Claude" in the app generates the full prompt (`claudePrompt` in `js/compare.js`).
 

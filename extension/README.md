@@ -15,6 +15,10 @@ Click the extension's icon in Chrome's toolbar (pin it from the puzzle-piece men
 
 Only stays whose link is an Agoda or Booking.com hotel page with the dates in it can be updated (the links the extension saves already are). Agoda shows prices per night before taxes, in the currency chosen on the site.
 
+## Night by night: the cheapest plan, moving between hotels
+
+**Night by night** in the same popup searches every night of every ticked stay on its own (one-night searches, about 20 s each, so 3 hotels × 14 nights take about 15 minutes) and notes the cheapest room left, or that the hotel is full. Wanderer then opens with the results: press **Apply**, and Compare stays shows **Night by night**: the cheapest plan (a move costs 15 in the hotels' currency by default; change it there), what it saves against staying all the nights in one hotel, a **Check & book** link per stay with its exact dates, and the table of prices (the plan's nights filled, full nights dashed). Check each stay with its link before booking: a longer booking can cost a little more or less than its nights searched one by one.
+
 ## Use
 
 1. On booking.com or agoda.com, search (destination, dates, guests) and apply your filters.

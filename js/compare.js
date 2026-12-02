@@ -7,7 +7,7 @@ import { findAreas, nearby, distKm, rangeOf, areaRadius, RANGE_CHOICES, rideTime
 export const HOTEL_COLOR = '#7b4dff';
 
 const NUM = ['pricePerNight', 'totalPrice', 'rating', 'reviews', 'sizeSqm', 'bedrooms', 'beds', 'bathrooms', 'maxGuests', 'lat', 'lng', 'distanceKm'];
-const STR = ['name', 'group', 'badge', 'address', 'area', 'currency', 'checkIn', 'checkOut', 'cancellation', 'description', 'notes', 'source', 'bathroomsText', 'bedsText'];
+const STR = ['name', 'group', 'badge', 'address', 'area', 'currency', 'checkIn', 'checkOut', 'cancellation', 'description', 'notes', 'source', 'bathroomsText', 'bedsText', 'nightlyAt'];
 const URLS = ['url', 'image'];
 const BOOL = ['breakfast', 'favorite', 'approxLocation'];
 const ARR = ['amenities', 'pros', 'cons'];
@@ -47,8 +47,71 @@ export function cleanHotel(raw, { partial = false } = {}) {
   if (out.lat != null && Math.abs(out.lat) > 90) out.lat = null;
   if (out.lng != null && Math.abs(out.lng) > 180) out.lng = null;
   if (!partial) for (const k of Object.keys(out)) if (out[k] == null || (Array.isArray(out[k]) && !out[k].length)) delete out[k];
+  // Night by night (from the extension): { "2026-12-05": { price, currency, room } | { soldOut: true } | { unknown: true } }.
+  if (src.nightly && typeof src.nightly === 'object' && !Array.isArray(src.nightly)) {
+    const n = {};
+    for (const [d, v] of Object.entries(src.nightly)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !v || typeof v !== 'object') continue;
+      const price = toNum(v.price);
+      if (price != null && price > 0) n[d] = { price, ...(v.currency ? { currency: String(v.currency).toUpperCase().slice(0, 3) } : {}), ...(v.room ? { room: String(v.room).slice(0, 80) } : {}) };
+      else if (v.soldOut) n[d] = { soldOut: true };
+      else n[d] = { unknown: true };
+    }
+    if (Object.keys(n).length) out.nightly = n;
+  }
   if (typeof src.id === 'string' && /^[\w-]{1,40}$/.test(src.id)) out.id = src.id;
   return out;
+}
+
+// The cheapest way through the nights, moving between hotels when it pays: each move costs
+// `moveCost` (packing, a taxi). Dynamic programming over (night, hotel); a night no hotel has
+// free is a gap (you start again after it, no move cost). Prices in one currency only.
+// hotels: [{ id, nightly }] · dates: ['2026-12-05', …] → { blocks: [{ hotel, from, nights, cost, rooms, dates }], total, moves, gaps }
+export function planNights(hotels, dates, moveCost = 15) {
+  const P = (h, d) => h.nightly?.[d]?.price ?? Infinity;
+  const blocks = [], gaps = [];
+  let total = 0, moves = 0, i = 0;
+  while (i < dates.length) {
+    // The next run of nights where at least one hotel is free.
+    if (!hotels.some((h) => P(h, dates[i]) < Infinity)) { gaps.push(dates[i]); i++; continue; }
+    let j = i;
+    while (j < dates.length && hotels.some((h) => P(h, dates[j]) < Infinity)) j++;
+    const run = dates.slice(i, j);
+    const cost = run.map(() => hotels.map(() => Infinity)), from = run.map(() => hotels.map(() => -1));
+    hotels.forEach((h, k) => { cost[0][k] = P(h, run[0]); });
+    for (let d = 1; d < run.length; d++) {
+      hotels.forEach((h, k) => {
+        const p = P(h, run[d]);
+        if (p === Infinity) return;
+        let best = cost[d - 1][k], arg = k;
+        hotels.forEach((_, m) => { if (m !== k && cost[d - 1][m] + moveCost < best) { best = cost[d - 1][m] + moveCost; arg = m; } });
+        cost[d][k] = best + p; from[d][k] = arg;
+      });
+    }
+    let k = cost[run.length - 1].indexOf(Math.min(...cost[run.length - 1]));
+    total += cost[run.length - 1][k];
+    const path = [];
+    for (let d = run.length - 1; d >= 0; d--) { path.unshift(k); k = from[d][k]; }
+    path.forEach((hk, d) => {
+      const last = blocks[blocks.length - 1];
+      const n = hotels[hk].nightly[run[d]];
+      if (d > 0 && last && last.hotel === hotels[hk]) { last.nights++; last.cost += n.price; last.dates.push(run[d]); if (n.room && !last.rooms.includes(n.room)) last.rooms.push(n.room); }
+      else { if (d > 0) moves++; blocks.push({ hotel: hotels[hk], from: run[d], nights: 1, cost: n.price, rooms: n.room ? [n.room] : [], dates: [run[d]] }); }
+    });
+    i = j;
+  }
+  return { blocks, total, moves, gaps };
+}
+
+// A hotel's link with other dates (Agoda: checkIn + los; Booking.com: checkin + checkout).
+export function linkWithDates(url, checkIn, nights) {
+  try {
+    const u = new URL(url);
+    const out = new Date(`${checkIn}T00:00:00Z`); out.setUTCDate(out.getUTCDate() + nights);
+    if (/agoda\./.test(u.hostname)) { u.searchParams.set('checkIn', checkIn); u.searchParams.set('los', String(nights)); u.searchParams.delete('checkOut'); }
+    else { u.searchParams.set('checkin', checkIn); u.searchParams.set('checkout', out.toISOString().slice(0, 10)); }
+    return u.toString();
+  } catch { return url; }
 }
 
 const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -166,6 +229,7 @@ export function applyImport(trip, plan) {
     if (!x) continue;
     for (const [k, v] of Object.entries(patch)) {
       if (k === 'id' || (k === 'name' && norm(v) === norm(x.name))) continue;
+      if (k === 'nightly' && v) { x.nightly = { ...(x.nightly || {}), ...v }; continue; } // a new check adds to the nights already known
       if (v == null || (Array.isArray(v) && !v.length)) delete x[k]; else x[k] = v;
     }
     // New coordinates without the "approximate" flag: the position is exact now.
@@ -176,6 +240,7 @@ export function applyImport(trip, plan) {
   trip.compare.push(...plan.adds);
 }
 
+const addDays = (d, n) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 export const nights = (x) => (x.checkIn && x.checkOut ? Math.round((Date.parse(x.checkOut) - Date.parse(x.checkIn)) / 864e5) : null);
 export const totalOf = (x) => x.totalPrice ?? (x.pricePerNight != null && nights(x) > 0 ? x.pricePerNight * nights(x) : null);
 
@@ -313,6 +378,9 @@ export class CompareView {
           [['manual', 'my order'], ['near', 'most places nearby'], ['price', 'price'], ['rating', 'rating'], ['fav', 'favourites']].map(([k, l]) => h('option', { value: k, selected: this.sort === k }, l))))));
     }
 
+    const plan = this.nightPlanner(list);
+    if (plan) body.append(plan);
+
     // Best values (only among hotels priced in the most common currency).
     const curCount = {};
     list.forEach((x) => { const c = x.currency || cur; curCount[c] = (curCount[c] || 0) + 1; });
@@ -373,6 +441,58 @@ export class CompareView {
       })));
     body.append(h('div', { class: 'cmp-scroll' }, table));
     return this.v.section('sec-compare', 'Compare stays', body, { actions });
+  }
+
+  // Night by night (filled by the extension's "Night by night"): the cheapest plan, moving between
+  // hotels when it saves more than the move costs (trip.moveCost, default 15), and every night's
+  // price per hotel. Only hotels with nightly prices, in the most common currency among them.
+  nightPlanner(list) {
+    const withN = list.filter((x) => x.nightly && Object.keys(x.nightly).length);
+    if (!withN.length) return null;
+    const curOf = (x) => Object.values(x.nightly).find((n) => n.currency)?.currency || x.currency || this.trip.currency;
+    const counts = {};
+    withN.forEach((x) => { counts[curOf(x)] = (counts[curOf(x)] || 0) + 1; });
+    const cur = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+    const hotels = withN.filter((x) => curOf(x) === cur);
+    const dates = [...new Set(hotels.flatMap((x) => Object.keys(x.nightly)))].sort();
+    const moveCost = Number.isFinite(this.trip.moveCost) ? this.trip.moveCost : 15;
+    const plan = planNights(hotels, dates, moveCost);
+    const money = (v) => fmtMoney(Math.round(v), cur);
+    const dm = (d) => fmtDayMonthYear(d).replace(/\s\d{4}$/, '');
+    // The best single hotel for every night (no moving), to show what the plan saves.
+    const whole = hotels.map((x) => ({ x, sum: dates.reduce((t, d) => t + (x.nightly[d]?.price ?? Infinity), 0) })).filter((y) => y.sum < Infinity).sort((a, b) => a.sum - b.sum)[0];
+    const at = hotels.map((x) => x.nightlyAt).filter(Boolean).sort().pop();
+    const onPlan = new Set(plan.blocks.flatMap((b) => b.dates.map((d) => `${b.hotel.id}|${d}`)));
+    const cheapestOn = Object.fromEntries(dates.map((d) => [d, Math.min(...hotels.map((x) => x.nightly[d]?.price ?? Infinity))]));
+    const costInput = h('input', { type: 'number', min: 0, step: 1, value: moveCost, class: 'np-cost', 'aria-label': 'Cost of a move',
+      onchange: (e) => { const v = Number(e.target.value); this.v.store.mutate((t) => { t.moveCost = Number.isFinite(v) && v >= 0 ? v : 15; }); } });
+    const wd = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+    return h('section', { class: 'np' },
+      h('div', { class: 'np-head' },
+        h('h3', null, 'Night by night'),
+        h('p', { class: 'hint' }, `Cheapest room each night${at ? `, checked ${at}` : ''}. A move costs `, costInput, ` ${cur}.`)),
+      h('div', { class: 'np-plan' },
+        plan.blocks.map((b, i) => h('div', { class: 'np-block' },
+          h('span', { class: 'np-step', 'aria-hidden': 'true' }, i + 1),
+          h('div', { class: 'np-main' },
+            h('strong', null, b.hotel.name),
+            h('span', { class: 'hint' }, [`${dm(b.from)} – ${dm(addDays(b.from, b.nights))}`, `${b.nights} ${b.nights === 1 ? 'night' : 'nights'}`, b.rooms.join(' / ')].filter(Boolean).join(' · '))),
+          h('div', { class: 'np-side' }, h('strong', null, money(b.cost)),
+            b.hotel.url && h('a', { href: linkWithDates(b.hotel.url, b.from, b.nights), target: '_blank', rel: 'noopener', class: 'np-book' }, 'Check & book', icon('external', 13))))),
+        plan.gaps.length > 0 && h('p', { class: 'np-gap' }, `No hotel had a room free on ${plan.gaps.map(dm).join(', ')}.`),
+        h('div', { class: 'np-total' },
+          h('span', null, `${plan.blocks.reduce((t, b) => t + b.nights, 0)} nights${plan.moves ? ` · ${plan.moves} ${plan.moves === 1 ? 'move' : 'moves'}` : ''}`),
+          h('strong', null, money(plan.total - plan.moves * moveCost)),
+          whole && plan.moves > 0 && h('span', { class: 'np-save' }, `${money(whole.sum - (plan.total - plan.moves * moveCost))} less than all nights at ${whole.x.name} (${money(whole.sum)})`)),
+        h('p', { class: 'hint np-note' }, 'Prices are for one night searched on its own: check each stay with “Check & book”, a longer booking can cost a little more or less.')),
+      h('div', { class: 'np-scroll' }, h('table', { class: 'np-grid' },
+        h('thead', null, h('tr', null, h('th'), dates.map((d) => h('th', null, h('small', null, wd(d)), h('span', null, +d.slice(8)))))),
+        h('tbody', null, hotels.map((x) => h('tr', null, h('th', { scope: 'row' }, x.name), dates.map((d) => {
+          const n = x.nightly[d];
+          if (!n || n.unknown) return h('td', { class: 'np-unknown', title: 'Not checked' }, '?');
+          if (n.soldOut) return h('td', { class: 'np-full', title: 'Full' }, 'full');
+          return h('td', { class: `${onPlan.has(`${x.id}|${d}`) ? 'np-on' : ''}${n.price === cheapestOn[d] ? ' np-min' : ''}`, title: n.room || '' }, Math.round(n.price));
+        })))))));
   }
 
   card(x, { cheapest, money }) {

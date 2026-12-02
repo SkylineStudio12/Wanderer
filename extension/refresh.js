@@ -19,6 +19,21 @@
   const SOLD_OUT = agoda
     ? /sold out (?:for|on) your dates|this property is sold out|no rooms available (?:for|on) your dates/i
     : /no availability on our site|there are no available rooms|we have no availability/i;
+  // The room type an offer belongs to: the nearest room name above it on the page.
+  const roomOf = (el) => {
+    if (agoda) {
+      for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
+        const n = up.querySelector('[data-testid="room-name"], [data-selenium="masterroom-title-name"]');
+        if (n) return text(n).slice(0, 80);
+      }
+      return '';
+    }
+    for (let tr = el.closest('tr'); tr; tr = tr.previousElementSibling) {
+      const n = tr.querySelector('.hprt-roomtype-icon-link, .hprt-roomtype-link, [data-room-name]');
+      if (n) return (n.getAttribute('data-room-name') || text(n)).slice(0, 80);
+    }
+    return '';
+  };
   const read = () => [...document.querySelectorAll(SEL)].map((el) => {
     const t = text(el);
     if (!/\d/.test(t)) return null;
@@ -28,7 +43,7 @@
     const around = text(box);
     const total = /total|for \d+ nights|\d+ nights|entire stay|incl\. taxes and fees for/i.test(around) && !/per night|\/\s*night/i.test(around);
     const perNight = agoda ? !total : /per night|\/\s*night/i.test(around);
-    return { ...p, perNight };
+    return { ...p, perNight, room: roomOf(el) };
   }).filter(Boolean);
   const deadline = Date.now() + 42000;
   let found = [], y = 0;
