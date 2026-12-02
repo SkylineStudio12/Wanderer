@@ -4781,23 +4781,6 @@
       "lng": 98.91526
     },
     {
-      "rating": 9.1,
-      "reviews": 458,
-      "name": "HOP INN Krabi Building B",
-      "group": "Krabi 5 Dec–19 Dec",
-      "area": "Krabi Town, Krabi",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "description": "99 m to center",
-      "source": "Agoda, 30 Nov 2026",
-      "url": "https://www.agoda.com/hop-inn-krabi-building-b/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
-      "image": "https://pix8.agoda.net/hotelImages/64544541/0/ec8d0185446122b83035e9e260a7afa6.jpeg?ce=2",
-      "id": "h_7x0gxhl",
-      "lat": 8.06011,
-      "lng": 98.91513,
-      "address": "Ruamjit Road, Krabi Town"
-    },
-    {
       "pricePerNight": 43,
       "totalPrice": 601,
       "rating": 8.5,
