@@ -1211,3 +1211,20 @@ button.travel::before, .items button.travel:is(*)::before { left: calc(var(--tl-
 /* Compare stays list card: "per night" under the price */
 .vcard-cost.cmp-cost { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
 .vcard-cost.cmp-cost small { margin: 2px 0 0; }
+
+/* Phones: floating sheets (floatSheet in js/ui.js). A sheet keeps a gap from the screen's sides
+   and bottom, with all corners rounded; one longer than the screen reaches under the bottom edge
+   (dropped by the gap plus its corner radius) until scrolled to the end, then floats up again. */
+:root { --sheet-gap: 10px; --sheet-bottom: max(10px, calc(env(safe-area-inset-bottom) * .5)); }
+@media (max-width: 640px) {
+  .dialog, .dialog.wide, .tile-dialog, .tile-dialog.wide, .vsheet-dialog, .vsheet-dialog.wide {
+    width: calc(100% - 2 * var(--sheet-gap)); max-width: calc(100% - 2 * var(--sheet-gap));
+    margin: auto var(--sheet-gap) var(--sheet-bottom); border-radius: var(--radius-sheet); border: 0;
+    max-height: calc(100dvh - var(--top-inset, 0px) - 24px - var(--sheet-bottom)); padding-bottom: 0;
+    transition: translate .32s cubic-bezier(.2, .8, .2, 1);
+  }
+  .dialog.sheet-long:not(.sheet-end) { translate: 0 calc(var(--sheet-bottom) + var(--radius-sheet)); }
+  .dialog .dialog-body { padding-bottom: var(--space-4); }
+  .menu.sheet { left: var(--sheet-gap); right: var(--sheet-gap); bottom: var(--sheet-bottom); width: auto; border-radius: var(--radius-sheet); }
+  .menu.sheet, .menu.sheet.grid { padding-bottom: 14px; }
+}

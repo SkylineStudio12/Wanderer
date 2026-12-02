@@ -50,6 +50,24 @@ function sheetSwipe(sheet, scroller, onClose, handle = null) {
   zone.addEventListener('touchcancel', end);
 }
 
+// Phones: sheets float above the bottom edge with rounded corners. When the content is longer
+// than the screen, the sheet reaches under the bottom edge (its rounded end hidden) and comes up to
+// float again once scrolled to the end. "sheet-long" / "sheet-end" on the dialog; a passive
+// scroll listener, so scrolling never waits for it.
+function floatSheet(dlg, body) {
+  const update = () => {
+    const long = body.scrollHeight > body.clientHeight + 1;
+    dlg.classList.toggle('sheet-long', long);
+    dlg.classList.toggle('sheet-end', !long || body.scrollTop + body.clientHeight >= body.scrollHeight - 2);
+  };
+  body.addEventListener('scroll', update, { passive: true });
+  const ro = new ResizeObserver(update);
+  ro.observe(body);
+  for (const el of body.children) ro.observe(el);
+  new MutationObserver(() => { for (const el of body.children) ro.observe(el); update(); }).observe(body, { childList: true, subtree: true });
+  update();
+}
+
 // items: [{label, icon, onClick, danger, header, disabled}] or null for a divider
 // grid: on phones, show the items as a grid of tiles (emoji + label) in the bottom sheet.
 export function openMenu(anchor, items, { grid = false } = {}) {
@@ -215,6 +233,7 @@ export function openDialog({ title, body, actions = [{ label: 'Close' }], wide =
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
   document.body.append(dlg);
   dlg.showModal();
+  if (phone) floatSheet(dlg, bodyEl);
   // showModal() focuses the first button, the ✕; don't leave a focus ring on it.
   if (document.activeElement?.classList.contains('dialog-x')) document.activeElement.blur();
   return dlg;
