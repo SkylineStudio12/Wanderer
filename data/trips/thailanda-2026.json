@@ -4236,25 +4236,6 @@
       "lat": 8.0658,
       "lng": 98.9167,
       "address": "2/8 Maharaj Road Soi 10, Pak Nam, Krabi Town"
-    },
-    {
-      "pricePerNight": 30,
-      "totalPrice": 421,
-      "rating": 8.3,
-      "reviews": 6651,
-      "name": "City Hotel Krabi",
-      "group": "Krabi 5 Dec–19 Dec",
-      "area": "Krabi Town, Krabi",
-      "currency": "EUR",
-      "checkIn": "2026-12-05",
-      "checkOut": "2026-12-19",
-      "description": "City center",
-      "source": "Agoda, 30 Nov 2026",
-      "url": "https://www.agoda.com/city-hotel-krabi_5/hotel/krabi-th.html?checkIn=2026-12-05&los=14&adults=2",
-      "image": "https://pix8.agoda.net/hotelImages/161809/0/38fea777bc3b3f831c0bade226489311.jpeg",
-      "id": "h_xmgdi4a",
-      "lat": 8.0649,
-      "lng": 98.9162
     }
   ],
   "rangeKm": 25
