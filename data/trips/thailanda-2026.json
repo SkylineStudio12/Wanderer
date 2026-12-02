@@ -4214,7 +4214,52 @@
       "lng": 98.90329,
       "area": "Krabi Town, Krabi",
       "cancellation": "Free cancellation",
-      "favorite": true
+      "favorite": true,
+      "nightlyAt": "2026-12-02 10:44",
+      "nightly": {
+        "2026-12-05": {
+          "soldOut": true
+        },
+        "2026-12-06": {
+          "soldOut": true
+        },
+        "2026-12-07": {
+          "soldOut": true
+        },
+        "2026-12-08": {
+          "soldOut": true
+        },
+        "2026-12-09": {
+          "unknown": true
+        },
+        "2026-12-10": {
+          "unknown": true
+        },
+        "2026-12-11": {
+          "unknown": true
+        },
+        "2026-12-12": {
+          "unknown": true
+        },
+        "2026-12-13": {
+          "unknown": true
+        },
+        "2026-12-14": {
+          "unknown": true
+        },
+        "2026-12-15": {
+          "unknown": true
+        },
+        "2026-12-16": {
+          "unknown": true
+        },
+        "2026-12-17": {
+          "unknown": true
+        },
+        "2026-12-18": {
+          "unknown": true
+        }
+      }
     },
     {
       "pricePerNight": 33,
