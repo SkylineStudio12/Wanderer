@@ -1891,6 +1891,89 @@ export class TripView {
       h('div', { class: 'img-field-side' }, h('div', { class: 'gap' }, change, remove), asDefault, link, note));
   }
 
+  // Photos of a visit, the Polarsteps way. None yet: a fan of cards with "Add photos". Some: a
+  // dashed + tile beside them fanned out with "N photos" (an orb while uploading); a tap on the fan
+  // opens photoManager(). Photos go to the repository (assets/uploads/visited/) as soon as they're
+  // picked; without GitHub they stay in this browser. `photos.value` is what the form saves.
+  photoField(photos, { pid, nameOf }) {
+    const box = h('div', { class: 'media-field' });
+    let pending = []; // data URLs still uploading
+    const field = { pending: () => pending, onDraw: null };
+    field.upload = async () => {
+      const imgs = await pickImages(1600);
+      if (!imgs.length) return;
+      if (!hasRemote()) {
+        photos.value.push(...imgs.map((x) => x.dataUrl)); draw();
+        toast('Connect GitHub (Settings) to keep photos in the repository. Until then they stay in this browser only.', 6000);
+        return;
+      }
+      pending.push(...imgs.map((x) => x.dataUrl)); draw();
+      let done = 0;
+      for (const [i, img] of imgs.entries()) {
+        const path = `assets/uploads/visited/${pid}-${Date.now().toString(36)}${i}.webp`;
+        try { await writeRemoteFile(path, img.base64, `Photo of ${nameOf()}`); freshImages.set(path, img.dataUrl); photos.value.push(path); done++; }
+        catch (e) { toast(`Upload failed: ${e.message}`, 5000); break; }
+        finally { pending = pending.filter((x) => x !== img.dataUrl); draw(); }
+      }
+      pending = pending.filter((x) => !imgs.some((y) => y.dataUrl === x)); draw();
+      if (done) toast(`${done} ${done === 1 ? 'photo' : 'photos'} uploaded. Save to keep ${done === 1 ? 'it' : 'them'}.`);
+    };
+    const FAN = [['🌅', '#ef8a2b'], ['🛕', '#e0782f'], ['📸', '#3d6fe0'], ['🍜', '#e04848'], ['🌴', '#1f9d84']];
+    const draw = () => {
+      const all = [...photos.value, ...pending];
+      const n = photos.value.length;
+      if (!all.length) {
+        box.replaceChildren(h('button', { type: 'button', class: 'media-empty', onclick: field.upload },
+          h('span', { class: 'media-fan', 'aria-hidden': 'true' }, FAN.map(([e, c], i) => h('span', { class: `media-card c${i}`, style: `--k:${c}` }, e)),
+            h('span', { class: 'media-fab' }, icon('image-plus', 26))),
+          h('strong', null, 'Add photos'), h('small', null, 'From your library or camera')));
+      } else {
+        const shown = all.slice(0, 3);
+        box.replaceChildren(
+          h('button', { type: 'button', class: 'media-add', title: 'Add photos', 'aria-label': 'Add photos', onclick: field.upload }, icon('image-plus', 28)),
+          h('button', { type: 'button', class: `media-stack n${shown.length}`, 'aria-label': `${n} ${n === 1 ? 'photo' : 'photos'}: reorder or remove`, onclick: () => this.photoManager(photos, field) },
+            shown.map((src, i) => h('span', { class: `media-thumb t${i}` }, h('img', { src: imgSrc(src), alt: '', referrerpolicy: 'no-referrer' }))).reverse(),
+            h('span', { class: 'media-pill' }, pending.length && !n ? 'Uploading' : `${n} ${n === 1 ? 'photo' : 'photos'}`, pending.length ? orb('working', 20, { label: 'Uploading…' }) : null)));
+      }
+      field.onDraw?.();
+    };
+    field.draw = draw;
+    draw();
+    return box;
+  }
+
+  // The photos of a visit in a sheet (like Polarsteps' "Step media"): a grid, the first one is the
+  // cover, drag to reorder, ✕ removes one, "Add photos" at the bottom. Changes apply to the form
+  // right away (it still needs Save); ✓ closes.
+  photoManager(photos, field) {
+    let dlg = null;
+    const close = () => dlg?.querySelector('.dialog-x')?.click();
+    const sub = h('p', { class: 'media-sub' });
+    const grid = h('div', { class: 'media-grid' });
+    const paint = () => {
+      const n = photos.value.length;
+      sub.textContent = `${n} ${n === 1 ? 'photo' : 'photos'}`;
+      grid.replaceChildren(
+        ...photos.value.map((src, i) => h('div', { class: 'media-cell' },
+          h('img', { src: imgSrc(src), alt: '', referrerpolicy: 'no-referrer', draggable: 'false' }),
+          i === 0 && h('span', { class: 'media-cover' }, 'Cover'),
+          h('button', { type: 'button', class: 'photo-x', title: 'Remove photo', 'aria-label': 'Remove photo', onclick: () => { photos.value.splice(i, 1); field.draw(); } }, icon('x', 14)))),
+        ...field.pending().map((src) => h('div', { class: 'media-cell busy' }, h('img', { src, alt: '' }), h('span', { class: 'media-busy' }, orb('working', 20, { label: 'Uploading…' })))));
+    };
+    field.onDraw = paint;
+    paint();
+    if (window.Sortable) new Sortable(grid, { animation: 160, draggable: '.media-cell:not(.busy)', delay: 120, delayOnTouchOnly: true,
+      onEnd: (e) => { if (e.oldIndex === e.newIndex) return; const [m] = photos.value.splice(e.oldIndex, 1); photos.value.splice(e.newIndex, 0, m); field.draw(); } });
+    const done = h('button', { type: 'button', class: 'icon-btn leg-save', title: 'Done', 'aria-label': 'Done', onclick: close }, icon('check', 22));
+    const body = h('div', { class: 'media-sheet' }, sub,
+      h('p', { class: 'media-info' }, icon('info', 20), 'Drag to reorder your photos. The first one is the cover.'),
+      grid,
+      h('div', { class: 'media-foot' }, h('button', { type: 'button', class: 'btn media-add-pill', onclick: field.upload }, icon('plus', 20), 'Add photos')));
+    dlg = openDialog({ title: 'Photos', body, actions: [], headExtra: done });
+    dlg.classList.add('vsheet-dialog', 'media-dialog');
+    dlg.addEventListener('close', () => { field.onDraw = null; });
+  }
+
   // "Visited" part of the place form: date, rating and photos. Photos are uploaded to the
   // repository (assets/uploads/visited/) right away; without GitHub they stay in this browser.
   visitedFields(it, pid, fields, inp, sec, row, f, refresh, adding, costEl) {
@@ -1899,29 +1982,7 @@ export class TripView {
     const paint = () => stars.forEach((b, i) => b.classList.toggle('on', i < +rating.value));
     paint();
     const photos = (fields.photos = { value: [...(it.photos || [])] });
-    const grid = h('div', { class: 'photo-edit' });
-    const draw = () => grid.replaceChildren(...photos.value.map((src, i) => h('div', { class: 'photo-edit-item' },
-      h('img', { src: imgSrc(src), alt: '', referrerpolicy: 'no-referrer' }),
-      h('button', { type: 'button', class: 'photo-x', title: 'Remove photo', 'aria-label': 'Remove photo', onclick: () => { photos.value.splice(i, 1); draw(); } }, icon('x', 14)))), add);
-    const add = h('button', { type: 'button', class: 'photo-add', onclick: async () => {
-      const imgs = await pickImages(1600);
-      if (!imgs.length) return;
-      if (!hasRemote()) {
-        photos.value.push(...imgs.map((x) => x.dataUrl)); draw();
-        toast('Connect GitHub (Settings) to keep photos in the repository. Until then they stay in this browser only.', 6000);
-        return;
-      }
-      add.disabled = true; add.classList.add('busy');
-      let done = 0;
-      for (const [i, img] of imgs.entries()) {
-        const path = `assets/uploads/visited/${pid}-${Date.now().toString(36)}${i}.webp`;
-        try { await writeRemoteFile(path, img.base64, `Photo of ${fields.name?.value.trim() || 'a visited place'}`); freshImages.set(path, img.dataUrl); photos.value.push(path); done++; draw(); }
-        catch (e) { toast(`Upload failed: ${e.message}`, 5000); break; }
-      }
-      add.disabled = false; add.classList.remove('busy');
-      if (done) toast(`${done} ${done === 1 ? 'photo' : 'photos'} uploaded. Save to keep ${done === 1 ? 'it' : 'them'}.`);
-    } }, icon('upload', 18), h('span', null, 'Add photos'));
-    draw();
+    const grid = this.photoField(photos, { pid, nameOf: () => fields.name?.value.trim() || 'a visited place' });
     fields.vtime = h('input', { type: 'time', value: it.time || '' });
     return sec('Visit', row(2, f('Time', fields.vtime), costEl),
       h('div', { class: 'field' }, h('span', null, 'Rating'), h('div', { class: 'stars' }, stars), rating),
