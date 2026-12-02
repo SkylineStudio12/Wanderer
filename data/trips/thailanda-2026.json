@@ -4235,7 +4235,8 @@
       "id": "h_2wjup0w",
       "lat": 8.0658,
       "lng": 98.9167,
-      "address": "2/8 Maharaj Road Soi 10, Pak Nam, Krabi Town"
+      "address": "2/8 Maharaj Road Soi 10, Pak Nam, Krabi Town",
+      "favorite": true
     }
   ],
   "rangeKm": 25
