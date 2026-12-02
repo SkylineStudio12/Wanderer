@@ -52,7 +52,7 @@ async function run({ app, trip, hotels }) {
         const total = p.perNight ? (h.nights ? p.amount * h.nights : undefined) : p.amount;
         const perNight = p.perNight ? p.amount : h.nights ? Math.round(p.amount / h.nights) : undefined;
         results.push({ id: h.id, name: h.name, ok: true, old: h.pricePerNight, oldCurrency: h.currency, pricePerNight: perNight, totalPrice: total, currency: p.currency || h.currency, source: `${site}, ${today()}` });
-      } else results.push({ id: h.id, name: h.name, ok: false, soldOut: !!r?.soldOut });
+      } else results.push({ id: h.id, name: h.name, ok: false, soldOut: !!r?.soldOut, debug: r ? r.debug : { note: 'The page sent nothing within 50 s', url: h.url } });
     }
   } finally {
     clearInterval(keepAlive);

@@ -78,6 +78,13 @@ function progress(st) {
   if (st && !busy && st.results?.length) {
     const ok = st.results.filter((r) => r.ok).length;
     $('hint').textContent = st.error ? `Stopped: ${st.error}` : `${ok} of ${st.results.length} updated${ok && !st.cancelled ? '. Wanderer opened: press Apply.' : '.'}`;
+    const failed = st.results.filter((r) => !r.ok);
+    if (failed.length) {
+      const a = document.createElement('a');
+      a.href = '#'; a.textContent = ' Copy report'; a.style.color = '#2f66f2';
+      a.onclick = async (e) => { e.preventDefault(); await navigator.clipboard.writeText(JSON.stringify({ version: chrome.runtime.getManifest().version, failed }, null, 2)); a.textContent = ' Report copied'; };
+      $('hint').append(a);
+    }
   } else $('hint').textContent = busy ? '' : 'Opens each hotel’s page in a separate window and reads the cheapest room.';
   count();
 }

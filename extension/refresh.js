@@ -8,32 +8,49 @@
   const { text, parsePrice } = window.wandererKit;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const agoda = location.hostname.includes('agoda.');
-  // Room prices on a hotel's own page (the last number of each is the current price).
+  // Room prices on a hotel's own page. Agoda changes its markup between page versions (per-night or
+  // total-price views), so several known hooks are tried; the last number of each is the price.
   const SEL = agoda
-    ? '[data-testid="room-offer-final-price"], [data-element-name="fpc-room-price"]'
+    ? ['[data-testid="room-offer-final-price"]', '[data-element-name="fpc-room-price"]', '[data-element-name="final-price"]',
+      '[data-selenium="display-price"]', '[data-selenium="PriceDisplay"]', '[data-testid="room-offer-price-info"]',
+      '[data-element-name="room-offer-price"]', '[data-testid*="final-price" i]', '[data-element-name*="final-price" i]'].join(', ')
     : '.hprt-table .bui-price-display__value, .hprt-table .prco-valign-middle-helper, [data-testid="price-and-discounted-price"], .hprt-price-block .prco-valign-middle-helper';
+  // A hotel with nothing left for the dates (not one room type that's gone: those say "of this room").
   const SOLD_OUT = agoda
-    ? /sold out (?:for|on) your dates|no rooms available|this property is sold out|we're sold out/i
+    ? /sold out (?:for|on) your dates|this property is sold out|no rooms available (?:for|on) your dates/i
     : /no availability on our site|there are no available rooms|we have no availability/i;
   const read = () => [...document.querySelectorAll(SEL)].map((el) => {
-    const p = parsePrice(text(el));
-    if (!p || !(p.amount > 0)) return null;
-    // Per night or for the stay: Agoda says "Per night" next to the price; Booking shows the stay.
-    const box = el.closest('[data-testid="room-offer-price-info"], td, .hprt-price-block, [data-testid="property-card"]') || el.parentElement;
-    const perNight = /per night|\/\s*night|a night|pe noapte/i.test(text(box)) || (agoda && !/total|for \d+ nights/i.test(text(box)));
+    const t = text(el);
+    if (!/\d/.test(t)) return null;
+    const p = parsePrice(t);
+    if (!p || !(p.amount >= 5)) return null;
+    const box = el.closest('[data-testid="room-offer-price-info"], td, .hprt-price-block') || el.parentElement;
+    const around = text(box);
+    const total = /total|for \d+ nights|\d+ nights|entire stay|incl\. taxes and fees for/i.test(around) && !/per night|\/\s*night/i.test(around);
+    const perNight = agoda ? !total : /per night|\/\s*night/i.test(around);
     return { ...p, perNight };
   }).filter(Boolean);
-  const deadline = Date.now() + 40000;
+  const deadline = Date.now() + 42000;
   let found = [], y = 0;
   while (Date.now() < deadline) {
     found = read();
     if (found.length) { await sleep(1500); found = read(); break; } // let the rest of the rooms load
-    if (SOLD_OUT.test(document.body.innerText)) break;
     y += 700; if (y > document.documentElement.scrollHeight) y = 0;
     window.scrollTo(0, y);
     await sleep(800);
   }
-  const best = found.sort((a, b) => a.amount - b.amount)[0] || null;
-  const soldOut = !best && SOLD_OUT.test(document.body.innerText);
-  try { await chrome.runtime.sendMessage({ type: 'wanderer:price', price: best, soldOut, url: location.href }); } catch { /* the job was cancelled */ }
+  // Cheapest per night first (a total for the stay is larger than any nightly price, so compare like with like).
+  const nightly = found.filter((p) => p.perNight), totals = found.filter((p) => !p.perNight);
+  const best = (nightly.length ? nightly : totals).sort((a, b) => a.amount - b.amount)[0] || null;
+  const body = document.body.innerText;
+  const soldOut = !best && SOLD_OUT.test(body);
+  // What the page showed, for "Copy report" in the popup when no price was found.
+  const debug = best ? null : {
+    url: location.href, title: document.title,
+    soldOutText: (body.match(/.{0,60}sold out.{0,60}/i) || [])[0] || null,
+    priceLike: [...document.querySelectorAll('[data-testid], [data-element-name], [data-selenium]')]
+      .map((el) => [el.getAttribute('data-testid') || el.getAttribute('data-element-name') || el.getAttribute('data-selenium'), text(el).slice(0, 60)])
+      .filter(([k, t]) => /price/i.test(k) || /(€|EUR|USD|US\$|THB|฿|RON|lei)\s?\d/.test(t)).slice(0, 25),
+  };
+  try { await chrome.runtime.sendMessage({ type: 'wanderer:price', price: best, soldOut, debug, url: location.href }); } catch { /* the job was cancelled */ }
 })();
