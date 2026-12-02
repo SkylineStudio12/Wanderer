@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Wanderer: send Booking.com and Agoda hotels",
   "short_name": "Wanderer",
-  "version": "1.3.1",
-  "description": "Sends the hotels of a Booking.com or Agoda search (with your filters) to Wanderer’s Compare stays, with prices, ratings and photos.",
+  "version": "1.4.0",
+  "description": "Sends the hotels of a Booking.com or Agoda search to Wanderer's Compare stays, and updates the prices of the stays already there.",
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",
@@ -30,7 +30,19 @@
       ],
       "js": [
         "common.js",
-        "agoda.js"
+        "agoda.js",
+        "refresh.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.booking.com/hotel/*",
+        "https://*.booking.com/hotel/*"
+      ],
+      "js": [
+        "common.js",
+        "refresh.js"
       ],
       "run_at": "document_idle"
     }
@@ -45,5 +57,19 @@
         "https://www.agoda.com/*"
       ]
     }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Wanderer: update prices",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "host_permissions": [
+    "https://skylinestudio12.github.io/*"
   ]
 }

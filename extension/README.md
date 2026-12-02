@@ -9,6 +9,12 @@ Sends the hotels of a Booking.com or Agoda search (with your filters) to Wandere
 3. Turn on **Developer mode** (top right).
 4. **Load unpacked** → choose the `extension` folder.
 
+## Update the prices of the stays you saved
+
+Click the extension's icon in Chrome's toolbar (pin it from the puzzle-piece menu): **Update prices** lists the trip's stays from Compare stays (as saved on GitHub). Untick any you want to skip and press **Update N**. A separate window opens each hotel's Agoda or Booking.com page in turn (with the dates of its link), the cheapest room is read, and when all are done Wanderer opens with the new prices to **Apply** (matched by id; only the price, currency and source change). The popup can be closed meanwhile; reopen it to see the progress and the old → new prices. Sold-out hotels and pages without a price are listed and left unchanged.
+
+Only stays whose link is an Agoda or Booking.com hotel page with the dates in it can be updated (the links the extension saves already are). Agoda shows prices per night before taxes, in the currency chosen on the site.
+
 ## Use
 
 1. On booking.com or agoda.com, search (destination, dates, guests) and apply your filters.

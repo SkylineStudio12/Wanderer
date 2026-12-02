@@ -120,7 +120,7 @@ On top of shadcn, the look follows a travel-app philosophy (inspired by Polarste
 - `js/gmaps.js`: Google Maps saved lists (Takeout CSV: Title, Note, URL…) for To visit → Add → "Google Maps list". The CSV has no coordinates column, but each link holds Google's place id (`1s0x…:0x…`), whose first half is the S2 cell of the place: `coordsFromPlaceKey` turns it into exact lat/lng. Use it whenever you have a Google Maps place link.
 - `js/compare.js`: accommodation comparison (data cleanup, import parsing and preview, the prompt for other Claudes, the comparison table).
 - `css/app.css`: layout and app-specific styles. `css/shadcn.css`: design system tokens and base components (see above). Light and dark themes come from CSS variables.
-- `extension/`: Chrome extension (load unpacked) that sends the hotels of a Booking.com or Agoda results page to Compare stays through `#/import/` (see `extension/README.md`).
+- `extension/`: Chrome extension (load unpacked) that sends the hotels of a Booking.com or Agoda results page to Compare stays through `#/import/`, and updates the prices of the saved stays from its toolbar popup (`popup.js` → `background.js` opens each hotel's link in a separate window, `refresh.js` reads the cheapest room, then `#/import/` with id, prices, currency and source) (see `extension/README.md`).
 - `sw.js`: service worker; loads the app's own files network-first (revalidated on every load), so updates show immediately and the last version works offline.
 
 No dependencies to install. To try it locally: `python3 -m http.server` in the repo root, then open http://localhost:8000.
