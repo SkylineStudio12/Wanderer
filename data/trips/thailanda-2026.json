@@ -3459,11 +3459,11 @@
           "address": "San Sai, Chiang Mai",
           "lat": 18.865,
           "lng": 99.042,
-          "travelMode": "walk",
+          "travelMode": "motorbike",
           "visited": true
         }
       ],
-      "returnMode": "walk"
+      "returnMode": "motorbike"
     },
     {
       "date": "2026-12-03",
