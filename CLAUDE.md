@@ -57,13 +57,13 @@ Item (`days[].items[]` and `places[]`):
 ```jsonc
 { "id": "p_x", "type": "place", "name": "Wat Arun", "lat": 13.7437, "lng": 100.4888,
   "address": "", "time": "09:00", "duration": 90,       // minutes
-  "travelMode": "walk|bike|motorbike|drive|taxi|tuktuk|transit|train|flight|boat",  // how you get here from the previous place (motorbike = scooter too, transit = bus, boat = ferry); omit = auto
+  "travelMode": "walk|bike|motorbike|drive|taxi|tuktuk|transit|train|flight|boat",  // how you get here from the previous place (motorbike = scooter too, transit = bus, boat = ferry); omit = motorbike (plane beyond 700 km)
   "cost": 200, "category": "food|transport|lodging|activities|shopping|other",
   "notes": "", "url": "", "gmapsUrl": "",
   "checkIn": "2026-11-14", "checkOut": "2026-11-21", "platform": "Booking.com" }  // lodging items (category "lodging") use these instead of time/duration/url
 // "kind": what the place is, shown as an emoji and used by the filter bar in "To visit".
 // One of: temple historic museum art market restaurant streetfood cafe dessert bar mall nature viewpoint
-// beach island village spa activity hotel airport transport other (see KINDS in js/store.js). Always set it.
+// beach island village spa hospital activity hotel airport transport other (see KINDS in js/store.js). Always set it.
 // "visited": true on a day's stop you went to; with it "rating" (1-5) and "photos" (["assets/uploads/visited/<file>.webp" or URLs]).
 // There is no separate Visited list: an older trip's top-level "visited" array is moved into its days on load.
 // "access": only for places you can't reach on a scooter or by car: "boat" | "4x4" | "hike" (on foot only).

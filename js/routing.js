@@ -7,7 +7,7 @@ import { haversine } from './utils.js';
 export const MODES = {
   walk: { label: 'Walk', icon: 'walk', profile: 'routed-foot', gmaps: 'walking', kmh: 4.5, detour: 1.3 },
   bike: { label: 'Bicycle', icon: 'bike', profile: 'routed-bike', gmaps: 'bicycling', kmh: 15, detour: 1.3 },
-  motorbike: { label: 'Scooter / motorbike', icon: 'scooter', profile: 'routed-car', factor: 1.1, gmaps: 'driving', kmh: 40, detour: 1.35 },
+  motorbike: { label: 'Motorbike', icon: 'motorbike', profile: 'routed-car', factor: 1.1, gmaps: 'driving', kmh: 40, detour: 1.35 },
   drive: { label: 'Car', icon: 'car', profile: 'routed-car', gmaps: 'driving', kmh: 45, detour: 1.35 },
   taxi: { label: 'Taxi / Grab', icon: 'taxi', profile: 'routed-car', gmaps: 'driving', kmh: 40, detour: 1.35 },
   tuktuk: { label: 'Tuk-tuk', icon: 'tuktuk', profile: 'routed-car', factor: 1.3, gmaps: 'driving', kmh: 30, detour: 1.35 },
@@ -17,11 +17,9 @@ export const MODES = {
   boat: { label: 'Ferry', icon: 'boat', kmh: 30, detour: 1.15, extraMin: 15 },
 };
 
+// We get around by motorbike, so it is the default for every leg a plane doesn't need.
 export function defaultMode(a, b) {
-  const d = haversine(a, b);
-  if (d < 1800) return 'walk';
-  if (d > 700000) return 'flight';
-  return 'drive';
+  return haversine(a, b) > 700000 ? 'flight' : 'motorbike';
 }
 
 const CKEY = 'hoinar:routes';

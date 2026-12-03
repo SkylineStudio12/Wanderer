@@ -259,7 +259,7 @@ function kindName(it) {
 const KIND_TINT = {
   nature: '#4c9a2a', viewpoint: '#e0782f', beach: '#1d8fd1', island: '#1d8fd1', restaurant: '#ef8a2b', streetfood: '#ef8a2b',
   cafe: '#a0703f', dessert: '#e0558a', bar: '#d9a400', temple: '#d99a00', historic: '#7d5fc4', museum: '#7d5fc4', art: '#c050b0',
-  market: '#1f9d84', mall: '#4f74c4', village: '#6f9a2a', spa: '#9a6ad0', activity: '#e04848', hotel: '#3d6fe0', airport: '#3d6fe0', transport: '#3d6fe0',
+  market: '#1f9d84', hospital: '#e04848', mall: '#4f74c4', village: '#6f9a2a', spa: '#9a6ad0', activity: '#e04848', hotel: '#3d6fe0', airport: '#3d6fe0', transport: '#3d6fe0',
 };
 
 const BUDGET_EMOJI = { food: '🍜', transport: '🚆', lodging: '🏨', activities: '🎟️', shopping: '🛍️', other: '📦' };
