@@ -3405,8 +3405,65 @@
     {
       "date": "2026-12-02",
       "subtitle": "",
-      "items": [],
-      "returnMode": "motorbike"
+      "items": [
+        {
+          "id": "i_bkkhosp1202",
+          "type": "place",
+          "name": "Bangkok Hospital Chiang Mai",
+          "kind": "other",
+          "category": "other",
+          "time": "11:00",
+          "cost": 2000,
+          "notes": "Medical appointment for Andra.",
+          "address": "Superhighway Chiang Mai-Lampang Rd, Nong Pa Khrang, Mueang Chiang Mai",
+          "lat": 18.78867,
+          "lng": 99.02633,
+          "travelMode": "motorbike",
+          "visited": true
+        },
+        {
+          "id": "i_sriphat1202",
+          "type": "place",
+          "name": "Sriphat Medical Center",
+          "kind": "other",
+          "category": "other",
+          "time": "13:00",
+          "cost": 4600,
+          "notes": "Medical appointment for Greg.",
+          "address": "Faculty of Medicine, Chiang Mai University, Suthep, Mueang Chiang Mai",
+          "lat": 18.78914,
+          "lng": 98.97514,
+          "travelMode": "motorbike",
+          "visited": true
+        },
+        {
+          "id": "i_monmin1202",
+          "type": "place",
+          "name": "MonMin Farmstay",
+          "kind": "hotel",
+          "category": "other",
+          "notes": "Back at the hotel in the evening, then walked to the market.",
+          "address": "Ban Mae Cho, Pa Phai, San Sai, Chiang Mai",
+          "lat": 18.8957,
+          "lng": 99.0493,
+          "travelMode": "motorbike",
+          "visited": true
+        },
+        {
+          "id": "i_pamuead1202",
+          "type": "place",
+          "name": "Pa Muead Market",
+          "kind": "market",
+          "category": "food",
+          "notes": "Bought moo wan (sweet pork) and pineapple again, then walked back to the hotel. Approximate location.",
+          "address": "San Sai, Chiang Mai",
+          "lat": 18.865,
+          "lng": 99.042,
+          "travelMode": "walk",
+          "visited": true
+        }
+      ],
+      "returnMode": "walk"
     },
     {
       "date": "2026-12-03",
