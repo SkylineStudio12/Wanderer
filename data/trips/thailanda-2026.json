@@ -3521,18 +3521,18 @@
           "travelMode": "motorbike"
         },
         {
-          "id": "i_kadnamor1204",
+          "id": "i_kadmanee1204",
           "type": "place",
-          "name": "Kad Na Mor",
+          "name": "Kadmanee Market (กาดมณี)",
           "kind": "market",
           "category": "food",
-          "time": "18:45",
-          "duration": 90,
-          "notes": "Night market dinner in front of Chiang Mai University (not confirmed). Open 17:00-22:30. Then Grab back to MonMin.",
-          "address": "Huay Kaew Rd, Chang Phueak, Mueang Chiang Mai",
-          "lat": 18.80874,
-          "lng": 98.95534,
-          "travelMode": "taxi"
+          "time": "18:30",
+          "notes": "Night market dinner. Greg's verdict: the best food market in Chiang Mai. Open daily 16:00-23:00. Grab back to MonMin afterwards.",
+          "address": "185/18 Thipanet Rd, Hai Ya, Mueang Chiang Mai",
+          "lat": 18.77078,
+          "lng": 98.97942,
+          "travelMode": "taxi",
+          "visited": true
         }
       ],
       "returnMode": "taxi"
