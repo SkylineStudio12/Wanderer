@@ -3533,6 +3533,21 @@
           "lng": 98.97942,
           "travelMode": "taxi",
           "visited": true
+        },
+        {
+          "id": "i_chetlin1204",
+          "type": "place",
+          "name": "Wat Chet Lin (วัดเจ็ดลิน)",
+          "kind": "temple",
+          "category": "activities",
+          "time": "19:05",
+          "notes": "Evening walk from Kadmanee. Superb, Greg loved it.",
+          "address": "Prapokklao Rd, Phra Sing, Mueang Chiang Mai",
+          "lat": 18.78375,
+          "lng": 98.98826,
+          "travelMode": "walk",
+          "visited": true,
+          "rating": 5
         }
       ],
       "returnMode": "taxi"
