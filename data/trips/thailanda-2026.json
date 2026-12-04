@@ -3472,13 +3472,81 @@
     },
     {
       "date": "2026-12-04",
-      "subtitle": "",
-      "items": []
+      "subtitle": "Last day in Chiang Mai",
+      "items": [
+        {
+          "id": "i_versailles1204",
+          "type": "place",
+          "name": "Versailles de Flore",
+          "kind": "cafe",
+          "category": "food",
+          "time": "10:00",
+          "duration": 60,
+          "notes": "Morning coffee.",
+          "address": "225 Sri Poom Rd, Si Phum, Mueang Chiang Mai",
+          "lat": 18.79541,
+          "lng": 98.97918,
+          "travelMode": "motorbike"
+        },
+        {
+          "id": "i_changthong1204",
+          "type": "place",
+          "name": "Changthong Heritage Park",
+          "kind": "nature",
+          "category": "activities",
+          "time": "11:30",
+          "duration": 150,
+          "notes": "Garden park with old Lanna houses (ช้างทองเฮอริเทจพาร์ค). Usually open 9:00-19:00, last entry 18:00; check today's hours on Google Maps.",
+          "address": "238 San Phi Suea, Mueang Chiang Mai",
+          "lat": 18.86183,
+          "lng": 98.99231,
+          "travelMode": "motorbike"
+        },
+        {
+          "id": "n_call1204",
+          "type": "note",
+          "text": "16:30: quiet café with good Wi-Fi near BudgetCatcher for Greg's 17:00 call."
+        },
+        {
+          "id": "i_bcreturn1204",
+          "type": "place",
+          "name": "BudgetCatcher (return the motorbike)",
+          "kind": "transport",
+          "category": "transport",
+          "time": "18:00",
+          "notes": "Return the Honda Click by 18:00.",
+          "address": "Prim Park, Chiang Mai",
+          "lat": 18.77151,
+          "lng": 98.99004,
+          "travelMode": "motorbike"
+        },
+        {
+          "id": "i_kadnamor1204",
+          "type": "place",
+          "name": "Kad Na Mor",
+          "kind": "market",
+          "category": "food",
+          "time": "18:45",
+          "duration": 90,
+          "notes": "Night market dinner in front of Chiang Mai University (not confirmed). Open 17:00-22:30. Then Grab back to MonMin.",
+          "address": "Huay Kaew Rd, Chang Phueak, Mueang Chiang Mai",
+          "lat": 18.80874,
+          "lng": 98.95534,
+          "travelMode": "taxi"
+        }
+      ],
+      "returnMode": "taxi"
     },
     {
       "date": "2026-12-05",
       "subtitle": "",
-      "items": []
+      "items": [
+        {
+          "id": "n_pack1205",
+          "type": "note",
+          "text": "Pack in the morning before leaving MonMin."
+        }
+      ]
     },
     {
       "date": "2026-12-06",
