@@ -3554,12 +3554,53 @@
     },
     {
       "date": "2026-12-05",
-      "subtitle": "",
+      "subtitle": "Chiang Mai to Krabi",
       "items": [
         {
           "id": "n_pack1205",
           "type": "note",
           "text": "Pack in the morning before leaving MonMin."
+        },
+        {
+          "id": "n_leave1205",
+          "type": "note",
+          "text": "Leave MonMin around 11:15 by Grab (about 30 min to the airport)."
+        },
+        {
+          "id": "i_cnx1205",
+          "type": "place",
+          "name": "Chiang Mai International Airport (CNX)",
+          "kind": "airport",
+          "category": "transport",
+          "time": "11:45",
+          "lat": 18.7668,
+          "lng": 98.9626,
+          "travelMode": "taxi",
+          "notes": "SL 511 to Don Mueang: boarding 12:45 at gate 11 (zone 1), departs 13:30. Seats 11F, 11E. Booking UXADFK."
+        },
+        {
+          "id": "i_dmk1205",
+          "type": "place",
+          "name": "Don Mueang Airport (DMK)",
+          "kind": "airport",
+          "category": "transport",
+          "time": "14:45",
+          "lat": 13.9126,
+          "lng": 100.6068,
+          "travelMode": "flight",
+          "notes": "Arrive Terminal 2. Connection SL 812 to Krabi departs 17:20 from Terminal 2, seats 11F, 11E."
+        },
+        {
+          "id": "i_kbv1205",
+          "type": "place",
+          "name": "Krabi International Airport (KBV)",
+          "kind": "airport",
+          "category": "transport",
+          "time": "18:45",
+          "lat": 8.0992,
+          "lng": 98.9862,
+          "travelMode": "flight",
+          "notes": "Arrival."
         }
       ]
     },
