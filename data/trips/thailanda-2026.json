@@ -244,6 +244,16 @@
       "end": "2026-11-28T15:30",
       "cost": 500,
       "image": "assets/uploads/r_gmqscp1-mx30ojy4.webp"
+    },
+    {
+      "id": "r_mai_horm",
+      "type": "hotel",
+      "title": "Mai Horm Khao Lak",
+      "start": "2026-12-19",
+      "end": "2026-12-30",
+      "confirmation": "",
+      "cost": 10791,
+      "notes": ""
     }
   ],
   "places": [
@@ -3672,7 +3682,21 @@
     {
       "date": "2026-12-19",
       "subtitle": "",
-      "items": []
+      "items": [
+        {
+          "id": "p_mai_horm_khao_lak",
+          "type": "place",
+          "name": "Mai Horm Khao Lak",
+          "lat": 8.70265,
+          "lng": 98.26088,
+          "address": "Khuk Khak, Takua Pa, Phang Nga, Thailand",
+          "category": "lodging",
+          "cost": 10791,
+          "checkIn": "2026-12-19",
+          "checkOut": "2026-12-30",
+          "kind": "hotel"
+        }
+      ]
     },
     {
       "date": "2026-12-20",
