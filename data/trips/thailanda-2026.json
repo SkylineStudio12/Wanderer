@@ -3646,6 +3646,87 @@
     },
     {
       "date": "2026-12-12",
+      "subtitle": "Elephants, Than Bok and Tha Pom",
+      "items": [
+        {
+          "id": "p_kbv_than_bok",
+          "type": "place",
+          "name": "Than Bok Khorani National Park",
+          "lat": 8.38847,
+          "lng": 98.73468,
+          "time": "11:15",
+          "duration": 75,
+          "travelMode": "motorbike",
+          "cost": 600,
+          "category": "activities",
+          "kind": "nature",
+          "notes": "Spring-fed emerald pools under karst cliffs with boardwalks; Thai families swim here at weekends. Open 08:00-16:30. Bring swimwear.",
+          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Than%20Bok%20Khorani%20National%20Park"
+        },
+        {
+          "id": "p_kbv_hom_koei",
+          "type": "place",
+          "name": "Hom Koei Southern Thai Cuisine",
+          "lat": 8.36398,
+          "lng": 98.75135,
+          "time": "12:45",
+          "duration": 60,
+          "travelMode": "motorbike",
+          "cost": 600,
+          "category": "food",
+          "kind": "restaurant",
+          "notes": "Southern kitchen built around Krabi shrimp paste, inside the Bangchak station in Ao Luek. Kaeng som hom koei 180, mu khua koei sato 180, pla juk khrueang 250 THB. Hours not published: if closed, eat in Ao Luek market area.",
+          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Hom%20Koei%20Southern%20Thai%20Cuisine%20Ao%20Luek"
+        },
+        {
+          "id": "p_kbv_tha_pom",
+          "type": "place",
+          "name": "Tha Pom Khlong Song Nam",
+          "lat": 8.09767,
+          "lng": 98.79033,
+          "time": "14:00",
+          "duration": 60,
+          "travelMode": "motorbike",
+          "cost": 400,
+          "category": "activities",
+          "kind": "nature",
+          "notes": "700 m boardwalk through mangrove over crystal-clear spring water. High tide 12:22, so at 14:00 you still see the 'two waters' line where salt water meets the clear spring.",
+          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Tha%20Pom%20Khlong%20Song%20Nam"
+        },
+        {
+          "id": "p_kbv_following_giants",
+          "type": "place",
+          "name": "Following Giants Krabi Elephant Sanctuary",
+          "lat": 8.2146,
+          "lng": 98.76667,
+          "time": "15:30",
+          "duration": 90,
+          "travelMode": "motorbike",
+          "cost": 3400,
+          "category": "activities",
+          "kind": "activity",
+          "notes": "90-Minute Program 15:30-17:00, 1,700 THB per adult, no transfer (come by scooter, be there by 15:15). Observation only: no riding, touching, feeding or bathing. Rubber boots, water, ponchos provided; bring socks and mosquito repellent. Deposit online, rest at the sanctuary (cash, or card +3%). Book: https://www.followinggiants.net/krabi-program",
+          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Following%20Giants%20Krabi%20/%20Ao%20Nang%20Ethical%20Elephant%20Sanctuary"
+        },
+        {
+          "id": "p_kbv_walking_street",
+          "type": "place",
+          "name": "Krabi Walking Street",
+          "lat": 8.06447,
+          "lng": 98.91613,
+          "time": "18:30",
+          "duration": 120,
+          "travelMode": "motorbike",
+          "cost": 300,
+          "category": "food",
+          "kind": "market",
+          "notes": "Saturday night market in Maharat Soi 8 next to Vogue: southern snacks, khanom jeen, grilled seafood, live music. Dinner here.",
+          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Krabi%20Town%20Walking%20Street%20Night%20Market"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
       "subtitle": "Emerald Pool and hot springs",
       "items": [
         {
@@ -3694,78 +3775,12 @@
           "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Hot%20Spring%20Waterfall%20Khlong%20Thom"
         },
         {
-          "id": "p_kbv_walking_street",
-          "type": "place",
-          "name": "Krabi Walking Street",
-          "lat": 8.06447,
-          "lng": 98.91613,
-          "time": "18:30",
-          "duration": 120,
-          "travelMode": "motorbike",
-          "cost": 300,
-          "category": "food",
-          "kind": "market",
-          "notes": "Saturday night market in Maharat Soi 8 next to Vogue: southern snacks, khanom jeen, grilled seafood, live music. Dinner here.",
-          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Krabi%20Town%20Walking%20Street%20Night%20Market"
-        }
-      ]
-    },
-    {
-      "date": "2026-12-13",
-      "subtitle": "Than Bok Khorani and Sator market",
-      "items": [
-        {
-          "id": "p_kbv_than_bok",
-          "type": "place",
-          "name": "Than Bok Khorani National Park",
-          "lat": 8.38847,
-          "lng": 98.73468,
-          "time": "11:15",
-          "duration": 90,
-          "travelMode": "motorbike",
-          "cost": 600,
-          "category": "activities",
-          "kind": "nature",
-          "notes": "Spring-fed emerald pools under karst cliffs with boardwalks; Thai families swim here on Sundays. Open 08:00-16:30. Bring swimwear.",
-          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Than%20Bok%20Khorani%20National%20Park"
-        },
-        {
-          "id": "p_kbv_hom_koei",
-          "type": "place",
-          "name": "Hom Koei Southern Thai Cuisine",
-          "lat": 8.36398,
-          "lng": 98.75135,
-          "time": "12:45",
-          "duration": 75,
-          "travelMode": "motorbike",
-          "cost": 600,
-          "category": "food",
-          "kind": "restaurant",
-          "notes": "Southern kitchen built around Krabi shrimp paste, inside the Bangchak station in Ao Luek. Kaeng som hom koei 180, mu khua koei sato 180, pla juk khrueang 250 THB. Hours not published: if closed, eat in Ao Luek market area.",
-          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Hom%20Koei%20Southern%20Thai%20Cuisine%20Ao%20Luek"
-        },
-        {
-          "id": "p_kbv_tha_pom",
-          "type": "place",
-          "name": "Tha Pom Khlong Song Nam",
-          "lat": 8.09767,
-          "lng": 98.79033,
-          "time": "14:30",
-          "duration": 75,
-          "travelMode": "motorbike",
-          "cost": 400,
-          "category": "activities",
-          "kind": "nature",
-          "notes": "700 m boardwalk through mangrove over crystal-clear spring water. High tide 12:53, so around 14:30 you still see the 'two waters' line where salt water meets the clear spring.",
-          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Tha%20Pom%20Khlong%20Song%20Nam"
-        },
-        {
           "id": "p_kbv_sator_market",
           "type": "place",
           "name": "Sator Market",
           "lat": 8.10349,
           "lng": 98.89553,
-          "time": "16:15",
+          "time": "17:15",
           "duration": 90,
           "travelMode": "motorbike",
           "cost": 200,
