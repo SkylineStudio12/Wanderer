@@ -3712,22 +3712,26 @@
     },
     {
       "date": "2026-12-13",
-      "subtitle": "Hong Islands by private longtail",
+      "subtitle": "Hong Islands sunset and plankton by speedboat",
       "items": [
         {
-          "id": "p_kbv_ao_nang_longtail",
+          "id": "n_kbv_hong_pickup",
+          "type": "note",
+          "text": "~11:30 hotel pickup (Krabi Town included) for the Hong Island Sunset Tour with Plankton Swim, speedboat option: 1,795 THB per adult, paid on the day in cash, plus park fee 300 THB per person. Book: https://hongislandkrabi.com/tours/hong-island-sunset-plankton-tour . Motion sickness: pill 30-60 min before leaving, sit at the back of the boat."
+        },
+        {
+          "id": "p_kbv_nopparat_pier",
           "type": "place",
-          "name": "Ao Nang Longtail Boat Service Club",
-          "lat": 8.031135,
-          "lng": 98.82224,
-          "time": "10:40",
-          "duration": 20,
-          "travelMode": "motorbike",
-          "cost": 3800,
+          "name": "Nopparat Thara Pier",
+          "lat": 8.0446,
+          "lng": 98.8053,
+          "time": "12:00",
+          "duration": 15,
+          "travelMode": "drive",
           "category": "transport",
           "kind": "transport",
-          "notes": "Ticket booth on Ao Nang beach. Ask for a private longtail to Hong + Lao Lading + Pakbia, leaving ~11:00 (fixed board price, last reported 3,500 THB Hong only / 3,800 THB with the two extra islands, per boat). Park fee 300 THB per person, cash, paid at the islands. Bring lunch or eat at the small restaurant on Hong Island.",
-          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Ao%20Nang%20Longtail%20Boat%20Service%20Club"
+          "notes": "Speedboat leaves at midday; about 20 minutes to the Hong Islands.",
+          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Nopparat%20Thara%20Pier%20Krabi"
         },
         {
           "id": "p_kbv_hong_island",
@@ -3735,37 +3739,16 @@
           "name": "Hong Island and Hong Lagoon",
           "lat": 8.0786,
           "lng": 98.6778,
-          "time": "11:45",
-          "duration": 150,
+          "time": "12:30",
+          "duration": 420,
           "travelMode": "boat",
-          "cost": 600,
+          "cost": 4190,
           "category": "activities",
           "kind": "island",
-          "notes": "Lagoon inside the cliffs (high tide 12:53, so the boat can get in around midday), beach, snorkelling, 360° viewpoint stairs. Park fee 300 THB per person.",
+          "notes": "Afternoon at Hong lagoon, Lao Lading and Pakbia (snorkelling), beaches emptying after 15:00; sunset dinner on the beach; plankton swim after dark (4 days after new moon, good odds but not guaranteed). Back at the hotel around 20:00-21:00. Cost = 2 x 1,795 tour + 2 x 300 park fee.",
           "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Hong%20Island%20Krabi"
-        },
-        {
-          "id": "n_kbv_hong_snorkel",
-          "type": "note",
-          "text": "~14:30 Lao Lading and Pakbia: swimming and snorkelling, then back to Ao Nang around 16:00."
-        },
-        {
-          "id": "p_kbv_sator_market",
-          "type": "place",
-          "name": "Sator Market",
-          "lat": 8.10349,
-          "lng": 98.89553,
-          "time": "17:00",
-          "duration": 90,
-          "travelMode": "motorbike",
-          "cost": 200,
-          "category": "food",
-          "kind": "market",
-          "notes": "Local market at Highway 4 / Maharat Rd, Sun-Mon-Wed-Thu-Fri 15:00-20:00: produce, khanom, grilled snacks, almost no tourists. Light dinner here, then home.",
-          "gmapsUrl": "https://www.google.com/maps/search/?api=1&query=Sator%20Market%20Krabi"
         }
-      ],
-      "returnMode": "motorbike"
+      ]
     },
     {
       "date": "2026-12-14",
