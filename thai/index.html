@@ -243,7 +243,7 @@ function webSay(text,rate,key){
   setTimeout(()=>{if(curU===u&&!t0){const n=speechSynthesis.getVoices().length;setStatus(`Vocea nu a pornit (voci găsite: ${n}, thai: ${thVoice?thVoice.name:'niciuna'}). Mai apasă o dată.`)}},2500);
 }
 function speak(text,rate,key){
-  unlock();
+  unlock();if(!(rec&&rec.state==='recording'))setSession('playback');
   const useWeb='speechSynthesis' in window&&(thVoice||!voicesSeen||!tts);
   if(useWeb){
     loadVoices();setStatus(voicesSeen&&!thVoice?'Nu găsesc o voce thailandeză pe telefon. Vezi mai jos cum o adaugi.':'');
@@ -338,10 +338,11 @@ function drawChart(r,w){
 }
 
 // ---------- recording ----------
-let ctx=null,rec=null,stream=null,chunks=[],lastUrl=null,raf=0,asrObj=null,asrRes=null,recWord=null;
+let micSrc=null,ctx=null,rec=null,stream=null,chunks=[],lastUrl=null,raf=0,asrObj=null,asrRes=null,recWord=null;
 const asrAvail=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-$('asrOn').checked=asrAvail&&ls.get('asr',true);$('asrOn').disabled=!asrAvail;
-$('asrOn').onchange=e=>ls.set('asr',e.target.checked);
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('asrOn').checked=asrAvail&&ls.get('asr2',!isIOS);$('asrOn').disabled=!asrAvail;
+$('asrOn').onchange=e=>ls.set('asr2',e.target.checked);
 function getCtx(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;ctx=new C()}if(ctx.state==='suspended')ctx.resume();return ctx}
 async function decode(buf){const c=getCtx();return await new Promise((res,rej)=>c.decodeAudioData(buf,res,rej))}
 async function runAnalysis(ab,w,asr){
@@ -363,21 +364,36 @@ function asrLine(w){
   if(bs>.6)return ['',`Telefonul a înțeles aproape: ${best}`];
   return ['bad',`Telefonul a înțeles altceva: ${best}`];
 }
+const inFrame=(()=>{try{return window.top!==window}catch{return true}})();
+const setSession=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};
+const getMic=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
 function noMic(){$('nomic').hidden=false;setStatus('');$('nomic').scrollIntoView({behavior:'smooth',block:'nearest'})}
 async function startRec(){
   const w=cur();recWord=w;getCtx();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){noMic();return}
   if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel();
+  // the voice switches the phone to "playback"; the mic needs "play-and-record" again
+  setSession('play-and-record');
+  try{stream=await getMic()}
+  catch(e1){
+    // retry once: the previous recording or the voice can still hold the audio for a moment
+    await new Promise(r=>setTimeout(r,400));setSession('auto');
+    try{stream=await getMic()}
+    catch(e){const n=e&&e.name||'eroare';setSession('playback');
+      if(inFrame)noMic();
+      else if(n==='NotAllowedError')setStatus('Browserul a refuzat microfonul. Permite-l din setări (aA sau lacătul de lângă adresă), apoi reîncarcă pagina.');
+      else setStatus(`Microfonul nu a pornit (${n}). Mai apasă o dată; dacă tot nu merge, închide și redeschide pagina.`);
+      return}
+  }
+  $('nomic').hidden=true;
   startAsr(w);
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
-  catch(e){try{asrObj&&asrObj.abort()}catch{}asrObj=null;if(e&&e.name==='NotAllowedError'&&window.top===window)setStatus('Ai refuzat microfonul. Îl poți permite din setările browserului.');else noMic();return}
   chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  rec.onstop=async()=>{cancelAnimationFrame(raf);$('rec').classList.remove('on');$('rec').style.removeProperty('--lv');stream.getTracks().forEach(t=>t.stop());
+  rec.onstop=async()=>{cancelAnimationFrame(raf);$('rec').classList.remove('on');$('rec').style.removeProperty('--lv');stream.getTracks().forEach(t=>t.stop());try{micSrc&&micSrc.disconnect()}catch{}micSrc=null;setSession('playback');
     try{asrObj&&asrObj.stop()}catch{}
     const blob=new Blob(chunks,{type:rec.mimeType||'audio/mp4'});if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);$('me').disabled=false;
     const ab=await blob.arrayBuffer();if(asrObj)await new Promise(r=>setTimeout(r,asrRes?0:1200));runAnalysis(ab,recWord,asrLine(recWord));};
   rec.start();$('rec').classList.add('on');$('rec').setAttribute('aria-label','Oprește înregistrarea');setStatus('Vorbește acum… mă opresc singur când taci.');
-  const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);
+  const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();micSrc=src;an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);
   const t0=performance.now();let spoke=false,lastLoud=t0;
   const tick=()=>{an.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;const r=Math.sqrt(e/buf.length),now=performance.now();
     $('rec').style.setProperty('--lv',(1+Math.min(.35,r*4)).toFixed(3));
