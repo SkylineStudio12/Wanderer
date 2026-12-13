@@ -227,15 +227,30 @@ let thVoice=null,voicesSeen=false,tts=null,sample=null;const refDur={};
 function loadVoices(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices();if(v.length)voicesSeen=true;thVoice=v.find(x=>/^th/i.test(x.lang))||null}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.addEventListener?.('voiceschanged',loadVoices)}
 if(window.claude&&claude.use){claude.use('tts').then(t=>{tts=t}).catch(()=>{});claude.use('sample').then(s=>{sample=s;if(s)$('fAuto').hidden=false}).catch(()=>{})}
+// iOS: the ring/silent switch mutes web audio unless the page is in "playback" mode
+const SILENT='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+let unlocked=false,curU=null;
+function unlock(){if(unlocked)return;unlocked=true;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  try{const a=new Audio(SILENT);a.playsInline=true;a.play().catch(()=>{})}catch{}}
+function webSay(text,rate,key){
+  const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';if(thVoice)u.voice=thVoice;u.rate=rate;u.volume=1;curU=u;
+  let t0=0;u.onstart=()=>{t0=performance.now()};
+  u.onend=()=>{if(key&&t0)refDur[key]=(performance.now()-t0)/1000;loadVoices()};
+  u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')setStatus('Vocea a dat eroare: '+e.error)};
+  try{speechSynthesis.resume()}catch{}
+  speechSynthesis.speak(u);
+  setTimeout(()=>{if(curU===u&&!t0){const n=speechSynthesis.getVoices().length;setStatus(`Vocea nu a pornit (voci găsite: ${n}, thai: ${thVoice?thVoice.name:'niciuna'}). Mai apasă o dată.`)}},2500);
+}
 function speak(text,rate,key){
+  unlock();
   const useWeb='speechSynthesis' in window&&(thVoice||!voicesSeen||!tts);
   if(useWeb){
-    if(voicesSeen&&!thVoice)setStatus('Nu găsesc o voce thailandeză pe telefon. Vezi mai jos cum o adaugi.');
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';if(thVoice)u.voice=thVoice;u.rate=rate;
-    let t0=0;u.onstart=()=>{t0=performance.now()};
-    u.onend=()=>{if(key&&t0)refDur[key]=(performance.now()-t0)/1000;loadVoices()};
-    speechSynthesis.speak(u);return;
+    loadVoices();setStatus(voicesSeen&&!thVoice?'Nu găsesc o voce thailandeză pe telefon. Vezi mai jos cum o adaugi.':'');
+    // Safari drops a speak() that comes right after cancel(), so wait a moment when something is playing
+    if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>webSay(text,rate,key),120)}
+    else webSay(text,rate,key);
+    return;
   }
   if(tts){tts.speak(text,{language:'th',rate:rate<.8?.7:1}).catch(e=>setStatus('Vocea nu a pornit ('+(e&&e.code||'eroare')+').'));return}
   setStatus('Acest browser nu poate vorbi. Încearcă în Safari sau Chrome.');
@@ -352,7 +367,7 @@ function noMic(){$('nomic').hidden=false;setStatus('');$('nomic').scrollIntoView
 async function startRec(){
   const w=cur();recWord=w;getCtx();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){noMic();return}
-  if('speechSynthesis' in window)speechSynthesis.cancel();
+  if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel();
   startAsr(w);
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
   catch(e){try{asrObj&&asrObj.abort()}catch{}asrObj=null;if(e&&e.name==='NotAllowedError'&&window.top===window)setStatus('Ai refuzat microfonul. Îl poți permite din setările browserului.');else noMic();return}
