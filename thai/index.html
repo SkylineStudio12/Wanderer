@@ -138,7 +138,7 @@ input,select{font-size:16px;min-height:48px;border-radius:14px;border:1.5px soli
   <summary>Cât de mult să te încrezi în feedback</summary>
   <p>Ascultarea e partea sigură: vocea e a telefonului (sintetică), deci bună pentru sunete, dar nu perfectă ca intonație.</p>
   <p>Tonurile le judec din înălțimea vocii tale, comparată cu forma din manual a fiecărui ton. E o estimare: împărțirea pe silabe se face automat, iar silabele scurte (cele care se termină în p, t, k) au prea puțin sunet ca să fie sigure. Zgomotul de fundal o strică.</p>
-  <p>Viteza o compar cu vocea telefonului, după ce ai apăsat Ascultă măcar o dată.</p>
+  <p>Viteza o compar cu vocea de referință, după ce ai apăsat Ascultă măcar o dată.</p>
   <p>Unde merge (Safari sau Chrome), telefonul încearcă și să recunoască ce ai spus în thailandeză. Recunoașterea ghicește din context, deci iartă multe greșeli de ton: dacă te-a înțeles, sunetele sunt în regulă, nu neapărat și tonurile.</p>
   <p>Cel mai bun test rămâne tot un thailandez: ascultă-te pe tine, apoi vocea, și spune fraza la masă.</p>
   <p>Nu ai voce thailandeză? Pe iPhone: Setări, Accesibilitate, Conținut vorbit, Voci, Thai.</p>
@@ -242,8 +242,22 @@ function webSay(text,rate,key){
   speechSynthesis.speak(u);
   setTimeout(()=>{if(curU===u&&!t0){const n=speechSynthesis.getVoices().length;setStatus(`Vocea nu a pornit (voci găsite: ${n}, thai: ${thVoice?thVoice.name:'niciuna'}). Mai apasă o dată.`)}},2500);
 }
-function speak(text,rate,key){
+// recorded neural voice (thai/audio, edge-tts th-TH-NiwatNeural) for the built-in words; phone voice only as fallback
+const AUDIO=new Set(WORDS.map(w=>w.id));let curA=null;
+function stopAudio(){if(curA){try{curA.pause()}catch{}curA=null}}
+function playFile(src,key,onFail){
+  stopAudio();if('speechSynthesis' in window&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel();
+  const a=new Audio(src);a.playsInline=true;a.preload='auto';curA=a;let failed=false;
+  const fail=()=>{if(failed||curA!==a)return;failed=true;curA=null;onFail()};
+  a.onerror=fail;
+  if(key)a.onloadedmetadata=()=>{if(isFinite(a.duration))refDur[key]=a.duration};
+  a.onended=()=>{if(curA===a)curA=null};
+  setStatus('');a.play().catch(e=>{if(e&&e.name==='NotAllowedError')setStatus('Apasă din nou ca să pornească sunetul.');else fail()});
+}
+function speak(text,rate,key,file){
   unlock();if(!(rec&&rec.state==='recording'))setSession('playback');
+  if(file&&!tts){playFile('audio/'+file+'.mp3',key,()=>speak(text,rate,key));return}
+  stopAudio();
   // Claude's own voice (only inside the Claude artifact) sounds far more natural than the phone's
   if(tts){setStatus('');let t0=performance.now();tts.speak(text,{language:'th',rate:rate<.8?.7:1}).then(()=>{if(key&&rate>=.8)refDur[key]=(performance.now()-t0)/1000}).catch(e=>{const c=e&&e.code;if(c==='not_granted'){tts=null}if(c!=='viewer_stopped'&&c!=='busy'&&'speechSynthesis' in window)webSay(text,rate,key);else if(c==='busy')setStatus('Oprește dictarea ca să auzi vocea.')});return}
   const useWeb='speechSynthesis' in window;
@@ -374,6 +388,7 @@ async function startRec(){
   const w=cur();recWord=w;getCtx();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){noMic();return}
   if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel();
+  stopAudio();
   // the voice switches the phone to "playback"; the mic needs "play-and-record" again
   setSession('play-and-record');
   try{stream=await getMic()}
@@ -425,9 +440,10 @@ function saveWord(e){e.preventDefault();const th=$('fTh').value.trim();if(!th)re
 // ---------- events ----------
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;ls.set('cat',cat);renderCats();render()};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
-$('play').onclick=()=>{const w=cur();speak(sayText(w),.9,w.id)};
-$('slow').onclick=()=>{const w=cur();speak(sayText(w),.5)};
-$('tones').onclick=e=>{const b=e.target.closest('.syl');if(!b)return;const x=cur().s[+b.dataset.i];speak(x[3]||x[0],.6)};
+const hasA=w=>w.c!=='mine'&&AUDIO.has(w.id);
+$('play').onclick=()=>{const w=cur();speak(sayText(w),.9,w.id,hasA(w)?w.id:null)};
+$('slow').onclick=()=>{const w=cur();speak(sayText(w),.5,null,hasA(w)?w.id+'-slow':null)};
+$('tones').onclick=e=>{const b=e.target.closest('.syl');if(!b)return;const w=cur(),i=+b.dataset.i,x=w.s[i];speak(x[3]||x[0],.6,null,hasA(w)?w.id+'-s'+i:null)};
 $('rec').onclick=()=>{if(rec&&rec.state==='recording')stopRec();else startRec()};
 $('me').onclick=()=>{if(!lastUrl)return;const a=new Audio(lastUrl);a.play().catch(()=>setStatus('Nu pot reda înregistrarea aici.'))};
 $('pick').onclick=()=>$('file').click();
