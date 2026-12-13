@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thai cu voce</title>
+<meta name="claude:search" content="A small Thai pronunciation trainer for Romanian speakers. Each word or phrase shows Thai script, romanization, meaning and its tones; you can hear it, record yourself and see your pitch curve over the expected tone shapes, with tips on what to correct. You can add your own words.">
+<meta name="theme-color" content="#c4005f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170a12);--ink:light-dark(#1f1018,#fbeef4);--mut:light-dark(#6b5561,#c9b2be);
+--pink:light-dark(#c4005f,#ff5ca8);--pinkfill:#c4005f;--soft:light-dark(#fde8f1,#2c1322);--line:light-dark(#ecd5e0,#3d2131);
+--card:light-dark(#fff7fb,#21101a);--ok:light-dark(#0d7a4f,#4fd69a);--bad:light-dark(#b3261e,#ff8a80);
+--tM:light-dark(#6b7280,#a5adbb);--tL:light-dark(#1d5fd1,#7fb0ff);--tF:light-dark(#c42b1c,#ff7a6b);--tH:light-dark(#b86e00,#ffbf4d);--tR:light-dark(#7a3fd1,#c49bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai Looped",system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 6px}
+h1{font-size:20px;line-height:1.1;margin:0;font-weight:700;color:var(--pink)}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--soft);font-weight:600;font-size:15px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--pinkfill);color:#fff;border-radius:28px;padding:22px 20px 18px;position:relative}
+.th{font-size:clamp(40px,13vw,60px);line-height:1.25;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.rom{font-size:20px;font-weight:600;opacity:.95;margin-top:2px}
+.ro{font-size:16px;opacity:.9}
+.tones{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.syl{display:grid;justify-items:center;gap:2px;min-width:64px;padding:8px 10px 6px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff}
+.syl:active{transform:scale(.96)}
+.syl b{font-size:22px;font-weight:600;line-height:1.2}
+.syl i{font-style:normal;font-size:14px}
+.syl small{font-size:12px;opacity:.85}
+.syl svg{width:34px;height:18px}
+.tip{margin:14px 0 0;font-size:14px;opacity:.92}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.nav button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+.nav span{font-size:13px;opacity:.85}
+.ctl{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;margin:16px 0 4px}
+.btn{min-height:52px;border-radius:999px;background:var(--soft);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px}
+.btn[disabled]{opacity:.4}
+.rec{width:76px;height:76px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;position:relative;grid-row:span 2}
+.rec::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--pink);transform:scale(var(--lv,1));opacity:0;transition:transform .08s}
+.rec.on{background:var(--pink);color:#fff}.rec.on::before{opacity:.7}
+.rec .sq{width:22px;height:22px;border-radius:5px;background:currentColor;display:none}.rec.on .sq{display:block}.rec.on svg{display:none}
+.status{min-height:22px;font-size:14px;color:var(--mut);margin:6px 2px 0}
+.res{margin-top:14px;border:1.5px solid var(--line);border-radius:24px;padding:14px 14px 8px}
+.res h2,.list h2{font-size:17px;margin:0 0 6px}
+#chart{width:100%;height:170px;display:block}
+.fb{list-style:none;margin:8px 0 0;padding:0}
+.fb li{display:grid;grid-template-columns:12px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.fb li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--mut)}
+.fb li.ok::before{background:var(--ok)}.fb li.bad::before{background:var(--bad)}
+.note{font-size:13px;color:var(--mut);margin:8px 0}
+.nomic{margin-top:14px;background:var(--soft);border-radius:20px;padding:14px 16px;font-size:15px}
+.nomic a{color:var(--pink);font-weight:600}
+.nomic .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+details{margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px;font-size:15px}
+summary{font-weight:600;min-height:40px;display:flex;align-items:center;cursor:pointer}
+details p{margin:6px 0;color:var(--mut)}
+.list{margin-top:18px}
+.list ul{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.list li button.w{flex:1;text-align:left;display:grid;padding:10px 2px;min-height:52px}
+.list li button.w b{font-size:19px;font-weight:600;line-height:1.3}
+.list li button.w span{font-size:13px;color:var(--mut)}
+.list li[aria-current=true] button.w b{color:var(--pink)}
+.x{width:44px;height:44px;border-radius:50%;color:var(--mut);display:grid;place-items:center}
+dialog{border:0;border-radius:28px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink);margin:auto auto calc(12px + env(safe-area-inset-bottom))}
+dialog::backdrop{background:rgba(20,5,12,.45)}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog h2{margin:0;font-size:20px}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+input,select{font-size:16px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;color:var(--ink)}
+.drow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.primary{background:var(--pinkfill);color:#fff}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Thai cu voce</h1>
+  <button class="pill" id="addBtn" aria-label="Adaugă un cuvânt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Cuvânt</button>
+</header>
+<nav class="cats" id="cats" aria-label="Categorii"></nav>
+
+<section class="card" aria-live="polite">
+  <div class="th" id="th" lang="th"></div>
+  <div class="rom" id="rom"></div>
+  <div class="ro" id="ro"></div>
+  <div class="tones" id="tones"></div>
+  <p class="tip" id="tip"></p>
+  <div class="nav">
+    <button id="prev" aria-label="Cuvântul anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <span id="count"></span>
+    <button id="next" aria-label="Cuvântul următor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+</section>
+
+<div class="ctl">
+  <button class="btn" id="play"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>Ascultă</button>
+  <button class="btn" id="slow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>Rar</button>
+  <button class="rec" id="rec" aria-label="Înregistrează-te"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg><span class="sq"></span></button>
+  <button class="btn" id="me" disabled style="grid-column:span 2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>Te asculți pe tine</button>
+</div>
+<p class="status" id="status" role="status"></p>
+
+<div class="nomic" id="nomic" hidden>
+  <div>În fereastra asta telefonul nu dă voie la microfon. Ai două variante:</div>
+  <div class="row">
+    <a class="pill" href="https://skylinestudio12.github.io/Wanderer/thai/" target="_blank" rel="noopener">Deschide versiunea cu microfon</a>
+    <button class="pill" id="pick">Alege o înregistrare</button>
+  </div>
+  <div class="note">A doua: înregistrează-te în Memo vocale, salvează în Fișiere, apoi alege fișierul aici.</div>
+</div>
+<input type="file" id="file" accept="audio/*" hidden>
+
+<section class="res" id="res" hidden>
+  <h2>Cum ai sunat</h2>
+  <svg id="chart" role="img" aria-label="Curba tonului tău peste forma tonurilor așteptate"></svg>
+  <div class="note">Linia plină: vocea ta. Linia punctată: forma tonului din manual, pe fiecare silabă.</div>
+  <ul class="fb" id="fb"></ul>
+</section>
+
+<details>
+  <summary>Cât de mult să te încrezi în feedback</summary>
+  <p>Ascultarea e partea sigură: vocea e a telefonului (sintetică), deci bună pentru sunete, dar nu perfectă ca intonație.</p>
+  <p>Tonurile le judec din înălțimea vocii tale, comparată cu forma din manual a fiecărui ton. E o estimare: împărțirea pe silabe se face automat, iar silabele scurte (cele care se termină în p, t, k) au prea puțin sunet ca să fie sigure. Zgomotul de fundal o strică.</p>
+  <p>Viteza o compar cu vocea telefonului, după ce ai apăsat Ascultă măcar o dată.</p>
+  <p>Unde merge (Safari sau Chrome), telefonul încearcă și să recunoască ce ai spus în thailandeză. Recunoașterea ghicește din context, deci iartă multe greșeli de ton: dacă te-a înțeles, sunetele sunt în regulă, nu neapărat și tonurile.</p>
+  <p>Cel mai bun test rămâne tot un thailandez: ascultă-te pe tine, apoi vocea, și spune fraza la masă.</p>
+  <p>Nu ai voce thailandeză? Pe iPhone: Setări, Accesibilitate, Conținut vorbit, Voci, Thai.</p>
+  <label style="display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);font-weight:400;margin-top:8px"><input type="checkbox" id="asrOn" style="min-height:0;width:22px;height:22px"> Verifică și cuvintele (recunoaștere vocală)</label>
+</details>
+
+<section class="list">
+  <h2 id="listH">Cuvinte</h2>
+  <ul id="list"></ul>
+</section>
+</div>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2>Cuvânt nou</h2>
+    <label>În thailandeză<input id="fTh" lang="th" required autocomplete="off" placeholder="ข้าวผัดกุ้ง"></label>
+    <label>Ce înseamnă<input id="fRo" autocomplete="off" placeholder="orez prăjit cu creveți"></label>
+    <label>Cum se citește (opțional)<input id="fRom" autocomplete="off" placeholder="khâao phàt kûng"></label>
+    <p class="note" id="fNote">Fără tonuri, îți arăt doar curba și viteza. Scrie-i lui Claude în chat și le adaugă el cu tonuri.</p>
+    <div class="drow">
+      <button type="button" class="pill" id="fAuto" hidden>Completează cu Claude</button>
+      <button type="button" class="pill" id="fCancel">Renunță</button>
+      <button type="submit" class="pill primary" id="fSave">Salvează</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+const WORDS=[
+ {id:'tam',c:'food',th:'ตำมะม่วง',ro:'salată picantă de mango verde',s:[['ตำ','tam','M'],['มะ','má','H'],['ม่วง','mûang','F']],tip:'«ua» din mûang se leagă: mu-ang într-o singură silabă.'},
+ {id:'kho',c:'food',th:'คอหมูย่าง',ro:'ceafă de porc la grătar',s:[['คอ','khɔɔ','M'],['หมู','mǔu','R'],['ย่าง','yâang','F']],tip:'kh = k cu un suflu de aer după. ɔɔ = «o» deschis, lung.'},
+ {id:'sua',c:'food',th:'เสือร้องไห้',ro:'piept de vită la grătar («tigrul plânge»)',s:[['เสือ','sʉ̌a','R'],['ร้อง','rɔ́ɔng','H'],['ไห้','hâi','F']],tip:'ʉ e exact «î» din română: sîa, cu vocea urcând.'},
+ {id:'lap',c:'food',th:'ลาบเป็ด',ro:'larb de rață (carne tocată cu ierburi)',s:[['ลาบ','lâap','F'],['เป็ด','pèt','L']],tip:'p și t de la final nu se «eliberează»: închizi gura și te oprești.'},
+ {id:'kn',c:'food',th:'ข้าวเหนียว',ro:'orez lipicios',s:[['ข้าว','khâao','F'],['เหนียว','nǐao','R']],tip:'Atenție: khâao (orez) coboară; dacă urcă, sună a «alb».'},
+ {id:'pn',c:'food',th:'เผ็ดน้อยครับ',ro:'puțin picant, vă rog',s:[['เผ็ด','phèt','L'],['น้อย','nɔ́ɔi','H'],['ครับ','khráp','H']],tip:'ph = p cu suflu, nu «f».'},
+ {id:'mp',c:'food',th:'ไม่เผ็ดครับ',ro:'fără picant, vă rog',s:[['ไม่','mâi','F'],['เผ็ด','phèt','L'],['ครับ','khráp','H']],tip:'mâi pornește sus și cade, ca un «nu» apăsat.'},
+ {id:'ar',c:'food',th:'อร่อยมากครับ',ro:'foarte bun!',s:[['อ','à','L','อะ'],['ร่อย','ròi','L'],['มาก','mâak','F'],['ครับ','khráp','H']],tip:'Primele două silabe stau jos, mâak cade apăsat.'},
+ {id:'np',c:'food',th:'น้ำเปล่า',ro:'apă plată',s:[['น้ำ','náam','H'],['เปล่า','plào','L']],tip:'În vorbire náam se aude scurt: nám.'},
+ {id:'msg',c:'food',th:'ไม่ใส่ผงชูรส',ro:'fără glutamat (MSG)',s:[['ไม่','mâi','F'],['ใส่','sài','L'],['ผง','phǒng','R'],['ชู','chuu','M'],['รส','rót','H']],tip:''},
+ {id:'kf',c:'food',th:'กาแฟเย็น',ro:'cafea cu gheață',s:[['กา','kaa','M'],['แฟ','fae','M'],['เย็น','yen','M']],tip:'Totul plat. ae = «e» foarte deschis, aproape de «a».'},
+ {id:'cb',c:'food',th:'เช็คบิลครับ',ro:'nota, vă rog',s:[['เช็ค','chék','H'],['บิล','bin','M'],['ครับ','khráp','H']],tip:''},
+ {id:'sw',c:'pol',th:'สวัสดีครับ',ro:'bună ziua / la revedere',s:[['ส','sà','L','สะ'],['วัส','wàt','L','หวัด'],['ดี','dii','M'],['ครับ','khráp','H']],tip:'În vorbire ครับ se aude des «kháp», fără r. E în regulă.'},
+ {id:'kk',c:'pol',th:'ขอบคุณครับ',ro:'mulțumesc',s:[['ขอบ','khɔ̀ɔp','L'],['คุณ','khun','M'],['ครับ','khráp','H']],tip:''},
+ {id:'mpr',c:'pol',th:'ไม่เป็นไรครับ',ro:'nu-i nimic / cu plăcere',s:[['ไม่','mâi','F'],['เป็น','pen','M'],['ไร','rai','M'],['ครับ','khráp','H']],tip:''},
+ {id:'kt',c:'pol',th:'ขอโทษครับ',ro:'scuze / pardon',s:[['ขอ','khɔ̌ɔ','R'],['โทษ','thôot','F'],['ครับ','khráp','H']],tip:'th = t cu suflu, nu ca în engleză.'},
+ {id:'tr',c:'q',th:'เท่าไหร่ครับ',ro:'cât costă?',s:[['เท่า','thâo','F'],['ไหร่','rài','L'],['ครับ','khráp','H']],tip:''},
+ {id:'hn',c:'q',th:'ห้องน้ำอยู่ไหนครับ',ro:'unde e toaleta?',s:[['ห้อง','hɔ̂ng','F'],['น้ำ','náam','H'],['อยู่','yùu','L'],['ไหน','nǎi','R'],['ครับ','khráp','H']],tip:''}
+];
+const CATS=[['all','Toate'],['food','La masă'],['pol','Politețe'],['q','Întrebări'],['mine','Ale mele']];
+// tone shapes in semitones around the speaker's middle pitch, t from 0 to 1
+const T={
+ M:{n:'mediu',d:'plat, la mijloc',p:[[0,0],[1,-.5]]},
+ L:{n:'jos',d:'jos și plat',p:[[0,-2],[1,-3.5]]},
+ F:{n:'descendent',d:'pornește sus și cade',p:[[0,1.5],[.35,2.5],[1,-3]]},
+ H:{n:'înalt',d:'sus, ușor urcător',p:[[0,1.2],[1,3.2]]},
+ R:{n:'ascendent',d:'coboară puțin, apoi urcă',p:[[0,-1.5],[.4,-2.5],[1,3]]}
+};
+const tv=(k,t)=>{const p=T[k].p;for(let i=1;i<p.length;i++)if(t<=p[i][0]){const a=p[i-1],b=p[i];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return p[p.length-1][1]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem('thaiVoce:'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('thaiVoce:'+k,JSON.stringify(v))}catch{}}};
+let mine=ls.get('mine',[]);if(!Array.isArray(mine))mine=[];
+let cat=ls.get('cat','all'),curId=ls.get('cur','tam');
+const all=()=>WORDS.concat(mine.map(w=>({...w,c:'mine'})));
+const shown=()=>all().filter(w=>cat==='all'||w.c===cat);
+const cur=()=>{const l=shown();return l.find(w=>w.id===curId)||l[0]||all()[0]};
+const romOf=w=>w.s?w.s.map(x=>x[1]).join(' '):(w.rom||'');
+const shape=(k,col)=>{const pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push(`${(2+t*30).toFixed(1)},${(9-tv(k,t)*1.9).toFixed(1)}`)}return `<svg viewBox="0 0 34 18" aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+
+function renderCats(){$('cats').innerHTML=CATS.filter(c=>c[0]!=='mine'||mine.length).map(c=>`<button data-c="${c[0]}" aria-pressed="${cat===c[0]}">${c[1]}</button>`).join('')}
+function render(){
+  const w=cur();if(!w)return;curId=w.id;ls.set('cur',curId);
+  $('th').textContent=w.th;$('rom').textContent=romOf(w);$('ro').textContent=w.ro||'';
+  $('tones').innerHTML=(w.s||[]).map((x,i)=>`<button class="syl" data-i="${i}" aria-label="${esc(x[1])}, ton ${T[x[2]].n}"><b lang="th">${esc(x[0])}</b><i>${esc(x[1])}</i>${shape(x[2],'#fff')}<small>${T[x[2]].n}</small></button>`).join('');
+  $('tip').textContent=w.tip||(w.s?'Atinge o silabă ca s-o auzi singură.':'');
+  const l=shown(),i=l.indexOf(w);$('count').textContent=l.length?`${i+1} din ${l.length}`:'';
+  $('list').innerHTML=l.map(x=>`<li aria-current="${x.id===w.id}"><button class="w" data-id="${esc(x.id)}"><b lang="th">${esc(x.th)}</b><span>${esc(romOf(x))}${x.ro?' · '+esc(x.ro):''}</span></button>${x.c==='mine'?`<button class="x" data-del="${esc(x.id)}" aria-label="Șterge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`:''}</li>`).join('');
+  $('res').hidden=true;$('me').disabled=true;lastUrl=null;setStatus('');
+}
+function go(d){const l=shown();if(!l.length)return;let i=l.indexOf(cur());curId=l[(i+d+l.length)%l.length].id;render()}
+const setStatus=t=>{$('status').textContent=t};
+
+// ---------- speaking ----------
+let thVoice=null,voicesSeen=false,tts=null,sample=null;const refDur={};
+function loadVoices(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices();if(v.length)voicesSeen=true;thVoice=v.find(x=>/^th/i.test(x.lang))||null}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.addEventListener?.('voiceschanged',loadVoices)}
+if(window.claude&&claude.use){claude.use('tts').then(t=>{tts=t}).catch(()=>{});claude.use('sample').then(s=>{sample=s;if(s)$('fAuto').hidden=false}).catch(()=>{})}
+function speak(text,rate,key){
+  const useWeb='speechSynthesis' in window&&(thVoice||!voicesSeen||!tts);
+  if(useWeb){
+    if(voicesSeen&&!thVoice)setStatus('Nu găsesc o voce thailandeză pe telefon. Vezi mai jos cum o adaugi.');
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';if(thVoice)u.voice=thVoice;u.rate=rate;
+    let t0=0;u.onstart=()=>{t0=performance.now()};
+    u.onend=()=>{if(key&&t0)refDur[key]=(performance.now()-t0)/1000;loadVoices()};
+    speechSynthesis.speak(u);return;
+  }
+  if(tts){tts.speak(text,{language:'th',rate:rate<.8?.7:1}).catch(e=>setStatus('Vocea nu a pornit ('+(e&&e.code||'eroare')+').'));return}
+  setStatus('Acest browser nu poate vorbi. Încearcă în Safari sau Chrome.');
+}
+const sayText=w=>w.th;
+
+// ---------- pitch analysis ----------
+const SR=16000,HOP=160,WIN=480,TMIN=32,TMAX=230;
+function down(x,sr){const f=sr/SR,n=Math.floor(x.length/f),o=new Float32Array(n);for(let i=0;i<n;i++){const j=Math.floor(i*f);o[i]=(x[j]+(x[j+1]||0)+(x[j-1]||0))/3}return o}
+function analyse(x){
+  const n=Math.floor((x.length-WIN-TMAX)/HOP);const f0=[],rms=[];const d=new Float32Array(TMAX+1);
+  for(let k=0;k<n;k++){
+    const o=k*HOP;let e=0;for(let j=0;j<WIN;j++)e+=x[o+j]*x[o+j];rms.push(Math.sqrt(e/WIN));
+    let run=0,best=-1;d[0]=1;
+    for(let t=1;t<=TMAX;t++){let s=0;for(let j=0;j<WIN;j++){const q=x[o+j]-x[o+j+t];s+=q*q}run+=s;d[t]=run?s*t/run:1}
+    for(let t=TMIN;t<TMAX;t++){if(d[t]<.2){while(t+1<TMAX&&d[t+1]<d[t])t++;best=t;break}}
+    if(best>0){const a=d[best-1],b=d[best],c=d[best+1],den=a-2*b+c;const tt=den?best+.5*(a-c)/den:best;f0.push(SR/tt)}else f0.push(0);
+  }
+  return {f0,rms};
+}
+const med=a=>{const s=a.slice().sort((p,q)=>p-q);return s.length?s[Math.floor(s.length/2)]:0};
+function process(x,w){
+  const {f0,rms}=analyse(x);const mx=Math.max(...rms,1e-9);
+  if(mx<.004)return {err:'Nu am auzit aproape nimic. Vorbește mai aproape de telefon.'};
+  const loud=rms.map(r=>r>.12*mx);let a=loud.indexOf(true),b=loud.lastIndexOf(true);
+  if(a<0||b-a<12)return {err:'A fost prea scurt sau prea încet. Mai încearcă o dată.'};
+  let p=f0.map((f,i)=>f&&rms[i]>.07*mx?f:0);
+  const m0=med(p.filter(Boolean));if(!m0)return {err:'Nu am prins înălțimea vocii. Spune mai tare, fără șoaptă.'};
+  p=p.map(f=>!f?0:f>1.8*m0?f/2:f<.56*m0?f*2:f);
+  const sm=p.map((f,i)=>{if(!f)return 0;const wv=p.slice(Math.max(0,i-2),i+3).filter(Boolean);return med(wv)});
+  const m=med(sm.filter(Boolean));const st=sm.map(f=>f?12*Math.log2(f/m):null);
+  const N=w.s?w.s.length:0;let cuts=[];
+  if(N>1){
+    const env=[];for(let i=a;i<=b;i++){const wv=rms.slice(Math.max(a,i-2),Math.min(b,i+2)+1);env.push(wv.reduce((s,v)=>s+v,0)/wv.length*(st[i]==null?.4:1))}
+    const L=env.length,sep=Math.max(4,L/(N*2.2));const cand=[];
+    for(let i=1;i<L-1;i++)if(env[i]<=env[i-1]&&env[i]<=env[i+1]&&i>sep*.6&&i<L-sep*.6)cand.push(i);
+    cand.sort((p,q)=>env[p]-env[q]);
+    for(const c of cand){if(cuts.length>=N-1)break;if(cuts.every(u=>Math.abs(u-c)>=sep))cuts.push(c)}
+    for(let k=1;cuts.length<N-1&&k<N;k++){const c=Math.round(L*k/N);if(cuts.every(u=>Math.abs(u-c)>=sep*.5))cuts.push(c)}
+    cuts=cuts.sort((p,q)=>p-q).map(c=>c+a);
+  }
+  const bounds=[a,...cuts,b+1];const segs=[];
+  for(let k=0;k<N;k++){
+    const s0=bounds[k],s1=bounds[k+1],exp=w.s[k][2];const pts=[];
+    for(let i=s0;i<s1;i++)if(st[i]!=null)pts.push([(i-s0)/Math.max(1,s1-s0-1),st[i]]);
+    if(pts.length<4){segs.push({s0,s1,exp,unclear:true});continue}
+    const sc={};for(const k2 in T){const df=pts.map(([t,v])=>v-tv(k2,t)),md=df.reduce((s,v)=>s+v,0)/df.length;const sh=Math.sqrt(df.reduce((s,v)=>s+(v-md)**2,0)/df.length);sc[k2]={s:sh+.45*Math.abs(md),md}}
+    const best=Object.keys(sc).sort((p,q)=>sc[p].s-sc[q].s)[0];
+    const q=Math.max(1,Math.floor(pts.length/4));const us=pts.slice(0,q).reduce((s,v)=>s+v[1],0)/q,ue=pts.slice(-q).reduce((s,v)=>s+v[1],0)/q;
+    segs.push({s0,s1,exp,best,ok:best===exp||sc[exp].s-sc[best].s<.6,md:sc[exp].md,slope:ue-us,es:tv(exp,1)-tv(exp,0)});
+  }
+  return {st,a,b,segs,dur:(b-a+1)*HOP/SR};
+}
+function advice(g){const out=[];if(g.es-g.slope>2)out.push(g.es>0?'urcă mai mult spre final':'nu mai urca la final');else if(g.slope-g.es>2)out.push(g.es<-1?'coboară mai clar la final':'ține-l mai drept, fără să cobori');if(g.md>1.5)out.push('pornește mai jos');else if(g.md<-1.5)out.push('pornește mai sus');return out.join(' și ')}
+
+function showResult(r,w,asr){
+  $('res').hidden=false;const fb=[];
+  if(r.err){fb.push(['bad',r.err]);$('chart').innerHTML='';}
+  else{
+    drawChart(r,w);
+    r.segs.forEach((g,i)=>{const rm=w.s[i][1],e=T[g.exp];
+      if(g.unclear)fb.push(['',`${rm}: nu am prins tonul (silabă scurtă sau spusă încet).`]);
+      else if(g.ok)fb.push(['ok',`${rm}: ton ${e.n}, bine.`]);
+      else{const a=advice(g);fb.push(['bad',`${rm}: trebuia ${e.n} (${e.d}); la tine sună mai degrabă ${T[g.best].n}.${a?' Încearcă: '+a+'.':''}`])}});
+    if(!w.s)fb.push(['',`Fără tonuri salvate pentru acest cuvânt, uită-te doar la curbă și compară cu vocea.`]);
+    const ref=refDur[w.id];
+    if(ref){const k=r.dur/ref;fb.push(k>1.45?['bad',`Ai vorbit mai rar decât vocea (${r.dur.toFixed(1)} s față de ${ref.toFixed(1)} s). Leagă silabele.`]:k<.7?['bad',`Ai vorbit mai repede decât vocea (${r.dur.toFixed(1)} s față de ${ref.toFixed(1)} s).`]:['ok',`Ritmul e apropiat de voce (${r.dur.toFixed(1)} s față de ${ref.toFixed(1)} s).`])}
+    else fb.push(['',`Apasă Ascultă o dată și îți spun și dacă ai vorbit prea repede sau prea rar.`]);
+  }
+  if(asr)fb.push(asr);
+  $('fb').innerHTML=fb.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
+}
+function drawChart(r,w){
+  const svg=$('chart'),W=svg.clientWidth||320,H=170,pad=8,top=22;const n=r.b-r.a+1;
+  const X=i=>pad+(i-r.a)/(n-1)*(W-2*pad),Y=v=>top+(1-(Math.max(-7,Math.min(7,v))+7)/14)*(H-top-pad);
+  let h=`<line x1="${pad}" x2="${W-pad}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1"/>`;
+  r.segs.forEach((g,i)=>{const x0=X(g.s0),x1=X(Math.min(r.b,g.s1-1));const col=`var(--t${g.exp})`;
+    if(i)h+=`<line x1="${x0}" x2="${x0}" y1="${top-4}" y2="${H-pad}" stroke="var(--line)" stroke-width="1.5"/>`;
+    const pts=[];for(let k=0;k<=12;k++){const t=k/12;pts.push(`${(x0+(x1-x0)*t).toFixed(1)},${Y(tv(g.exp,t)).toFixed(1)}`)}
+    h+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+    h+=`<text x="${(x0+x1)/2}" y="14" text-anchor="middle" font-size="13" font-weight="600" fill="${col}">${esc(w.s[i][1])}</text>`});
+  let d='',pen=false;for(let i=r.a;i<=r.b;i++){const v=r.st[i];if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true}
+  h+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
+}
+
+// ---------- recording ----------
+let ctx=null,rec=null,stream=null,chunks=[],lastUrl=null,raf=0,asrObj=null,asrRes=null,recWord=null;
+const asrAvail=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+$('asrOn').checked=asrAvail&&ls.get('asr',true);$('asrOn').disabled=!asrAvail;
+$('asrOn').onchange=e=>ls.set('asr',e.target.checked);
+function getCtx(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;ctx=new C()}if(ctx.state==='suspended')ctx.resume();return ctx}
+async function decode(buf){const c=getCtx();return await new Promise((res,rej)=>c.decodeAudioData(buf,res,rej))}
+async function runAnalysis(ab,w,asr){
+  setStatus('Analizez…');
+  try{const au=await decode(ab);const x=down(au.getChannelData(0),au.sampleRate);await new Promise(r=>setTimeout(r,20));showResult(process(x,w),w,asr);setStatus('')}
+  catch(e){setStatus('Nu am putut citi înregistrarea.')}
+}
+function startAsr(w){
+  asrRes=null;if(!asrAvail||!$('asrOn').checked)return;
+  try{const R=window.SpeechRecognition||window.webkitSpeechRecognition;asrObj=new R();asrObj.lang='th-TH';asrObj.interimResults=false;asrObj.maxAlternatives=3;
+    asrObj.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);asrRes=alts};asrObj.onerror=()=>{};asrObj.start()}catch{asrObj=null}
+}
+const norm=s=>s.replace(/\s|ครับ|คับ|ค่ะ|คะ|ๆ/g,'');
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function asrLine(w){
+  if(!asrObj)return null;if(!asrRes||!asrRes.length)return ['','Recunoașterea vocală nu a înțeles nimic de data asta.'];
+  const t=norm(w.th);let best=asrRes[0],bs=0;for(const a of asrRes){const s=1-lev(norm(a),t)/Math.max(t.length,norm(a).length,1);if(s>bs){bs=s;best=a}}
+  if(bs>.95)return ['ok',`Telefonul a înțeles exact: ${best}`];
+  if(bs>.6)return ['',`Telefonul a înțeles aproape: ${best}`];
+  return ['bad',`Telefonul a înțeles altceva: ${best}`];
+}
+function noMic(){$('nomic').hidden=false;setStatus('');$('nomic').scrollIntoView({behavior:'smooth',block:'nearest'})}
+async function startRec(){
+  const w=cur();recWord=w;getCtx();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){noMic();return}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  startAsr(w);
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){try{asrObj&&asrObj.abort()}catch{}asrObj=null;if(e&&e.name==='NotAllowedError'&&window.top===window)setStatus('Ai refuzat microfonul. Îl poți permite din setările browserului.');else noMic();return}
+  chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{cancelAnimationFrame(raf);$('rec').classList.remove('on');$('rec').style.removeProperty('--lv');stream.getTracks().forEach(t=>t.stop());
+    try{asrObj&&asrObj.stop()}catch{}
+    const blob=new Blob(chunks,{type:rec.mimeType||'audio/mp4'});if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);$('me').disabled=false;
+    const ab=await blob.arrayBuffer();if(asrObj)await new Promise(r=>setTimeout(r,asrRes?0:1200));runAnalysis(ab,recWord,asrLine(recWord));};
+  rec.start();$('rec').classList.add('on');$('rec').setAttribute('aria-label','Oprește înregistrarea');setStatus('Vorbește acum… mă opresc singur când taci.');
+  const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);
+  const t0=performance.now();let spoke=false,lastLoud=t0;
+  const tick=()=>{an.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;const r=Math.sqrt(e/buf.length),now=performance.now();
+    $('rec').style.setProperty('--lv',(1+Math.min(.35,r*4)).toFixed(3));
+    if(r>.02){spoke=true;lastLoud=now}
+    if((spoke&&now-lastLoud>1300)||now-t0>9000){stopRec();return}raf=requestAnimationFrame(tick)};tick();
+}
+function stopRec(){if(rec&&rec.state==='recording'){rec.stop();$('rec').setAttribute('aria-label','Înregistrează-te')}}
+
+// ---------- add words ----------
+function openAdd(){$('form').reset();$('fNote').textContent=sample?'Scrie cuvântul în thailandeză și apasă Completează: Claude pune citirea, tonurile și sensul.':'Fără tonuri, îți arăt doar curba și viteza. Scrie-i lui Claude în chat și le adaugă el cu tonuri.';pending=null;
+  if($('dlg').showModal)$('dlg').showModal();else $('dlg').setAttribute('open','')}
+let pending=null;
+async function autoFill(){
+  const th=$('fTh').value.trim();if(!th||!sample)return;$('fAuto').disabled=true;$('fAuto').textContent='Întreb…';
+  const prompt=`Split this Thai word or phrase into syllables for a Romanian learner: "${th}". Use the male polite particle ครับ only, never ค่ะ. Return JSON only: {"syllables":[["<thai syllable>","<Paiboon-style romanization with tone diacritics, using ɔ, ʉ, ɛ, double vowels for long>","<tone code: M mid, L low, F falling, H high, R rising>"]],"meaning":"<short meaning in Romanian>"}. Tones as written by the standard Thai rules.`;
+  try{const r=await sample.json(prompt);const sy=(r&&r.syllables||[]).filter(x=>Array.isArray(x)&&x.length>=3&&T[x[2]]).map(x=>[String(x[0]),String(x[1]),String(x[2])]);
+    if(sy.length){pending=sy;$('fRom').value=sy.map(x=>x[1]).join(' ');if(!$('fRo').value&&r.meaning)$('fRo').value=String(r.meaning);$('fNote').textContent='Tonuri: '+sy.map(x=>x[1]+' '+T[x[2]].n).join(', ')+'. Verifică și salvează.'}
+    else $('fNote').textContent='Claude nu a dat un răspuns bun. Salvează fără tonuri sau încearcă din nou.'}
+  catch(e){$('fNote').textContent=e&&e.code==='not_granted'?'Claude nu are voie aici. Salvează fără tonuri.':'Nu a mers acum. Încearcă din nou.'}
+  $('fAuto').disabled=false;$('fAuto').textContent='Completează cu Claude';
+}
+function saveWord(e){e.preventDefault();const th=$('fTh').value.trim();if(!th)return;
+  const romIn=$('fRom').value.trim();const w={id:'m'+Date.now().toString(36),th,ro:$('fRo').value.trim(),rom:romIn};
+  if(pending&&romIn===pending.map(x=>x[1]).join(' '))w.s=pending;
+  mine.push(w);ls.set('mine',mine);cat='mine';ls.set('cat',cat);curId=w.id;$('dlg').close?.();renderCats();render()}
+
+// ---------- events ----------
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;ls.set('cat',cat);renderCats();render()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('play').onclick=()=>{const w=cur();speak(sayText(w),.9,w.id)};
+$('slow').onclick=()=>{const w=cur();speak(sayText(w),.5)};
+$('tones').onclick=e=>{const b=e.target.closest('.syl');if(!b)return;const x=cur().s[+b.dataset.i];speak(x[3]||x[0],.6)};
+$('rec').onclick=()=>{if(rec&&rec.state==='recording')stopRec();else startRec()};
+$('me').onclick=()=>{if(!lastUrl)return;const a=new Audio(lastUrl);a.play().catch(()=>setStatus('Nu pot reda înregistrarea aici.'))};
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(f);$('me').disabled=false;runAnalysis(await f.arrayBuffer(),cur(),null);e.target.value=''};
+$('list').onclick=e=>{const d=e.target.closest('[data-del]');if(d){mine=mine.filter(w=>w.id!==d.dataset.del);ls.set('mine',mine);if(!mine.length&&cat==='mine'){cat='all';ls.set('cat',cat)}renderCats();render();return}
+  const b=e.target.closest('[data-id]');if(!b)return;curId=b.dataset.id;render();window.scrollTo({top:0,behavior:'smooth'})};
+$('addBtn').onclick=openAdd;$('fCancel').onclick=()=>{$('dlg').close?.();$('dlg').removeAttribute('open')};$('fAuto').onclick=autoFill;$('form').onsubmit=saveWord;
+document.addEventListener('keydown',e=>{if(e.target.closest('input,dialog'))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+let sx=null;const card=document.querySelector('.card');
+card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+card.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)go(dx<0?1:-1)},{passive:true});
+if(!CATS.some(c=>c[0]===cat)||(cat==='mine'&&!mine.length))cat='all';
+renderCats();render();
+}
+</script>
+</body>
+</html>
