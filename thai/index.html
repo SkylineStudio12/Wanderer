@@ -244,7 +244,9 @@ function webSay(text,rate,key){
 }
 function speak(text,rate,key){
   unlock();if(!(rec&&rec.state==='recording'))setSession('playback');
-  const useWeb='speechSynthesis' in window&&(thVoice||!voicesSeen||!tts);
+  // Claude's own voice (only inside the Claude artifact) sounds far more natural than the phone's
+  if(tts){setStatus('');let t0=performance.now();tts.speak(text,{language:'th',rate:rate<.8?.7:1}).then(()=>{if(key&&rate>=.8)refDur[key]=(performance.now()-t0)/1000}).catch(e=>{const c=e&&e.code;if(c==='not_granted'){tts=null}if(c!=='viewer_stopped'&&c!=='busy'&&'speechSynthesis' in window)webSay(text,rate,key);else if(c==='busy')setStatus('Oprește dictarea ca să auzi vocea.')});return}
+  const useWeb='speechSynthesis' in window;
   if(useWeb){
     loadVoices();setStatus(voicesSeen&&!thVoice?'Nu găsesc o voce thailandeză pe telefon. Vezi mai jos cum o adaugi.':'');
     // Safari drops a speak() that comes right after cancel(), so wait a moment when something is playing
